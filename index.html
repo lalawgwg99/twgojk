@@ -3,1398 +3,1077 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TWGoJK｜日韓挑日期避雷雷達</title>
-  <meta name="description" content="選城市與日期，1 秒看懂會不會撞日韓連假、淋大雨、住天價飯店。" />
+  <title>TWGoJK｜日韓挑日子日曆・綠燈好去、紅燈別踩雷</title>
+  <meta name="description" content="一眼看懂日韓整年哪幾天最便宜好去！月曆直接標出綠燈好去、紅燈撞日本黃金週／韓國中秋與飯店天價。" />
   <!-- SEO_HEAD -->
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
     /* =========================================================================
-       ULTRA-CLEAN 3-COLOR SWISS EDITORIAL SYSTEM
-       Paper: #F5F2EB | Ink: #1A1A18 | Stamp Red: #B84A39
+       WARM EDITORIAL CALENDAR SYSTEM
+       Paper: #F5F2EB | Ink: #1A1A18 | Traffic-Light Soft Tints
        ========================================================================= */
     :root {
       --paper: #F5F2EB;
+      --card: #FAF8F3;
       --ink: #1A1A18;
-      --accent: #B84A39;
       --ink-70: rgba(26, 26, 24, 0.70);
       --ink-45: rgba(26, 26, 24, 0.45);
       --ink-14: rgba(26, 26, 24, 0.14);
       --ink-06: rgba(26, 26, 24, 0.06);
-      --accent-12: rgba(184, 74, 57, 0.12);
-      --paper-94: rgba(245, 242, 235, 0.94);
+
+      /* Soft Editorial Traffic-Light Palette */
+      --green-bg: #E3EFE6;
+      --green-ink: #1F5B35;
+      --green-dot: #2E854E;
+
+      --yellow-bg: #F6EED9;
+      --yellow-ink: #7F5308;
+      --yellow-dot: #C98A1A;
+
+      --red-bg: #F5E0DC;
+      --red-ink: #A63A2B;
+      --red-dot: #C44736;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; font-size: 16px; }
+    html { font-size: 16px; }
     body {
       margin: 0;
-      background-color: var(--paper);
+      background: var(--paper);
       color: var(--ink);
       font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.75;
+      line-height: 1.65;
       letter-spacing: 0.03em;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
     }
 
-    ::selection { background: var(--accent-12); color: var(--ink); }
     .font-serif { font-family: 'Noto Serif TC', serif; }
     .font-mono { font-family: 'DM Mono', monospace; font-variant-numeric: tabular-nums; }
 
     .wrap {
       width: 100%;
-      max-width: 980px;
+      max-width: 1000px;
       margin: 0 auto;
-      padding: 0 28px;
+      padding: 0 22px;
     }
-    @media (min-width: 768px) { .wrap { padding: 0 48px; } }
+    @media (min-width: 768px) { .wrap { padding: 0 44px; } }
 
     /* =========================================================================
-       COMPACT MASTHEAD (CENTERED & BREATHABLE)
+       HEADER (CENTERED, ZERO CLUTTER)
        ========================================================================= */
-    .masthead {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--paper-94);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+    .header {
+      padding: 32px 0 24px;
+      text-align: center;
       border-bottom: 1px solid var(--ink-14);
     }
-    .masthead-inner {
+    .title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(1.5rem, 3.6vw, 2rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      margin: 0 0 8px;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-70);
+      letter-spacing: 0.05em;
+    }
+
+    /* =========================================================================
+       CITY PILLS (ONE-CLICK SWITCH, CENTERED)
+       ========================================================================= */
+    .city-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px 0 20px;
+    }
+    .city-btn {
+      background: transparent;
+      border: 1px solid var(--ink-14);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 0.88rem;
+      letter-spacing: 0.06em;
+      color: var(--ink-70);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .city-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .city-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+      font-weight: 500;
+    }
+
+    /* =========================================================================
+       MAIN WORKSPACE: CALENDAR LEFT + DETAIL CARD RIGHT
+       ========================================================================= */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      padding: 8px 0 64px;
+      align-items: start;
+    }
+    @media (min-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1.45fr 1fr;
+        gap: 40px;
+      }
+    }
+
+    /* Calendar Card */
+    .cal-box {
+      background: var(--card);
+      border: 1px solid var(--ink-14);
+      padding: 22px 18px 24px;
+    }
+    @media (min-width: 640px) { .cal-box { padding: 26px 26px 28px; } }
+
+    .cal-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 68px;
-      gap: 24px;
+      margin-bottom: 16px;
+      gap: 12px;
     }
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 14px;
-      text-decoration: none;
-      color: var(--ink);
-      white-space: nowrap;
-    }
-    .brand-title {
+    .cal-month-label {
       font-family: 'Noto Serif TC', serif;
+      font-size: 1.25rem;
       font-weight: 700;
-      font-size: 1.15rem;
-      letter-spacing: 0.16em;
-    }
-    .brand-sub {
-      font-size: 0.76rem;
-      color: var(--ink-45);
-      letter-spacing: 0.1em;
-      display: none;
-    }
-    @media (min-width: 640px) { .brand-sub { display: inline; } }
-
-    .mode-nav {
-      display: flex;
-      gap: 28px;
-    }
-    .mode-tab {
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      padding: 20px 2px 18px;
-      font-family: 'Noto Sans TC', sans-serif;
-      font-size: 0.88rem;
-      letter-spacing: 0.08em;
-      color: var(--ink-45);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: color 0.15s ease, border-color 0.15s ease;
-    }
-    .mode-tab:hover { color: var(--ink); }
-    .mode-tab.active {
-      color: var(--ink);
-      font-weight: 500;
-      border-bottom-color: var(--accent);
-    }
-
-    /* =========================================================================
-       INLINE CONTROL BAR (SINGLE CLEAN ROW WITH AIR)
-       ========================================================================= */
-    .control-bar {
-      padding: 28px 0 26px;
-      border-bottom: 1px solid var(--ink-14);
-    }
-    .control-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px 24px;
-      align-items: end;
-    }
-    @media (min-width: 768px) {
-      .control-grid {
-        grid-template-columns: 1.15fr 1fr 1fr auto;
-        gap: 32px;
-      }
-    }
-    .city-col { grid-column: 1 / -1; }
-    @media (min-width: 768px) { .city-col { grid-column: auto; } }
-
-    .field-label {
-      display: block;
-      font-size: 0.74rem;
-      color: var(--ink-45);
-      margin-bottom: 6px;
       letter-spacing: 0.08em;
     }
-    .editorial-input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid var(--ink-45);
-      border-radius: 0;
-      padding: 9px 0;
-      font-family: 'Noto Sans TC', sans-serif;
-      font-size: 0.96rem;
-      letter-spacing: 0.05em;
-      color: var(--ink);
-      cursor: pointer;
-    }
-    .editorial-input.mono { font-family: 'DM Mono', monospace; font-size: 0.92rem; letter-spacing: 0.03em; }
-    .editorial-input:focus { outline: none; border-bottom-color: var(--accent); }
-
-    .presets-wrap {
-      grid-column: 1 / -1;
+    .nav-group {
       display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      padding-bottom: 8px;
-    }
-    @media (min-width: 768px) {
-      .presets-wrap { grid-column: auto; justify-content: flex-end; }
-    }
-    .preset-btn {
-      background: transparent;
-      border: none;
-      padding: 2px 0;
-      font-family: 'Noto Sans TC', sans-serif;
-      font-size: 0.8rem;
-      letter-spacing: 0.06em;
-      color: var(--ink-70);
-      text-decoration: underline;
-      text-underline-offset: 5px;
-      cursor: pointer;
-    }
-    .preset-btn:hover { color: var(--accent); }
-
-    /* =========================================================================
-       ABOVE-THE-FOLD HERO: 1-SECOND VERDICT WITH GENEROUS BREATHING ROOM
-       ========================================================================= */
-    .hero {
-      padding: 54px 0 64px;
-    }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 40px;
+      gap: 8px;
       align-items: center;
     }
-    @media (min-width: 880px) {
-      .hero-grid {
-        grid-template-columns: 1.06fr 1fr;
-        gap: 64px;
-      }
-    }
-
-    /* Status Pill */
-    .status-pill {
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--ink-14);
+      width: 36px;
+      height: 36px;
+      font-size: 1rem;
+      color: var(--ink);
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      padding: 6px 14px;
-      margin-bottom: 20px;
-      background: var(--ink-06);
-      color: var(--ink);
+      justify-content: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .status-pill.is-alert {
-      background: var(--accent-12);
-      color: var(--accent);
-    }
-    .pill-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-    }
+    .nav-btn:hover { border-color: var(--ink); background: var(--ink-06); }
 
-    /* Big Blunt Verdict */
-    .verdict-title {
-      font-family: 'Noto Serif TC', serif;
-      font-weight: 700;
-      font-size: clamp(2rem, 4.6vw, 2.85rem);
-      line-height: 1.28;
-      margin: 0 0 32px;
-      color: var(--ink);
-      letter-spacing: 0.04em;
-    }
-    .verdict-title.is-accent { color: var(--accent); }
-
-    /* 3 Big Numbers Only */
-    .stats-row {
+    /* Quick Month Strip */
+    .month-strip {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      padding: 26px 0;
-      border-top: 1px solid var(--ink-14);
-      border-bottom: 1px solid var(--ink-14);
-      margin-bottom: 26px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 18px;
     }
-    .stat-num {
-      font-family: 'Noto Serif TC', serif;
-      font-weight: 700;
-      font-size: clamp(1.75rem, 3.8vw, 2.45rem);
-      line-height: 1.1;
-      letter-spacing: 0.02em;
-      font-variant-numeric: tabular-nums;
+    @media (min-width: 520px) {
+      .month-strip { grid-template-columns: repeat(12, 1fr); }
     }
-    .stat-num.is-accent { color: var(--accent); }
-    .stat-unit {
-      font-size: 0.85rem;
-      font-weight: 400;
-      color: var(--ink-45);
-      margin-left: 3px;
-    }
-    .stat-label {
+    .m-chip {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 5px 0;
       font-size: 0.76rem;
       color: var(--ink-45);
-      margin-top: 8px;
-      letter-spacing: 0.06em;
+      cursor: pointer;
+      text-align: center;
+      border-radius: 4px;
+    }
+    .m-chip:hover { color: var(--ink); background: var(--ink-06); }
+    .m-chip.active {
+      color: var(--ink);
+      font-weight: 700;
+      border-color: var(--ink);
+      background: var(--paper);
     }
 
-    /* 2 Ultra-Short Chips (Weather + Bonus) */
-    .chip-row {
+    /* Legend */
+    .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px 28px;
-      margin-bottom: 32px;
-      font-size: 0.88rem;
-      letter-spacing: 0.04em;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--ink-14);
+      font-size: 0.78rem;
       color: var(--ink-70);
     }
-    .chip-item strong {
-      color: var(--ink);
-      font-weight: 500;
-      margin-left: 4px;
-    }
-
-    /* Actions */
-    .action-row {
+    .legend-items {
       display: flex;
       flex-wrap: wrap;
+      gap: 14px;
+    }
+    .lg {
+      display: inline-flex;
       align-items: center;
-      gap: 14px 20px;
+      gap: 6px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-g { background: var(--green-dot); }
+    .dot-y { background: var(--yellow-dot); }
+    .dot-r { background: var(--red-dot); }
+
+    .best-jump-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 0.78rem;
+      color: var(--green-ink);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+    }
+
+    /* Weekday Header */
+    .dow-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--ink-45);
+    }
+
+    /* Calendar Grid */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .day-cell {
+      position: relative;
+      border: 1.5px solid transparent;
+      border-radius: 6px;
+      padding: 8px 4px 7px;
+      min-height: 62px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+      font-family: inherit;
+    }
+    @media (min-width: 640px) { .day-cell { min-height: 68px; padding: 9px 4px 8px; } }
+    .day-cell:hover { transform: translateY(-1px); border-color: var(--ink-45); }
+
+    .day-cell.empty {
+      background: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+    .day-cell.lvl-green  { background: var(--green-bg);  color: var(--green-ink); }
+    .day-cell.lvl-yellow { background: var(--yellow-bg); color: var(--yellow-ink); }
+    .day-cell.lvl-red    { background: var(--red-bg);    color: var(--red-ink); }
+
+    .day-cell.in-range {
+      border-color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--ink);
+    }
+    .day-cell.is-edge {
+      background: var(--ink) !important;
+      color: var(--paper) !important;
+      border-color: var(--ink) !important;
+    }
+    .day-cell.is-edge .day-tag { color: rgba(245, 242, 235, 0.85) !important; }
+
+    .day-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.96rem;
+      font-weight: 500;
+      line-height: 1;
+    }
+    .day-tag {
+      font-size: 0.66rem;
+      line-height: 1.15;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      margin-top: 4px;
+    }
+
+    .cal-hint {
+      margin: 14px 0 0;
+      font-size: 0.76rem;
+      color: var(--ink-45);
+      text-align: center;
+    }
+
+    /* =========================================================================
+       RIGHT DETAIL CARD (PLAIN-LANGUAGE SUMMARY)
+       ========================================================================= */
+    .detail-card {
+      background: var(--card);
+      border: 1px solid var(--ink-14);
+      padding: 26px 24px 28px;
+      position: sticky;
+      top: 20px;
+    }
+
+    .range-badge {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--ink-70);
+      background: var(--ink-06);
+      padding: 4px 10px;
+      margin-bottom: 14px;
+    }
+
+    .verdict-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .verdict-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .verdict-text {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    /* 3 Clear Traffic-Light Rows */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px 0;
+      border-top: 1px solid var(--ink-14);
+      border-bottom: 1px solid var(--ink-14);
+      margin-bottom: 18px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+    .check-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+    .check-label {
+      font-size: 0.74rem;
+      color: var(--ink-45);
+      display: block;
+      margin-bottom: 1px;
+    }
+    .check-val {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .bonus-box {
+      font-size: 0.86rem;
+      color: var(--ink-70);
+      margin-bottom: 22px;
+    }
+    .bonus-box strong { color: var(--ink); font-weight: 500; }
+
+    /* CTAs */
+    .cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .btn-primary {
-      display: inline-block;
-      background: var(--accent);
+      display: block;
+      text-align: center;
+      background: var(--ink);
       color: var(--paper);
-      border: 1px solid var(--accent);
-      padding: 13px 26px;
-      font-family: 'Noto Sans TC', sans-serif;
+      border: 1px solid var(--ink);
+      padding: 13px 18px;
       font-size: 0.88rem;
       font-weight: 500;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-decoration: none;
       cursor: pointer;
       transition: opacity 0.15s ease;
     }
-    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:hover { opacity: 0.86; }
 
-    .btn-outline-sm {
-      display: inline-block;
+    .btn-secondary {
+      display: block;
+      width: 100%;
+      text-align: center;
       background: transparent;
       color: var(--ink);
       border: 1px solid var(--ink-45);
-      padding: 13px 22px;
-      font-family: 'Noto Sans TC', sans-serif;
-      font-size: 0.88rem;
-      letter-spacing: 0.08em;
-      text-decoration: none;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      letter-spacing: 0.06em;
       cursor: pointer;
-      transition: border-color 0.15s ease, color 0.15s ease;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .btn-outline-sm:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-secondary:hover { border-color: var(--ink); background: var(--ink-06); }
 
-    .share-status {
-      font-size: 0.8rem;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      min-height: 1.4em;
-      margin-top: 10px;
-    }
-
-    /* Clean Hero Photo */
-    .photo-frame {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 11;
-      overflow: hidden;
-      background: var(--ink-06);
-      border: 1px solid var(--ink-14);
-    }
-    .photo-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: opacity 0.3s ease;
-    }
-    .photo-tag {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      background: var(--paper-94);
-      color: var(--ink);
-      padding: 6px 12px;
+    .copy-msg {
+      text-align: center;
       font-size: 0.78rem;
-      font-family: 'Noto Serif TC', serif;
-      letter-spacing: 0.08em;
+      color: var(--green-ink);
+      min-height: 1.3em;
+      margin-top: 8px;
     }
 
-    /* =========================================================================
-       CLEAN 3-TAB TOOLS SECTION
-       ========================================================================= */
-    .tools-section {
-      padding: 52px 0 84px;
+    .footer {
       border-top: 1px solid var(--ink-14);
-    }
-    .tool-tabs {
-      display: flex;
-      gap: 36px;
-      border-bottom: 1px solid var(--ink-14);
-      margin-bottom: 38px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .tool-tabs::-webkit-scrollbar { display: none; }
-    .tool-tab {
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      padding: 0 2px 16px;
-      font-family: 'Noto Serif TC', serif;
-      font-size: 1.12rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
+      padding: 22px 0 36px;
+      text-align: center;
+      font-size: 0.78rem;
       color: var(--ink-45);
-      white-space: nowrap;
-      cursor: pointer;
-      transition: color 0.15s ease, border-color 0.15s ease;
     }
-    .tool-tab:hover { color: var(--ink); }
-    .tool-tab.active {
-      color: var(--ink);
-      border-bottom-color: var(--accent);
-    }
-    .panel-hidden { display: none; }
-
-    /* Tab 1: Shift Dates + 12M Chart */
-    .split-2 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 44px;
-      align-items: start;
-    }
-    @media (min-width: 900px) {
-      .split-2 { grid-template-columns: 1.25fr 1fr; gap: 56px; }
-    }
-
-    .table-scroll { width: 100%; overflow-x: auto; }
-    .editorial-table { width: 100%; min-width: 440px; border-collapse: collapse; text-align: left; }
-    .editorial-table th {
-      font-weight: 400; font-size: 0.75rem; letter-spacing: 0.08em; color: var(--ink-45);
-      padding: 0 14px 14px 0; border-bottom: 1px solid var(--ink-14);
-    }
-    .editorial-table th:last-child, .editorial-table td:last-child { text-align: right; padding-right: 0; }
-    .editorial-table td {
-      padding: 18px 14px 18px 0; border-bottom: 1px solid var(--ink-14); font-size: 0.9rem; letter-spacing: 0.03em;
-    }
-    .editorial-table tbody tr { cursor: pointer; transition: background 0.15s ease; }
-    .editorial-table tbody tr:hover { background: var(--ink-06); }
-
-    .bar-track {
-      display: inline-block; width: 54px; height: 3px; background: var(--ink-14);
-      vertical-align: middle; margin-left: 8px;
-    }
-    .bar-fill { height: 100%; background: var(--ink); }
-    .bar-fill.is-accent { background: var(--accent); }
-
-    .chart-title {
-      font-family: 'Noto Serif TC', serif;
-      font-size: 0.98rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      margin: 0 0 18px;
-    }
-    .chart-box { position: relative; width: 100%; height: 230px; }
-
-    /* Tab 2: 8-City Ranking */
-    .rank-row {
-      width: 100%; background: transparent; border: none;
-      border-bottom: 1px solid var(--ink-14); padding: 18px 0;
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 18px; text-align: left; cursor: pointer; color: var(--ink);
-      letter-spacing: 0.05em;
-    }
-    .rank-row:hover { opacity: 0.68; }
-    .rank-left { display: flex; align-items: baseline; gap: 16px; min-width: 140px; }
-    .rank-mid { flex: 1; display: flex; align-items: center; gap: 14px; max-width: 280px; }
-    .rank-bar { flex: 1; height: 3px; background: var(--ink-14); }
-    .rank-note { font-size: 0.82rem; color: var(--ink-70); min-width: 96px; text-align: right; }
-
-    /* Tab 3: Rain / Crowd Escape Map */
-    .scen-row {
-      display: flex; gap: 28px; margin-bottom: 28px;
-    }
-    .scen-btn {
-      background: transparent; border: none; border-bottom: 2px solid transparent;
-      padding: 6px 2px 10px; font-family: 'Noto Sans TC', sans-serif;
-      font-size: 0.88rem; letter-spacing: 0.08em; color: var(--ink-45); cursor: pointer;
-    }
-    .scen-btn.active { color: var(--ink); font-weight: 500; border-bottom-color: var(--accent); }
-
-    .svg-map {
-      width: 100%; height: auto; display: block;
-      border-top: 1px solid var(--ink-14); border-bottom: 1px solid var(--ink-14);
-    }
-    @keyframes flowDash { to { stroke-dashoffset: -32; } }
-    .route-flow { stroke-dasharray: 4 4; animation: flowDash 1.4s linear infinite; }
-    @keyframes radarWave { 0% { r: 6; opacity: 0.8; } 100% { r: 22; opacity: 0; } }
-    .radar-ring { animation: radarWave 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
-    .radar-ring-2 { animation: radarWave 2.4s cubic-bezier(0.16, 1, 0.3, 1) 1.2s infinite; }
-
-    .dossier-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 14px 0 6px; }
-    .dossier-title { font-family: 'Noto Serif TC', serif; font-size: 1.2rem; font-weight: 700; margin: 0; }
-    .dossier-tag { font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--accent); }
-    .dossier-line { font-size: 0.88rem; color: var(--ink-70); margin: 0 0 8px; }
-    .dossier-transit { font-size: 0.82rem; font-weight: 500; margin: 0 0 16px; }
-
-    .link-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-    .btn-link-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 11px 14px; border: 1px solid var(--ink-14);
-      color: var(--ink); text-decoration: none; font-size: 0.84rem;
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-    .btn-link-row:hover { border-color: var(--accent); color: var(--accent); }
-
-    /* Minimal Footer */
-    .site-footer {
-      border-top: 1px solid var(--ink-14);
-      padding: 24px 0 36px;
-      font-size: 0.76rem;
-      color: var(--ink-45);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .footer-link { color: var(--ink-70); text-decoration: underline; text-underline-offset: 4px; }
-    .footer-link:hover { color: var(--accent); }
+    .footer a { color: var(--ink-70); text-underline-offset: 4px; }
   </style>
 </head>
 <body>
 
-  <!-- COMPACT HEADER -->
-  <header class="masthead">
-    <div class="wrap masthead-inner">
-      <a href="#top" class="brand">
-        <span class="brand-title">TWGoJK</span>
-        <span class="brand-sub">日韓挑日期避雷</span>
-      </a>
-      <nav class="mode-nav" aria-label="模式">
-        <button type="button" class="mode-tab active" data-mode="general" onclick="switchMode('general')">逛街美食</button>
-        <button type="button" class="mode-tab" data-mode="foliage" onclick="switchMode('foliage')">賞櫻賞楓</button>
-        <button type="button" class="mode-tab" data-mode="snow" onclick="switchMode('snow')">滑雪玩雪</button>
-      </nav>
-    </div>
-  </header>
+  <div class="wrap">
+    <!-- HEADER -->
+    <header class="header">
+      <h1 class="title">日韓挑日子日曆</h1>
+      <p class="subtitle">不用猜幾月去才划算，直接看月曆挑綠燈的日子就對了</p>
+    </header>
 
-  <main id="top" class="wrap">
+    <!-- CITY SELECTOR -->
+    <nav class="city-bar" id="cityBar" aria-label="選擇城市"></nav>
 
-    <!-- SINGLE-ROW CONTROL BAR -->
-    <section class="control-bar" aria-label="行程條件">
-      <div class="control-grid">
-        <div class="city-col">
-          <label for="citySelect" class="field-label">城市</label>
-          <select id="citySelect" class="editorial-input" onchange="handleInputChange()"></select>
-        </div>
-        <div>
-          <label for="startDate" class="field-label">出發</label>
-          <input type="date" id="startDate" class="editorial-input mono" onchange="handleInputChange()" />
-        </div>
-        <div>
-          <label for="endDate" class="field-label">回程</label>
-          <input type="date" id="endDate" class="editorial-input mono" onchange="handleInputChange()" />
-        </div>
-        <div class="presets-wrap" id="quickPresets"></div>
-      </div>
-    </section>
-
-    <!-- 1-SECOND HERO VERDICT -->
-    <section class="hero">
-      <div class="hero-grid">
-        <!-- Left: Status Pill + Big Verdict + 3 Numbers + 2 Short Chips -->
-        <div>
-          <div id="statusPill" class="status-pill">
-            <span class="pill-dot"></span>
-            <span id="statusPillText">--</span>
+    <!-- MAIN CALENDAR + DETAIL CARD -->
+    <main class="main-grid">
+      <!-- LEFT: HEATMAP CALENDAR -->
+      <section class="cal-box" aria-label="月份日曆">
+        <div class="cal-top">
+          <div id="monthLabel" class="cal-month-label">2027 年 4 月</div>
+          <div class="nav-group">
+            <button type="button" class="nav-btn" aria-label="上個月" onclick="shiftMonth(-1)">←</button>
+            <button type="button" class="nav-btn" aria-label="下個月" onclick="shiftMonth(1)">→</button>
           </div>
+        </div>
 
-          <h1 id="verdictTitle" class="verdict-title">--</h1>
+        <div class="month-strip" id="monthStrip"></div>
 
-          <div class="stats-row">
+        <div class="legend">
+          <div class="legend-items">
+            <span class="lg"><span class="dot dot-g"></span>便宜好去</span>
+            <span class="lg"><span class="dot dot-y"></span>普通／微貴</span>
+            <span class="lg"><span class="dot dot-r"></span>撞連假／天價</span>
+          </div>
+          <button type="button" class="best-jump-btn" onclick="selectBestWeekInMonth()">幫我框本月最省 5 天</button>
+        </div>
+
+        <div class="dow-row">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+
+        <div class="cal-grid" id="calGrid"></div>
+        <p class="cal-hint">點一天看當天狀況；再點另一天就能框出整趟行程。</p>
+      </section>
+
+      <!-- RIGHT: SIMPLE TRAFFIC-LIGHT DETAIL CARD -->
+      <aside class="detail-card" aria-label="日期避雷結果">
+        <div id="rangeBadge" class="range-badge">--</div>
+
+        <div class="verdict-row">
+          <span id="verdictDot" class="verdict-dot dot-g"></span>
+          <h2 id="verdictText" class="verdict-text">--</h2>
+        </div>
+
+        <div class="check-list">
+          <div class="check-item">
+            <span id="dotHoliday" class="check-dot dot-g"></span>
             <div>
-              <div class="stat-num" id="statScore">--<span class="stat-unit">分</span></div>
-              <div class="stat-label" id="statScoreLabel">好去指數</div>
+              <span class="check-label">人潮與連假</span>
+              <span id="valHoliday" class="check-val">--</span>
             </div>
+          </div>
+          <div class="check-item">
+            <span id="dotPrice" class="check-dot dot-g"></span>
             <div>
-              <div class="stat-num" id="statPrice">--<span class="stat-unit">x</span></div>
-              <div class="stat-label">飯店貴幾倍</div>
+              <span class="check-label">飯店貴不貴</span>
+              <span id="valPrice" class="check-val">--</span>
             </div>
+          </div>
+          <div class="check-item">
+            <span id="dotWeather" class="check-dot dot-g"></span>
             <div>
-              <div class="stat-num" id="statRain">--<span class="stat-unit">%</span></div>
-              <div class="stat-label">下雨機率</div>
-            </div>
-          </div>
-
-          <div class="chip-row">
-            <span class="chip-item">氣溫 <strong id="chipTemp">--</strong></span>
-            <span class="chip-item">亮點 <strong id="chipBonus">--</strong></span>
-          </div>
-
-          <div class="action-row">
-            <a id="heroHotelBtn" href="#" target="_blank" rel="noopener noreferrer sponsored" class="btn-primary">查這週空房 →</a>
-            <button type="button" class="btn-outline-sm" onclick="copyLineMessage()">複製給旅伴</button>
-          </div>
-          <div id="shareStatus" class="share-status" aria-live="polite"></div>
-        </div>
-
-        <!-- Right: Clean Visual Photo -->
-        <div class="photo-frame">
-          <img id="heroPhoto" src="" alt="目的地實景" />
-          <div id="heroTag" class="photo-tag">--</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CLEAN 3-TAB DECISION TOOLS -->
-    <section class="tools-section">
-      <div class="tool-tabs" role="tablist">
-        <button type="button" role="tab" id="tabShift" class="tool-tab active" onclick="switchTool('shift')">挪日期省錢</button>
-        <button type="button" role="tab" id="tabRank" class="tool-tab" onclick="switchTool('rank')">換城市更爽</button>
-        <button type="button" role="tab" id="tabPlanB" class="tool-tab" onclick="switchTool('planb')">雨天／人擠備案</button>
-      </div>
-
-      <!-- TAB 1: SHIFT DATES & 12-MONTH CURVE -->
-      <div id="panelShift">
-        <div class="split-2">
-          <div class="table-scroll">
-            <table class="editorial-table">
-              <thead>
-                <tr>
-                  <th>前後挪動（點選套用）</th>
-                  <th>分數</th>
-                  <th>連假</th>
-                  <th>飯店</th>
-                </tr>
-              </thead>
-              <tbody id="shiftTableBody"></tbody>
-            </table>
-          </div>
-          <div>
-            <h2 class="chart-title">全年 12 個月好去曲線</h2>
-            <div class="chart-box">
-              <canvas id="yearChart"></canvas>
+              <span class="check-label">天氣與穿衣</span>
+              <span id="valWeather" class="check-val">--</span>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- TAB 2: 8-CITY RANKING -->
-      <div id="panelRank" class="panel-hidden">
-        <div id="cityRankList"></div>
-      </div>
-
-      <!-- TAB 3: PLAN B ESCAPE RADAR -->
-      <div id="panelPlanB" class="panel-hidden">
-        <div class="scen-row">
-          <button type="button" id="scenRain" class="scen-btn active" onclick="switchScenario('rain')">下大雨（室內）</button>
-          <button type="button" id="scenCrowd" class="scen-btn" onclick="switchScenario('crowd')">人擠爆（近郊）</button>
+        <div class="bonus-box">
+          當月順遊亮點：<strong id="valBonus">--</strong>
         </div>
 
-        <div class="split-2">
-          <svg id="routeSvg" viewBox="0 0 560 340" class="svg-map" role="img" aria-label="備案路線圖"></svg>
-
-          <div>
-            <div class="photo-frame" style="aspect-ratio:16/9;">
-              <img id="backupPhoto" src="" alt="備案景點" />
-            </div>
-            <div class="dossier-head">
-              <h3 id="backupName" class="dossier-title">--</h3>
-              <span id="backupTag" class="dossier-tag">--</span>
-            </div>
-            <p id="backupReason" class="dossier-line">--</p>
-            <p id="backupTransit" class="dossier-transit">--</p>
-
-            <div class="link-stack">
-              <a id="affPassLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="btn-link-row">
-                <span>查交通周遊券 →</span>
-              </a>
-              <a id="affTourLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="btn-link-row">
-                <span id="affTourText">看一日遊／門票 →</span>
-              </a>
-            </div>
-          </div>
+        <div class="cta-stack">
+          <a id="agodaBtn" href="#" target="_blank" rel="noopener noreferrer sponsored" class="btn-primary">查這幾天 Agoda 飯店空房 →</a>
+          <button type="button" class="btn-secondary" onclick="copyShare()">複製給旅伴（LINE）</button>
         </div>
-      </div>
-    </section>
+        <div id="copyMsg" class="copy-msg" aria-live="polite"></div>
+      </aside>
+    </main>
 
-    <footer class="site-footer">
-      <span>TWGoJK｜日韓 365 天挑日期避雷</span>
-      <a id="affEsimLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="footer-link">日韓不降速 eSIM 比價 →</a>
+    <footer class="footer">
+      TWGoJK 日韓挑日子日曆｜<a id="esimLink" href="#" target="_blank" rel="noopener noreferrer sponsored">順手比價日韓不降速 eSIM →</a>
     </footer>
-
-  </main>
+  </div>
 
   <script>
     // =========================================================================
-    // 1. AFFILIATE LINKS (統一替換你的 Agoda cid / Klook aid)
+    // 1. AFFILIATE LINKS (替換你的 Agoda cid / Klook aid)
     // =========================================================================
-    const AFFILIATE_LINKS = {
+    const LINKS = {
       esim_jp: "https://www.klook.com/zh-TW/activity/109393-japan-esim-high-speed-internet-qr-code-voucher/?aid=YOUR_KLOOK_ID",
       esim_kr: "https://www.klook.com/zh-TW/activity/109398-south-korea-esim-high-speed-internet-qr-code-voucher/?aid=YOUR_KLOOK_ID",
-      tokyo:    { hotel: "https://www.agoda.com/zh-tw/city/tokyo-jp.html?cid=YOUR_AGODA_ID",    pass: "https://www.klook.com/zh-TW/activity/1417-jr-tokyo-wide-pass/?aid=YOUR_KLOOK_ID",          tour: "https://www.klook.com/zh-TW/search/result/?query=%E6%9D%B1%E4%BA%AC%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
-      osaka:    { hotel: "https://www.agoda.com/zh-tw/city/osaka-jp.html?cid=YOUR_AGODA_ID",    pass: "https://www.klook.com/zh-TW/activity/1422-jr-kansai-wide-area-pass/?aid=YOUR_KLOOK_ID",   tour: "https://www.klook.com/zh-TW/search/result/?query=%E5%A4%A7%E9%98%AA%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
-      kyoto:    { hotel: "https://www.agoda.com/zh-tw/city/kyoto-jp.html?cid=YOUR_AGODA_ID",    pass: "https://www.klook.com/zh-TW/activity/1422-jr-kansai-wide-area-pass/?aid=YOUR_KLOOK_ID",   tour: "https://www.klook.com/zh-TW/search/result/?query=%E4%BA%AC%E9%83%BD%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
-      fukuoka:  { hotel: "https://www.agoda.com/zh-tw/city/fukuoka-jp.html?cid=YOUR_AGODA_ID",  pass: "https://www.klook.com/zh-TW/activity/2359-jr-kyushu-rail-pass/?aid=YOUR_KLOOK_ID",        tour: "https://www.klook.com/zh-TW/search/result/?query=%E7%A6%8F%E5%B2%A1%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
-      hokkaido: { hotel: "https://www.agoda.com/zh-tw/city/sapporo-jp.html?cid=YOUR_AGODA_ID",  pass: "https://www.klook.com/zh-TW/activity/1424-jr-hokkaido-rail-pass/?aid=YOUR_KLOOK_ID",      tour: "https://www.klook.com/zh-TW/search/result/?query=%E5%8C%97%E6%B5%B7%E9%81%93%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
-      okinawa:  { hotel: "https://www.agoda.com/zh-tw/city/okinawa-main-island-jp.html?cid=YOUR_AGODA_ID", pass: "https://www.klook.com/zh-TW/search/result/?query=%E6%B2%96%E7%B9%A9%E7%A7%9F%E8%BB%8A&aid=YOUR_KLOOK_ID", tour: "https://www.klook.com/zh-TW/search/result/?query=%E6%B2%96%E7%B9%A9%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
-      seoul:    { hotel: "https://www.agoda.com/zh-tw/city/seoul-kr.html?cid=YOUR_AGODA_ID",    pass: "https://www.klook.com/zh-TW/activity/1156-korea-rail-pass-seoul/?aid=YOUR_KLOOK_ID",      tour: "https://www.klook.com/zh-TW/search/result/?query=%E9%A6%96%E7%88%BE%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
-      busan:    { hotel: "https://www.agoda.com/zh-tw/city/busan-kr.html?cid=YOUR_AGODA_ID",    pass: "https://www.klook.com/zh-TW/activity/1156-korea-rail-pass-seoul/?aid=YOUR_KLOOK_ID",      tour: "https://www.klook.com/zh-TW/search/result/?query=%E9%87%9C%E5%B1%B1%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" }
+      tokyo:    "https://www.agoda.com/zh-tw/city/tokyo-jp.html?cid=YOUR_AGODA_ID",
+      osaka:    "https://www.agoda.com/zh-tw/city/osaka-jp.html?cid=YOUR_AGODA_ID",
+      kyoto:    "https://www.agoda.com/zh-tw/city/kyoto-jp.html?cid=YOUR_AGODA_ID",
+      fukuoka:  "https://www.agoda.com/zh-tw/city/fukuoka-jp.html?cid=YOUR_AGODA_ID",
+      hokkaido: "https://www.agoda.com/zh-tw/city/sapporo-jp.html?cid=YOUR_AGODA_ID",
+      okinawa:  "https://www.agoda.com/zh-tw/city/okinawa-main-island-jp.html?cid=YOUR_AGODA_ID",
+      seoul:    "https://www.agoda.com/zh-tw/city/seoul-kr.html?cid=YOUR_AGODA_ID",
+      busan:    "https://www.agoda.com/zh-tw/city/busan-kr.html?cid=YOUR_AGODA_ID"
     };
 
     // =========================================================================
-    // 2. HOLIDAY COLLISION DATABASE
+    // 2. HOLIDAY DATABASE (JP / KR / TW)
     // =========================================================================
     const HOLIDAYS = [
-      { country: "JP", recurring: true,  start: "12-29", end: "01-03", name: "日本跨年連假",   severity: "high", priceBoost: 0.9 },
-      { country: "JP", recurring: true,  start: "04-29", end: "05-05", name: "日本黃金週",     severity: "high", priceBoost: 1.1 },
-      { country: "JP", recurring: true,  start: "08-13", end: "08-16", name: "日本盂蘭盆節",   severity: "high", priceBoost: 0.7 },
-      { country: "JP", recurring: true,  start: "09-19", end: "09-23", name: "日本白銀週",     severity: "mid",  priceBoost: 0.4 },
-      { country: "JP", recurring: true,  start: "11-01", end: "11-04", name: "日本三連休",     severity: "mid",  priceBoost: 0.35 },
-      { country: "JP", recurring: true,  start: "11-21", end: "11-24", name: "日本賞楓三連休", severity: "high", priceBoost: 0.65 },
-      { country: "KR", recurring: false, start: "2027-02-06", end: "2027-02-09", name: "韓國春節（多店休）", severity: "high", priceBoost: 0.7 },
-      { country: "KR", recurring: false, start: "2028-01-26", end: "2028-01-29", name: "韓國春節（多店休）", severity: "high", priceBoost: 0.7 },
-      { country: "KR", recurring: false, start: "2026-09-24", end: "2026-09-26", name: "韓國中秋（多店休）", severity: "high", priceBoost: 0.75 },
-      { country: "KR", recurring: false, start: "2027-09-14", end: "2027-09-16", name: "韓國中秋（多店休）", severity: "high", priceBoost: 0.75 },
-      { country: "KR", recurring: true,  start: "05-01", end: "05-05", name: "韓國五月連假",   severity: "mid",  priceBoost: 0.4 },
-      { country: "KR", recurring: true,  start: "10-03", end: "10-09", name: "韓國十月連假",   severity: "mid",  priceBoost: 0.45 },
-      { country: "TW", recurring: false, start: "2027-02-05", end: "2027-02-11", name: "台灣春節（機票貴）", severity: "tw", priceBoost: 0.35 },
-      { country: "TW", recurring: true,  start: "04-02", end: "04-06", name: "台灣清明（機票貴）", severity: "tw", priceBoost: 0.35 },
-      { country: "TW", recurring: true,  start: "10-09", end: "10-11", name: "台灣國慶連假",   severity: "tw",   priceBoost: 0.2 }
+      // 日本紅燈連假
+      { country: "JP", rec: true,  s: "12-29", e: "01-03", tag: "跨年",   name: "日本新年跨年連假（多店公休、飯店天價）", lvl: "red", boost: 0.9 },
+      { country: "JP", rec: true,  s: "04-29", e: "05-05", tag: "黃金週", name: "日本黃金週（全年最擠、住宿翻倍）",     lvl: "red", boost: 1.1 },
+      { country: "JP", rec: true,  s: "08-13", e: "08-16", tag: "盂蘭盆", name: "日本盂蘭盆節（全國返鄉人潮爆滿）",     lvl: "red", boost: 0.7 },
+      { country: "JP", rec: true,  s: "11-21", e: "11-24", tag: "三連休", name: "日本賞楓三連休（飯店極貴難訂）",       lvl: "red", boost: 0.7 },
+      { country: "JP", rec: true,  s: "09-19", e: "09-23", tag: "白銀週", name: "日本白銀週連假（觀光區偏擠）",         lvl: "yellow", boost: 0.4 },
+      { country: "JP", rec: true,  s: "11-01", e: "11-03", tag: "三連休", name: "日本文化之日連假",                     lvl: "yellow", boost: 0.35 },
+      { country: "JP", rec: false, s: "2027-01-09", e: "2027-01-11", tag: "三連休", name: "日本成人之日三連休",         lvl: "yellow", boost: 0.3 },
+      { country: "JP", rec: false, s: "2027-07-17", e: "2027-07-19", tag: "三連休", name: "日本海之日三連休",           lvl: "yellow", boost: 0.35 },
+
+      // 韓國紅燈連假
+      { country: "KR", rec: false, s: "2027-02-06", e: "2027-02-09", tag: "韓春節", name: "韓國春節（大量在地店公休）", lvl: "red", boost: 0.7 },
+      { country: "KR", rec: false, s: "2028-01-26", e: "2028-01-29", tag: "韓春節", name: "韓國春節（大量在地店公休）", lvl: "red", boost: 0.7 },
+      { country: "KR", rec: false, s: "2026-09-24", e: "2026-09-26", tag: "韓中秋", name: "韓國中秋（多數名店公休）",   lvl: "red", boost: 0.75 },
+      { country: "KR", rec: false, s: "2027-09-14", e: "2027-09-16", tag: "韓中秋", name: "韓國中秋（多數名店公休）",   lvl: "red", boost: 0.75 },
+      { country: "KR", rec: true,  s: "05-01", e: "05-05", tag: "韓連假", name: "韓國五月連假",                         lvl: "yellow", boost: 0.4 },
+      { country: "KR", rec: true,  s: "10-03", e: "10-09", tag: "韓連假", name: "韓國開天／韓文節連假週",               lvl: "yellow", boost: 0.45 },
+
+      // 台灣連假（機票飆漲）
+      { country: "TW", rec: false, s: "2027-02-05", e: "2027-02-11", tag: "台春節", name: "台灣農曆春節（機票全年最貴）", lvl: "red", boost: 0.45 },
+      { country: "TW", rec: false, s: "2027-02-27", e: "2027-03-01", tag: "228假",  name: "台灣 228 連假（機票偏貴）",    lvl: "yellow", boost: 0.25 },
+      { country: "TW", rec: true,  s: "04-02", e: "04-06", tag: "清明假", name: "台灣清明連假（機票飆漲）",             lvl: "red", boost: 0.45 },
+      { country: "TW", rec: true,  s: "10-09", e: "10-11", tag: "國慶假", name: "台灣國慶連假（機票偏貴）",             lvl: "yellow", boost: 0.2 }
     ];
 
     // =========================================================================
-    // 3. 8 POPULAR CITIES (COMPACT COPY)
+    // 3. 8 CITIES — 12-MONTH SIMPLE PROFILE
+    // [low, high, rainPct, basePrice, wear, bonus, peakTag]
     // =========================================================================
-    const P = {
-      tokyo:    "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1400&q=85",
-      osaka:    "https://images.unsplash.com/photo-1590559899731-a382839e5549?auto=format&fit=crop&w=1400&q=85",
-      kyoto:    "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=85",
-      fukuoka:  "https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=1400&q=85",
-      hokkaido: "https://images.unsplash.com/photo-1551641506-ee5bf4cb45f1?auto=format&fit=crop&w=1400&q=85",
-      okinawa:  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=85",
-      seoul:    "https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=1400&q=85",
-      busan:    "https://images.unsplash.com/photo-1578637387939-43c525550085?auto=format&fit=crop&w=1400&q=85",
-      snow:     "https://images.unsplash.com/photo-1548777123-e216912df7d8?auto=format&fit=crop&w=1400&q=85",
-      autumn:   "https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=1400&q=85"
-    };
-
-    // months: [low, high, rainPct, basePrice, shortWear, shortBonus, foliageScore, snowScore]
     const CITIES = {
       tokyo: {
-        id: "tokyo", name: "東京", country: "JP", photo: P.tokyo, tag: "東京・日本",
-        ap: { x: 465, y: 260, label: "成田／羽田" }, ct: { x: 300, y: 195, label: "東京" },
-        months: [
-          [2,10,14,1.15,"大衣洋蔥穿","冬季大折扣・晴看富士山",0,20],
-          [3,11,18,1.10,"大衣圍巾","淡季好訂・河津櫻",15,25],
-          [6,15,28,1.65,"長袖風衣","3月底櫻花季",85,10],
-          [11,20,32,1.85,"薄外套","4月初櫻吹雪",75,0],
-          [15,24,30,1.25,"短袖薄衫","避開黃金週超好逛",10,0],
-          [19,26,44,1.10,"帶傘防悶","淡季便宜・鎌倉紫陽花",20,0],
-          [23,30,34,1.35,"短袖防曬","夏季折扣・隅田川花火",0,0],
-          [24,32,30,1.45,"防曬避暑","夏祭花火・留意颱風",0,0],
-          [21,28,42,1.25,"薄衫帶傘","秋裝上市・偶有秋颱",0,0],
-          [15,22,34,1.35,"長袖薄外套","涼爽黃金逛街月",30,0],
-          [9,17,20,1.65,"毛衣大衣","銀杏紅葉・聖誕點燈",90,0],
-          [4,12,14,1.55,"大衣圍巾","六本木聖誕點燈",70,15]
-        ],
-        backups: [
-          { id: "odaiba", type: "rain", name: "台場商場＆teamLab", x: 350, y: 260, tag: "全室內", transit: "百合海鷗線 15 分鐘", photo: P.tokyo, reason: "雨天直接躲進室內逛百貨看展覽。" },
-          { id: "tokyo_sta", type: "rain", name: "東京車站一番街", x: 255, y: 145, tag: "免撐傘", transit: "JR 山手線直達", photo: P.tokyo, reason: "拉麵街、動漫與百貨全地下連通。" },
-          { id: "karuizawa", type: "crowd", name: "輕井澤 Outlet", x: 115, y: 100, tag: "避人潮", transit: "北陸新幹線 70 分鐘", photo: P.hokkaido, reason: "1 小時上山吹涼風、逛超大 Outlet。" },
-          { id: "kamakura", type: "crowd", name: "鎌倉・江之島", x: 185, y: 295, tag: "慢活看海", transit: "小田急約 65 分鐘", photo: P.kyoto, reason: "搭江之電看海喝咖啡，遠離市區人潮。" }
+        id: "tokyo", name: "東京", country: "JP",
+        m: [
+          [2,10,14,1.1,"羽絨大衣","冬季大折扣・晴天看富士山",""],
+          [3,11,18,1.1,"大衣圍巾","淡季好訂・河津櫻",""],
+          [6,15,28,1.6,"長袖風衣","3月底櫻花季","櫻花貴"],
+          [11,20,32,1.8,"薄外套","4月初櫻花尾聲","櫻花貴"],
+          [15,24,30,1.2,"短袖薄衫","氣候超舒服、逛街最推",""],
+          [19,26,44,1.1,"帶折疊傘","淡季便宜・鎌倉紫陽花","梅雨"],
+          [23,30,34,1.3,"短袖防曬","夏季大打折・隅田川花火","偏熱"],
+          [24,32,30,1.4,"防曬避暑","夏祭花火・留意颱風","酷暑"],
+          [21,28,42,1.2,"薄衫帶傘","秋裝上市・偶有秋颱","易雨"],
+          [15,22,34,1.3,"長袖薄外套","涼爽好走・吃秋旬美食",""],
+          [9,17,20,1.6,"毛衣大衣","神宮外苑銀杏・聖誕點燈","賞楓"],
+          [4,12,14,1.5,"大衣圍巾","六本木／丸之內聖誕點燈","點燈"]
         ]
       },
       osaka: {
-        id: "osaka", name: "大阪", country: "JP", photo: P.osaka, tag: "大阪・日本",
-        ap: { x: 120, y: 290, label: "關西機場" }, ct: { x: 260, y: 190, label: "大阪" },
-        months: [
-          [3,10,16,1.10,"羽絨大衣","冬季折扣・環球人較少",0,15],
-          [3,10,20,1.05,"保暖外套","全年住宿最便宜",10,15],
-          [6,15,28,1.55,"長袖外套","3月底大阪城賞櫻",85,0],
-          [11,20,30,1.75,"薄外套","造幣局晚櫻開放",80,0],
-          [16,25,28,1.25,"短袖薄衫","逛街吃美食最爽期",10,0],
-          [20,27,42,1.10,"帶傘","淡季便宜・逛地下街",15,0],
-          [24,32,34,1.35,"短袖防曬","夏季大拍賣・天神祭",0,0],
-          [25,34,28,1.40,"極熱避暑","排室內商場與海遊館",0,0],
-          [22,29,38,1.25,"短袖帶傘","環球萬聖節開跑",0,0],
-          [15,23,28,1.35,"薄長袖","萬聖節＋涼爽黃金月",25,0],
-          [10,18,20,1.60,"針織大衣","御堂筋銀杏＋順遊賞楓",85,0],
-          [5,12,16,1.45,"大衣圍巾","御堂筋冬季點燈",50,10]
-        ],
-        backups: [
-          { id: "kaiyukan", type: "rain", name: "海遊館＆天保山", x: 165, y: 205, tag: "吹冷氣", transit: "地鐵中央線 20 分鐘", photo: P.osaka, reason: "大雨酷暑首選，看鯨鯊順吃美食街。" },
-          { id: "umeda", type: "rain", name: "梅田地下城", x: 295, y: 115, tag: "不淋雨", transit: "地鐵御堂筋線直達", photo: P.osaka, reason: "百貨藥妝全地下連通，逛整天免撐傘。" },
-          { id: "kobe", type: "crowd", name: "神戶港＆三宮", x: 120, y: 140, tag: "不擁擠", transit: "JR／阪神 25 分鐘", photo: P.fukuoka, reason: "25 分鐘逃離心齋橋人潮，看海吃神戶牛。" },
-          { id: "uji", type: "crowd", name: "宇治抹茶散步", x: 420, y: 130, tag: "慢步調", transit: "京阪電車 50 分鐘", photo: P.kyoto, reason: "人少清幽，沿河散步吃抹茶甜點。" }
+        id: "osaka", name: "大阪", country: "JP",
+        m: [
+          [3,10,16,1.1,"羽絨大衣","冬季折扣・環球影城人較少",""],
+          [3,10,20,1.0,"保暖外套","全年住宿最便宜","最省"],
+          [6,15,28,1.5,"長袖外套","3月底大阪城賞櫻","賞櫻"],
+          [11,20,30,1.7,"薄外套","造幣局晚櫻開放","櫻花貴"],
+          [16,25,28,1.2,"短袖薄衫","逛街吃美食最舒服",""],
+          [20,27,42,1.1,"帶折疊傘","淡季便宜・逛梅田地下街","梅雨"],
+          [24,32,34,1.3,"短袖防曬","夏季大拍賣・天神祭","偏熱"],
+          [25,34,28,1.4,"極熱避暑","排海遊館與室內商場","酷暑"],
+          [22,29,38,1.2,"短袖帶傘","環球影城萬聖節開跑","易雨"],
+          [15,23,28,1.3,"薄長袖","萬聖節＋涼爽黃金月",""],
+          [10,18,20,1.6,"針織大衣","御堂筋銀杏＋順遊京都","賞楓"],
+          [5,12,16,1.4,"大衣圍巾","御堂筋冬季點燈","點燈"]
         ]
       },
       kyoto: {
-        id: "kyoto", name: "京都", country: "JP", photo: P.kyoto, tag: "京都・日本",
-        ap: { x: 110, y: 280, label: "關西機場" }, ct: { x: 245, y: 185, label: "京都" },
-        months: [
-          [1,9,18,1.15,"防風羽絨","人最少・碰運氣看雪金閣",0,35],
-          [2,10,22,1.15,"羽絨暖暖包","住宿親民・北野梅花",15,30],
-          [5,14,30,1.75,"洋蔥穿法","3月底櫻花開跑",90,0],
-          [10,20,32,2.15,"薄外套","櫻花高峰但也最貴",80,0],
-          [15,25,28,1.35,"短袖薄衫","青楓新綠・房價腰斬",20,0],
-          [19,27,44,1.15,"折疊傘","淡季省錢・雨中苔寺",20,0],
-          [24,33,36,1.40,"防曬補水","祇園祭・鴨川納涼床",0,0],
-          [25,34,30,1.40,"避暑防曬","清晨逛廟・五山送火",0,0],
-          [21,29,38,1.30,"薄衫帶傘","人潮偏少・偶有秋雨",0,0],
-          [14,23,28,1.45,"薄長袖","散步最爽・還沒飆價",30,0],
-          [8,17,20,2.25,"毛衣大衣","賞楓最高峰・房價天價",95,0],
-          [3,11,16,1.55,"大衣圍巾","12月初撿晚楓便宜很多",75,15]
-        ],
-        backups: [
-          { id: "kyoto_sta", type: "rain", name: "京都車站＆拉麵小路", x: 255, y: 235, tag: "免淋雨", transit: "市區地鐵直達", photo: P.kyoto, reason: "拉麵、百貨與伴手禮一站解決。" },
-          { id: "nishiki", type: "rain", name: "錦市場＆新京極", x: 290, y: 160, tag: "全遮雨棚", transit: "河原町站 3 分鐘", photo: P.kyoto, reason: "整條有屋頂，邊吃邊買不怕雨。" },
-          { id: "biwako", type: "crowd", name: "滋賀・琵琶湖", x: 405, y: 105, tag: "清幽湖景", transit: "JR 新快速 35 分鐘", photo: P.fukuoka, reason: "逃離清水寺人潮，半小時看湖吃甜點。" }
+        id: "kyoto", name: "京都", country: "JP",
+        m: [
+          [1,9,18,1.1,"防風羽絨","人最少・碰運氣看雪金閣",""],
+          [2,10,22,1.1,"保暖大衣","住宿親民・北野天滿宮梅花",""],
+          [5,14,30,1.7,"洋蔥穿法","3月底櫻花開跑","櫻花貴"],
+          [10,20,32,2.1,"薄外套","櫻花高峰・飯店偏貴","天價"],
+          [15,25,28,1.3,"短袖薄衫","青楓新綠・房價直接腰斬",""],
+          [19,27,44,1.1,"帶折疊傘","淡季省錢・雨中苔寺超美","梅雨"],
+          [24,33,36,1.4,"防曬補水","祇園祭・鴨川納涼床","酷暑"],
+          [25,34,30,1.4,"防曬避暑","五山送火・清晨逛廟最穩","酷暑"],
+          [21,29,38,1.3,"薄衫帶傘","人潮相對少・偶有秋雨","易雨"],
+          [14,23,28,1.4,"薄長袖","散步最爽・還沒飆天價",""],
+          [8,17,20,2.2,"毛衣大衣","賞楓最高峰・房價天價","楓葉天價"],
+          [3,11,16,1.5,"大衣圍巾","12月初撿晚楓便宜很多",""]
         ]
       },
       fukuoka: {
-        id: "fukuoka", name: "福岡", country: "JP", photo: P.fukuoka, tag: "福岡・日本",
-        ap: { x: 150, y: 150, label: "福岡機場" }, ct: { x: 255, y: 180, label: "博多／天神" },
-        months: [
-          [4,10,22,1.05,"防風外套","牛腸鍋拉麵・CP值高",0,10],
-          [5,11,24,1.05,"保暖大衣","淡季好訂・太宰府梅花",15,10],
-          [8,15,30,1.45,"長袖風衣","3月底最早賞櫻大城",90,0],
-          [12,20,32,1.50,"薄外套","4月中後人少好逛",65,0],
-          [16,24,28,1.20,"短袖薄衫","避開黃金週超划算",10,0],
-          [20,27,46,1.05,"必備雨具","九州梅雨大・逛地下街",10,0],
-          [25,31,40,1.30,"輕便帶傘","夏季折扣・博多山笠",0,0],
-          [25,32,32,1.35,"防曬避暑","室內商場・留意颱風",0,0],
-          [22,28,36,1.20,"薄衫帶傘","美食名店免久排",0,0],
-          [16,23,24,1.25,"薄長袖","全年最推美食快閃月",20,0],
-          [11,18,22,1.45,"針織外套","太宰府賞楓・屋台最爽",80,0],
-          [6,12,20,1.35,"大衣圍巾","博多車站聖誕市集",45,5]
-        ],
-        backups: [
-          { id: "tenjin", type: "rain", name: "天神地下街＆運河城", x: 215, y: 125, tag: "不淋雨", transit: "地鐵空港線 5 分鐘", photo: P.fukuoka, reason: "下雨直接躲地下街逛藥妝看鋼彈。" },
-          { id: "yufuin", type: "crowd", name: "大分・由布院", x: 430, y: 170, tag: "溫泉小鎮", transit: "由布院之森 2 小時", photo: P.kyoto, reason: "搭觀光列車進山泡湯看金鱗湖。" },
-          { id: "itoshima", type: "crowd", name: "糸島海岸咖啡", x: 115, y: 225, tag: "看海放空", transit: "巴士／自駕 45 分鐘", photo: P.okinawa, reason: "遠離市區逛海邊咖啡廳與夫婦岩。" }
+        id: "fukuoka", name: "福岡", country: "JP",
+        m: [
+          [4,10,22,1.0,"防風外套","牛腸鍋拉麵・CP值超高","最省"],
+          [5,11,24,1.0,"保暖大衣","淡季好訂・太宰府梅花","最省"],
+          [8,15,30,1.4,"長袖風衣","3月底最早賞櫻大城","賞櫻"],
+          [12,20,32,1.5,"薄外套","4月中後人少好逛",""],
+          [16,24,28,1.2,"短袖薄衫","避開黃金週超划算",""],
+          [20,27,46,1.0,"必備雨具","九州梅雨雨勢大・逛地下街","梅雨"],
+          [25,31,40,1.3,"輕便帶傘","夏季折扣・博多山笠祭","易雨"],
+          [25,32,32,1.3,"防曬避暑","糸島海景咖啡・留意颱風","偏熱"],
+          [22,28,36,1.2,"薄衫帶傘","美食名店較不用久排",""],
+          [16,23,24,1.2,"薄長袖","全年最推美食快閃月","最推"],
+          [11,18,22,1.4,"針織外套","太宰府賞楓・屋台最爽",""],
+          [6,12,20,1.3,"大衣圍巾","博多車站超美聖誕市集",""]
         ]
       },
       hokkaido: {
-        id: "hokkaido", name: "北海道", country: "JP", photo: P.hokkaido, tag: "札幌・日本",
-        ap: { x: 365, y: 280, label: "新千歲" }, ct: { x: 260, y: 185, label: "札幌" },
-        months: [
-          [-7,-1,32,1.65,"羽絨防滑靴","頂級粉雪・小樽雪景",0,95],
-          [-6,0,30,2.05,"全套防寒","雪祭最貴・避開省很多",0,95],
-          [-2,4,26,1.30,"防水防滑鞋","春雪高 CP・肥美海鮮",0,65],
-          [3,12,22,1.15,"防風毛衣","4月底賞櫻・房價超甜",75,15],
-          [8,17,22,1.25,"長袖薄外套","5月初櫻花芝櫻超爽",70,0],
-          [13,22,20,1.25,"短袖薄外套","全日本唯一無梅雨季！",20,0],
-          [17,26,22,1.95,"短袖薄衫","富良野薰衣草最高峰",30,0],
-          [19,27,26,1.90,"短袖薄外套","避暑天堂・夕張哈密瓜",10,0],
-          [14,22,26,1.35,"長袖薄外套","札幌秋季美食祭",45,0],
-          [8,16,26,1.40,"毛衣外套","北大銀杏・比京都便宜",90,10],
-          [1,8,28,1.15,"羽絨衣","淡季超甜・白色燈樹節",30,55],
-          [-4,2,32,1.75,"防滑靴羽絨","聖誕市集・滑雪場開張",0,85]
-        ],
-        backups: [
-          { id: "sapporo_ug", type: "rain", name: "札幌地下街＆狸小路", x: 290, y: 145, tag: "有暖氣", transit: "札幌站直結", photo: P.hokkaido, reason: "暴雪大雨免吹風，一路逛到薄野吃湯咖哩。" },
-          { id: "otaru", type: "crowd", name: "小樽運河老街", x: 165, y: 165, tag: "35分直達", transit: "JR 快速 35 分鐘", photo: P.snow, reason: "搭海景火車逛玻璃老街、吃 LeTAO。" }
+        id: "hokkaido", name: "北海道", country: "JP",
+        m: [
+          [-7,-1,32,1.6,"羽絨防滑靴","頂級粉雪・小樽雪景","雪季貴"],
+          [-6,0,30,2.0,"全套防寒","2月初札幌雪祭全年最貴","雪祭貴"],
+          [-2,4,26,1.3,"防水防滑鞋","春雪高 CP・肥美帝王蟹",""],
+          [3,12,22,1.1,"防風毛衣","4月底賞櫻・房價超甜",""],
+          [8,17,22,1.2,"長袖薄外套","5月初櫻花芝櫻最美",""],
+          [13,22,20,1.2,"短袖薄外套","全日本唯一沒有梅雨季！","無梅雨"],
+          [17,26,22,1.9,"短袖薄衫","富良野薰衣草最高峰","花季貴"],
+          [19,27,26,1.9,"短袖薄外套","避暑天堂・夕張哈密瓜","暑假貴"],
+          [14,22,26,1.3,"長袖薄外套","札幌秋季豐收美食祭",""],
+          [8,16,26,1.4,"毛衣外套","北大銀杏・比京都便宜","賞楓"],
+          [1,8,28,1.1,"羽絨衣","淡季超甜・白色燈樹節","最省"],
+          [-4,2,32,1.7,"防滑靴羽絨","聖誕市集・滑雪場開張","雪季貴"]
         ]
       },
       okinawa: {
-        id: "okinawa", name: "沖繩", country: "JP", photo: P.okinawa, tag: "那霸・日本",
-        ap: { x: 165, y: 260, label: "那霸機場" }, ct: { x: 245, y: 215, label: "那霸" },
-        months: [
-          [15,20,26,1.05,"薄長袖防風","出海賞鯨・飯店超便宜",45,0],
-          [15,20,28,1.10,"長袖防風","賞鯨黃金期・自駕划算",50,0],
-          [17,22,30,1.25,"短袖薄外套","3月底開放海灘下水",10,0],
-          [19,24,30,1.40,"短袖防曬","入梅前玩海最推",0,0],
-          [22,27,46,1.25,"短袖帶傘","沖繩梅雨季雨多",0,0],
-          [25,30,44,1.35,"短袖防曬","6月下旬出梅搶先玩水",0,0],
-          [27,32,28,1.95,"泳衣防曬","海水最藍・暑假偏貴",0,0],
-          [27,32,36,2.00,"防曬留意颱風","全年颱風風險最高",0,0],
-          [26,31,36,1.55,"短袖防曬","人潮變少・留意秋颱",0,0],
-          [23,28,26,1.35,"短袖","內行最愛神月・少颱風",0,0],
-          [20,25,24,1.15,"短袖薄衫","超舒服自駕吃阿古豬",0,0],
-          [16,21,24,1.15,"薄長袖","1.5小時快閃吃海鮮",0,0]
-        ],
-        backups: [
-          { id: "churaumi", type: "rain", name: "美麗海水族館", x: 370, y: 80, tag: "雨天必去", transit: "那霸自駕 90 分鐘", photo: P.okinawa, reason: "下雨不玩沙，直接看黑潮大鯨鯊。" },
-          { id: "parco", type: "rain", name: "Parco City 海景商場", x: 260, y: 160, tag: "免稅好逛", transit: "那霸開車 15 分鐘", photo: P.tokyo, reason: "沖繩最大室內商場，邊看海邊吃飯。" },
-          { id: "nanjo", type: "crowd", name: "南城海景咖啡", x: 355, y: 275, tag: "慢活看海", transit: "那霸開車 35 分鐘", photo: P.okinawa, reason: "避開國際通人潮，找懸崖咖啡廳放空。" }
+        id: "okinawa", name: "沖繩", country: "JP",
+        m: [
+          [15,20,26,1.0,"薄長袖防風","出海賞鯨・飯店超便宜","最省"],
+          [15,20,28,1.1,"長袖防風","賞鯨黃金期・自駕划算",""],
+          [17,22,30,1.2,"短袖薄外套","3月底開放海灘下水",""],
+          [19,24,30,1.4,"短袖防曬","入梅前玩海最推",""],
+          [22,27,46,1.2,"短袖帶傘","沖繩最早進入梅雨季","梅雨"],
+          [25,30,44,1.3,"短袖防曬","6月下旬出梅搶先玩水","梅雨"],
+          [27,32,28,1.9,"泳衣防曬","海水最藍・暑假偏貴","暑假貴"],
+          [27,32,36,2.0,"防曬留意颱風","全年颱風風險最高月份","颱風季"],
+          [26,31,36,1.5,"短袖防曬","人潮變少・留意秋颱","易雨"],
+          [23,28,26,1.3,"短袖","內行最愛神月・少颱風","最推"],
+          [20,25,24,1.1,"短袖薄衫","超舒服自駕吃阿古豬",""],
+          [16,21,24,1.1,"薄長袖","1.5小時快閃吃海鮮",""]
         ]
       },
       seoul: {
-        id: "seoul", name: "首爾", country: "KR", photo: P.seoul, tag: "首爾・韓國",
-        ap: { x: 105, y: 195, label: "仁川機場" }, ct: { x: 255, y: 175, label: "首爾" },
-        months: [
-          [-6,2,14,1.10,"長羽絨圍巾","乾冷晴天・草莓季",0,50],
-          [-3,5,16,1.10,"羽絨防風","避開春節住宿超甜",0,40],
-          [2,11,20,1.25,"大衣針織","春裝上市・少雨好走",40,10],
-          [8,18,22,1.65,"薄長袖風衣","4月初石村湖賞櫻",95,0],
-          [13,24,24,1.35,"短袖薄外套","漢江野餐吃炸雞神月",10,0],
-          [18,27,32,1.20,"短袖帶傘","雨季前好逛好吃",0,0],
-          [22,29,52,1.25,"必帶雨具","韓國梅雨暴雨期",0,0],
-          [23,30,44,1.30,"輕便帶傘","濕熱多雨・多排百貨",0,0],
-          [17,26,28,1.35,"薄長袖","避開中秋天氣神舒服",10,0],
-          [10,20,16,1.50,"毛衣風衣","全年最晴朗・月底賞楓",75,0],
-          [3,12,18,1.45,"大衣圍巾","11月初銀杏楓葉最美",90,15],
-          [-3,4,14,1.35,"羽絨暖暖包","現代百貨聖誕打卡",0,45]
-        ],
-        backups: [
-          { id: "hyundai", type: "rain", name: "汝矣島現代百貨", x: 195, y: 225, tag: "全室內", transit: "地鐵 5/9 號線直結", photo: P.seoul, reason: "下暴雨直接逛爆韓牌潮服與空中花園。" },
-          { id: "coex", type: "rain", name: "COEX 星空圖書館", x: 325, y: 235, tag: "免撐傘", transit: "地鐵 2 號線三成站", photo: P.seoul, reason: "水族館、圖書館與百貨連通逛半天。" },
-          { id: "suwon", type: "crowd", name: "水原華城＆Starfield", x: 235, y: 300, tag: "新熱點", transit: "地鐵／火車 50 分鐘", photo: P.seoul, reason: "明洞逛膩？50 分鐘看城牆＋新星空圖書館。" }
+        id: "seoul", name: "首爾", country: "KR",
+        m: [
+          [-6,2,14,1.1,"長羽絨圍巾","乾冷晴天・草莓季",""],
+          [-3,5,16,1.1,"羽絨防風","避開春節住宿超甜",""],
+          [2,11,20,1.2,"大衣針織","春裝上市・少雨好走",""],
+          [8,18,22,1.6,"薄長袖風衣","4月初石村湖賞櫻","賞櫻"],
+          [13,24,24,1.3,"短袖薄外套","漢江野餐吃炸雞神月",""],
+          [18,27,32,1.2,"短袖帶傘","雨季前好逛好吃",""],
+          [22,29,52,1.2,"必備雨具","韓國梅雨暴雨期","暴雨季"],
+          [23,30,44,1.3,"輕便帶傘","濕熱多雨・多排室內百貨","易雨"],
+          [17,26,28,1.3,"薄長袖","避開中秋天氣神舒服",""],
+          [10,20,16,1.5,"毛衣風衣","全年最晴朗・月底賞楓",""],
+          [3,12,18,1.4,"大衣圍巾","11月初銀杏楓葉最美","賞楓"],
+          [-3,4,14,1.3,"羽絨暖暖包","現代百貨聖誕打卡",""]
         ]
       },
       busan: {
-        id: "busan", name: "釜山", country: "KR", photo: P.busan, tag: "釜山・韓國",
-        ap: { x: 145, y: 215, label: "金海機場" }, ct: { x: 285, y: 225, label: "釜山" },
-        months: [
-          [0,8,14,1.05,"防風大衣","晴朗省錢・豬肉湯飯",0,10],
-          [2,10,18,1.05,"保暖外套","淡季好約膠囊列車",0,10],
-          [6,14,24,1.35,"長袖風衣","3月底櫻花滿開",90,0],
-          [11,19,26,1.45,"薄外套","櫻花尾聲・油菜花海",75,0],
-          [15,23,26,1.25,"短袖薄衫","廣安里海邊最舒服",0,0],
-          [19,25,34,1.20,"薄衫帶傘","6月前半還不錯玩",0,0],
-          [23,28,48,1.45,"必備雨具","梅雨季多雨",0,0],
-          [24,30,38,1.65,"短袖防曬","海雲台人潮房價高峰",0,0],
-          [20,26,32,1.25,"薄衫帶傘","避開中秋散步愜意",0,0],
-          [14,22,16,1.45,"薄長袖","釜山電影節・天氣最穩",30,0],
-          [8,17,16,1.30,"毛衣外套","11月下旬梵魚寺賞楓",85,0],
-          [2,10,12,1.20,"防風大衣","全年最少雨・吃帝王蟹",20,5]
-        ],
-        backups: [
-          { id: "shinsegae", type: "rain", name: "新世界百貨＆Spa Land", x: 355, y: 175, tag: "五星汗蒸", transit: "地鐵 Centum City 直結", photo: P.busan, reason: "下雨直接泡五星汗蒸幕再逛世界最大百貨。" },
-          { id: "gyeongju", type: "crowd", name: "慶州・皇理團路", x: 365, y: 75, tag: "韓屋古都", transit: "KTX／巴士 50 分鐘", photo: P.seoul, reason: "50 分鐘逛韓屋咖啡廳與佛國寺。" }
+        id: "busan", name: "釜山", country: "KR",
+        m: [
+          [0,8,14,1.0,"防風大衣","晴朗省錢・豬肉湯飯","最省"],
+          [2,10,18,1.0,"保暖外套","淡季好約膠囊列車","最省"],
+          [6,14,24,1.3,"長袖風衣","3月底櫻花滿開","賞櫻"],
+          [11,19,26,1.4,"薄外套","櫻花尾聲・油菜花海",""],
+          [15,23,26,1.2,"短袖薄衫","廣安里海邊最舒服",""],
+          [19,25,34,1.2,"薄衫帶傘","6月前半還不錯玩",""],
+          [23,28,48,1.4,"必備雨具","梅雨季雨量偏大","梅雨"],
+          [24,30,38,1.6,"短袖防曬","海雲台人潮房價高峰","旺季貴"],
+          [20,26,32,1.2,"薄衫帶傘","避開中秋散步愜意",""],
+          [14,22,16,1.4,"薄長袖","釜山電影節・天氣最穩","最推"],
+          [8,17,16,1.3,"毛衣外套","11月下旬梵魚寺賞楓",""],
+          [2,10,12,1.2,"防風大衣","全年最少雨・吃帝王蟹",""]
         ]
       }
     };
 
     // =========================================================================
-    // 4. CORE ENGINE
+    // 4. STATE & DAY EVALUATOR
     // =========================================================================
-    let currentMode = "general";
-    let currentCityId = "tokyo";
-    let currentTool = "shift";
-    let currentScenario = "rain";
-    let activeBackupId = null;
-    let chartInst = null;
-    let latestState = null;
+    const now = new Date();
+    const defaultNext = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 
-    function setImg(el, src) {
-      el.onload = () => { el.style.opacity = "1"; };
-      el.onerror = () => { el.style.opacity = "0"; };
-      el.style.opacity = "0.35";
-      el.src = src;
-      if (el.complete && el.naturalWidth > 0) el.style.opacity = "1";
+    let state = {
+      cityId: "tokyo",
+      year: defaultNext.getFullYear(),
+      month: defaultNext.getMonth(), // 0..11
+      startStr: null,
+      endStr: null
+    };
+
+    function fmtDate(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+    function parseDate(s) {
+      const [y, m, d] = s.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function fmtMD(s) {
+      const [, m, d] = s.split("-").map(Number);
+      return `${m}/${d}`;
     }
 
-    function parseDate(s) { const [y,m,d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
-    function fmtDate(dt) { return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`; }
-    function fmtMD(dt) { return `${dt.getMonth()+1}/${dt.getDate()}`; }
-    function addDays(dt, n) { const c = new Date(dt.getTime()); c.setDate(c.getDate() + n); return c; }
-
-    function findHolidays(country, startStr, endStr) {
-      const sDt = parseDate(startStr), eDt = parseDate(endStr);
-      const yrs = [sDt.getFullYear() - 1, sDt.getFullYear(), eDt.getFullYear() + 1];
+    function getDayHolidays(country, dt) {
+      const yr = dt.getFullYear();
       const hits = [];
       HOLIDAYS.forEach(h => {
         if (h.country !== country && h.country !== "TW") return;
-        if (!h.recurring) {
-          if (sDt <= parseDate(h.end) && eDt >= parseDate(h.start)) hits.push(h);
+        if (!h.rec) {
+          if (dt >= parseDate(h.s) && dt <= parseDate(h.e)) hits.push(h);
         } else {
-          const [sm, sd] = h.start.split("-").map(Number);
-          const [em, ed] = h.end.split("-").map(Number);
-          for (const yr of yrs) {
-            const hs = new Date(yr, sm - 1, sd);
-            const he = new Date(em < sm ? yr + 1 : yr, em - 1, ed);
-            if (sDt <= he && eDt >= hs) { hits.push(h); break; }
+          const [sm, sd] = h.s.split("-").map(Number);
+          const [em, ed] = h.e.split("-").map(Number);
+          for (const y of [yr - 1, yr, yr + 1]) {
+            const hs = new Date(y, sm - 1, sd);
+            const he = new Date(em < sm ? y + 1 : y, em - 1, ed);
+            if (dt >= hs && dt <= he) { hits.push(h); break; }
           }
         }
       });
       return hits;
     }
 
-    function evaluateTrip(city, startStr, endStr, mode) {
-      const sDt = parseDate(startStr), eDt = parseDate(endStr);
-      const midDt = new Date((sDt.getTime() + eDt.getTime()) / 2);
-      const mIdx = midDt.getMonth();
-      const [low, high, rainPct, basePrice, shortWear, shortBonus, foliageScore, snowScore] = city.months[mIdx];
+    function evalSingleDay(city, dt) {
+      const mIdx = dt.getMonth();
+      const [low, high, rainPct, basePrice, wear, bonus, peakTag] = city.m[mIdx];
+      const dow = dt.getDay();
+      const isWeekend = (dow === 5 || dow === 6);
+      const hits = getDayHolidays(city.country, dt);
 
-      const hits = findHolidays(city.country, startStr, endStr);
-      const localHits = hits.filter(h => h.country === city.country);
-      const twHits = hits.filter(h => h.country === "TW");
+      const redHit = hits.find(h => h.lvl === "red");
+      const yellowHit = hits.find(h => h.lvl === "yellow");
 
-      let wknd = 0;
-      const nights = Math.max(1, Math.round((eDt - sDt) / 86400000));
-      for (let i = 0; i < nights; i++) {
-        const dow = addDays(sDt, i).getDay();
-        if (dow === 5 || dow === 6) wknd++;
+      let price = basePrice + (isWeekend ? 0.2 : 0);
+      hits.forEach(h => { price += h.boost; });
+      price = Math.min(3.4, +price.toFixed(1));
+
+      // Traffic light level
+      let level = "green";
+      let tag = peakTag || "好去";
+
+      if (redHit || price >= 2.1) {
+        level = "red";
+        tag = redHit ? redHit.tag : (peakTag || "偏貴");
+      } else if (yellowHit || price >= 1.5 || rainPct >= 42 || high >= 33) {
+        level = "yellow";
+        if (yellowHit) tag = yellowHit.tag;
+        else if (rainPct >= 42) tag = peakTag || "易雨";
+        else if (isWeekend) tag = "週末貴";
+        else tag = peakTag || "普通";
+      } else if (isWeekend && price >= 1.3) {
+        level = "yellow";
+        tag = "週末微貴";
       }
 
-      let hBoost = 0, crowdPen = 0;
-      localHits.forEach(h => { hBoost = Math.max(hBoost, h.priceBoost); crowdPen += h.severity === "high" ? 28 : 14; });
-      twHits.forEach(h => { hBoost += h.priceBoost * 0.4; crowdPen += 8; });
-
-      const priceMult = Math.min(3.4, +(basePrice + hBoost + (wknd / nights) * 0.15).toFixed(1));
-      let wPen = Math.max(0, (rainPct - 20) * 0.7) + (high >= 32 ? 12 : 0) + (low <= -3 && mode !== "snow" ? 8 : 0);
-      const pPen = Math.max(0, (priceMult - 1.2) * 20);
-
-      let score = Math.round(100 - crowdPen - wPen - pPen);
-      if (mode === "foliage") score = Math.round(score * 0.45 + foliageScore * 0.55);
-      if (mode === "snow") score = Math.round(score * 0.40 + snowScore * 0.60);
-      score = Math.max(15, Math.min(96, score));
-
-      let verdict;
-      if (localHits.some(h => h.severity === "high")) {
-        verdict = { label: `別去，撞${localHits[0].name}`, accent: true, tone: "bad" };
-      } else if (mode === "foliage" && foliageScore < 40) {
-        verdict = { label: "這月沒花也沒楓", accent: true, tone: "bad" };
-      } else if (mode === "snow" && snowScore < 40) {
-        verdict = { label: "這月沒雪，改 1–2 月", accent: true, tone: "bad" };
-      } else if (score >= 76 && priceMult <= 1.6) {
-        verdict = { label: "很穩，直接訂", accent: false, tone: "good" };
-      } else if (score >= 65 && priceMult > 1.8) {
-        verdict = { label: "好玩，但你買貴了", accent: true, tone: "expensive" };
-      } else if (rainPct >= 42) {
-        verdict = { label: "撞雨季，要有撐傘準備", accent: true, tone: "mid" };
-      } else if (score >= 60) {
-        verdict = { label: "可以去，CP 值普通", accent: false, tone: "mid" };
-      } else {
-        verdict = { label: "建議挪一週更划算", accent: true, tone: "bad" };
-      }
-
-      return { mIdx, low, high, rainPct, priceMult, score, shortWear, shortBonus, localHits, twHits, verdict };
-    }
-
-    function buildAgodaUrl(baseUrl, startStr, endStr) {
-      try {
-        const url = new URL(baseUrl);
-        const los = Math.max(1, Math.min(14, Math.round((parseDate(endStr) - parseDate(startStr)) / 86400000)));
-        url.searchParams.set("checkIn", startStr);
-        url.searchParams.set("los", String(los));
-        return url.toString();
-      } catch { return baseUrl; }
+      return { dt, dateStr: fmtDate(dt), level, tag, price, low, high, rainPct, wear, bonus, hits };
     }
 
     // =========================================================================
-    // 5. CONTROLS
+    // 5. RENDERING
     // =========================================================================
-    const PRESETS = {
-      general: [
-        { label: "下月快閃", offsetDays: 35, nights: 4 },
-        { label: "黃金週實測", start: "2027-05-01", end: "2027-05-05" },
-        { label: "10月高CP", start: "2027-10-14", end: "2027-10-18" }
-      ],
-      foliage: [
-        { label: "清明賞櫻", start: "2027-04-02", end: "2027-04-06" },
-        { label: "11月賞楓", start: "2027-11-20", end: "2027-11-24" }
-      ],
-      snow: [
-        { label: "1月粉雪", start: "2027-01-20", end: "2027-01-25" },
-        { label: "2月雪祭", start: "2027-02-04", end: "2027-02-08" }
-      ]
-    };
-
-    function switchMode(mode, preserveDates = false) {
-      if (!PRESETS[mode]) mode = "general";
-      currentMode = mode;
-      document.querySelectorAll(".mode-tab").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
-      document.getElementById("statScoreLabel").textContent =
-        mode === "foliage" ? "賞花指數" : (mode === "snow" ? "玩雪指數" : "好去指數");
-
-      const box = document.getElementById("quickPresets");
-      box.innerHTML = "";
-      PRESETS[mode].forEach((p, i) => {
-        let s = p.start, e = p.end;
-        if (!s) {
-          const base = addDays(new Date(), p.offsetDays || 30);
-          s = fmtDate(base);
-          e = fmtDate(addDays(base, p.nights || 4));
-        }
+    function renderCities() {
+      const bar = document.getElementById("cityBar");
+      bar.innerHTML = "";
+      Object.values(CITIES).forEach(c => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "preset-btn";
-        b.textContent = p.label;
+        b.className = `city-btn ${c.id === state.cityId ? "active" : ""}`;
+        b.textContent = c.name;
         b.onclick = () => {
-          document.getElementById("startDate").value = s;
-          document.getElementById("endDate").value = e;
-          handleInputChange();
+          state.cityId = c.id;
+          renderAll();
         };
-        box.appendChild(b);
-        if (!preserveDates && i === 0) {
-          document.getElementById("startDate").value = s;
-          document.getElementById("endDate").value = e;
-        }
+        bar.appendChild(b);
       });
-      renderAll();
     }
 
-    function handleInputChange() {
-      currentCityId = document.getElementById("citySelect").value;
-      const s = document.getElementById("startDate"), e = document.getElementById("endDate");
-      if (e.value && s.value && e.value < s.value) e.value = s.value;
-      renderAll();
+    function renderMonthStrip() {
+      const strip = document.getElementById("monthStrip");
+      strip.innerHTML = "";
+      for (let i = 0; i < 12; i++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `m-chip ${i === state.month ? "active" : ""}`;
+        b.textContent = `${i + 1}月`;
+        b.onclick = () => {
+          state.month = i;
+          selectBestWeekInMonth();
+        };
+        strip.appendChild(b);
+      }
     }
 
-    function switchTool(tool) {
-      currentTool = tool;
-      document.getElementById("tabShift").classList.toggle("active", tool === "shift");
-      document.getElementById("tabRank").classList.toggle("active", tool === "rank");
-      document.getElementById("tabPlanB").classList.toggle("active", tool === "planb");
-      document.getElementById("panelShift").classList.toggle("panel-hidden", tool !== "shift");
-      document.getElementById("panelRank").classList.toggle("panel-hidden", tool !== "rank");
-      document.getElementById("panelPlanB").classList.toggle("panel-hidden", tool !== "planb");
+    function shiftMonth(delta) {
+      const d = new Date(state.year, state.month + delta, 1);
+      if (d.getFullYear() < 2026 || d.getFullYear() > 2028) return;
+      state.year = d.getFullYear();
+      state.month = d.getMonth();
+      selectBestWeekInMonth();
     }
 
-    function switchScenario(scen) {
-      currentScenario = scen;
-      document.getElementById("scenRain").classList.toggle("active", scen === "rain");
-      document.getElementById("scenCrowd").classList.toggle("active", scen === "crowd");
-      const city = CITIES[currentCityId];
-      const m = city.backups.filter(b => b.type === scen);
-      activeBackupId = m.length ? m[0].id : city.backups[0].id;
-      renderMap(city);
-    }
+    function renderCalendar() {
+      const city = CITIES[state.cityId];
+      document.getElementById("monthLabel").textContent = `${state.year} 年 ${state.month + 1} 月`;
 
-    // =========================================================================
-    // 6. MASTER RENDER
-    // =========================================================================
-    function renderAll() {
-      const startStr = document.getElementById("startDate").value;
-      const endStr = document.getElementById("endDate").value;
-      if (!startStr || !endStr) return;
+      const firstDow = new Date(state.year, state.month, 1).getDay();
+      const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = "";
 
-      const city = CITIES[currentCityId];
-      const res = evaluateTrip(city, startStr, endStr, currentMode);
-      const aff = AFFILIATE_LINKS[city.id] || AFFILIATE_LINKS.tokyo;
-
-      // Status Pill (max 10 chars)
-      const pill = document.getElementById("statusPill");
-      const pillTxt = document.getElementById("statusPillText");
-      if (res.localHits.length) {
-        pill.className = "status-pill is-alert";
-        pillTxt.textContent = `撞${res.localHits[0].name}`;
-      } else if (res.twHits.length) {
-        pill.className = "status-pill is-alert";
-        pillTxt.textContent = res.twHits[0].name;
-      } else {
-        pill.className = "status-pill";
-        pillTxt.textContent = "無當地大型連假";
+      for (let i = 0; i < firstDow; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day-cell empty";
+        grid.appendChild(empty);
       }
 
-      // Verdict Title
-      const vt = document.getElementById("verdictTitle");
-      vt.textContent = res.verdict.label;
-      vt.classList.toggle("is-accent", res.verdict.accent);
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(state.year, state.month, d);
+        const info = evalSingleDay(city, dt);
 
-      // 3 Numbers
-      const sc = document.getElementById("statScore");
-      sc.innerHTML = `${res.score}<span class="stat-unit">分</span>`;
-      sc.classList.toggle("is-accent", res.score < 60);
+        const inRange = state.startStr && state.endStr && info.dateStr >= state.startStr && info.dateStr <= state.endStr;
+        const isEdge = info.dateStr === state.startStr || info.dateStr === state.endStr;
 
-      const pr = document.getElementById("statPrice");
-      pr.innerHTML = `${res.priceMult.toFixed(1)}<span class="stat-unit">x</span>`;
-      pr.classList.toggle("is-accent", res.priceMult >= 1.8);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `day-cell lvl-${info.level} ${inRange ? "in-range" : ""} ${isEdge ? "is-edge" : ""}`;
+        btn.onclick = () => handleDayClick(info.dateStr);
+        btn.innerHTML = `
+          <span class="day-num">${d}</span>
+          <span class="day-tag">${info.tag}</span>
+        `;
+        grid.appendChild(btn);
+      }
+    }
 
-      const rn = document.getElementById("statRain");
-      rn.innerHTML = `${res.rainPct}<span class="stat-unit">%</span>`;
-      rn.classList.toggle("is-accent", res.rainPct >= 42);
+    function handleDayClick(dateStr) {
+      if (!state.startStr || (state.startStr && state.endStr && state.startStr !== state.endStr)) {
+        state.startStr = dateStr;
+        state.endStr = dateStr;
+      } else if (dateStr < state.startStr) {
+        state.endStr = state.startStr;
+        state.startStr = dateStr;
+      } else {
+        state.endStr = dateStr;
+      }
+      renderCalendar();
+      renderDetail();
+      syncUrl();
+    }
 
-      // 2 Short Chips
-      document.getElementById("chipTemp").textContent = `${res.low}–${res.high}°C・${res.shortWear}`;
-      document.getElementById("chipBonus").textContent = res.shortBonus;
+    function selectBestWeekInMonth() {
+      const city = CITIES[state.cityId];
+      const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+      let bestStart = 1;
+      let bestScore = -999;
 
-      // Hero Hotel CTA
-      const hotelBtn = document.getElementById("heroHotelBtn");
-      hotelBtn.href = buildAgodaUrl(aff.hotel, startStr, endStr);
+      for (let d = 1; d <= daysInMonth - 4; d++) {
+        let score = 0;
+        for (let k = 0; k < 5; k++) {
+          const info = evalSingleDay(city, new Date(state.year, state.month, d + k));
+          score += (info.level === "green" ? 10 : (info.level === "yellow" ? 4 : -10)) - info.price * 2;
+        }
+        if (score > bestScore) { bestScore = score; bestStart = d; }
+      }
 
-      // Photo
-      setImg(document.getElementById("heroPhoto"), city.photo);
-      document.getElementById("heroTag").textContent = `${city.tag}｜${startStr.slice(5).replace("-","/")}–${endStr.slice(5).replace("-","/")}`;
+      state.startStr = fmtDate(new Date(state.year, state.month, bestStart));
+      state.endStr = fmtDate(new Date(state.year, state.month, bestStart + 4));
+      renderAll();
+    }
 
-      // Tools
-      const bestShift = renderShiftTable(city, startStr, endStr);
-      renderYearChart(city, res.mIdx);
-      renderRank(startStr, endStr);
+    function renderDetail() {
+      const city = CITIES[state.cityId];
+      const sDt = parseDate(state.startStr);
+      const eDt = parseDate(state.endStr);
+      const dayInfos = [];
+      for (let d = new Date(sDt); d <= eDt; d.setDate(d.getDate() + 1)) {
+        dayInfos.push(evalSingleDay(city, new Date(d)));
+      }
 
-      const matched = city.backups.filter(b => b.type === currentScenario);
-      activeBackupId = matched.length ? matched[0].id : city.backups[0].id;
-      renderMap(city);
+      const nights = Math.max(1, dayInfos.length - 1);
+      const rangeText = state.startStr === state.endStr
+        ? `${city.name}｜${state.startStr.replaceAll("-", "/")}`
+        : `${city.name}｜${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}（${dayInfos.length} 天）`;
+      document.getElementById("rangeBadge").textContent = rangeText;
 
-      document.getElementById("affEsimLink").href = city.country === "KR" ? AFFILIATE_LINKS.esim_kr : AFFILIATE_LINKS.esim_jp;
+      // Aggregate status across selected range
+      const allHits = [];
+      const seenNames = new Set();
+      dayInfos.forEach(di => di.hits.forEach(h => {
+        if (!seenNames.has(h.name)) { seenNames.add(h.name); allHits.push(h); }
+      }));
 
-      latestState = { city, startStr, endStr, res, bestShift };
+      const avgPrice = +(dayInfos.reduce((a, b) => a + b.price, 0) / dayInfos.length).toFixed(1);
+      const hasRed = dayInfos.some(di => di.level === "red");
+      const hasYellow = dayInfos.some(di => di.level === "yellow");
+      const mid = dayInfos[Math.floor(dayInfos.length / 2)];
+
+      // Verdict
+      const vDot = document.getElementById("verdictDot");
+      const vTxt = document.getElementById("verdictText");
+      if (hasRed) {
+        vDot.className = "verdict-dot dot-r";
+        vTxt.textContent = allHits.some(h => h.lvl === "red") ? "紅燈：撞連假，建議改期" : "紅燈：旺季偏貴，建議改期";
+      } else if (hasYellow) {
+        vDot.className = "verdict-dot dot-y";
+        vTxt.textContent = mid.rainPct >= 42 ? "黃燈：能去，但容易下雨" : "黃燈：可以去，但稍微貴一點";
+      } else {
+        vDot.className = "verdict-dot dot-g";
+        vTxt.textContent = "綠燈：便宜又好去，直接訂！";
+      }
+
+      // 1. Holiday row
+      const dH = document.getElementById("dotHoliday");
+      const vH = document.getElementById("valHoliday");
+      if (allHits.length) {
+        const isRedH = allHits.some(h => h.lvl === "red");
+        dH.className = `check-dot ${isRedH ? "dot-r" : "dot-y"}`;
+        vH.textContent = allHits.map(h => h.name).join("；");
+      } else {
+        dH.className = "check-dot dot-g";
+        vH.textContent = "沒有撞到當地大型連假，逛街排隊舒服";
+      }
+
+      // 2. Price row
+      const dP = document.getElementById("dotPrice");
+      const vP = document.getElementById("valPrice");
+      if (avgPrice >= 1.9) {
+        dP.className = "check-dot dot-r";
+        vP.textContent = `偏貴（飯店約平常 ${avgPrice} 倍）`;
+      } else if (avgPrice >= 1.4) {
+        dP.className = "check-dot dot-y";
+        vP.textContent = `稍微偏貴（飯店約平常 ${avgPrice} 倍）`;
+      } else {
+        dP.className = "check-dot dot-g";
+        vP.textContent = `很划算（飯店約平常 ${avgPrice} 倍）`;
+      }
+
+      // 3. Weather row
+      const dW = document.getElementById("dotWeather");
+      const vW = document.getElementById("valWeather");
+      dW.className = `check-dot ${mid.rainPct >= 42 || mid.high >= 33 ? "dot-y" : "dot-g"}`;
+      vW.textContent = `${mid.low}–${mid.high}°C（${mid.wear}），下雨機率 ${mid.rainPct}%`;
+
+      // Bonus
+      document.getElementById("valBonus").textContent = mid.bonus;
+
+      // Affiliate Agoda URL with exact dates
+      const baseAgoda = LINKS[city.id] || LINKS.tokyo;
+      let agodaUrl = baseAgoda;
       try {
-        const q = new URLSearchParams({ mode: currentMode, city: currentCityId, start: startStr, end: endStr });
+        const u = new URL(baseAgoda);
+        u.searchParams.set("checkIn", state.startStr);
+        u.searchParams.set("los", String(Math.min(14, nights)));
+        agodaUrl = u.toString();
+      } catch {}
+      document.getElementById("agodaBtn").href = agodaUrl;
+      document.getElementById("esimLink").href = city.country === "KR" ? LINKS.esim_kr : LINKS.esim_jp;
+    }
+
+    function syncUrl() {
+      try {
+        const q = new URLSearchParams({ city: state.cityId, start: state.startStr, end: state.endStr });
         window.history.replaceState(null, "", `?${q.toString()}`);
       } catch {}
     }
 
-    function renderShiftTable(city, startStr, endStr) {
-      const sDt = parseDate(startStr), eDt = parseDate(endStr);
-      const rows = [-14, -7, 0, 7, 14].map(off => {
-        const ns = addDays(sDt, off), ne = addDays(eDt, off);
-        const nsStr = fmtDate(ns), neStr = fmtDate(ne);
-        return { off, nsStr, neStr, label: `${fmtMD(ns)}–${fmtMD(ne)}`, ev: evaluateTrip(city, nsStr, neStr, currentMode) };
-      });
-      let bestIdx = 0;
-      rows.forEach((r, i) => { if (r.ev.score > rows[bestIdx].ev.score) bestIdx = i; });
-
-      const tbody = document.getElementById("shiftTableBody");
-      tbody.innerHTML = "";
-      rows.forEach((r, i) => {
-        const isBest = i === bestIdx;
-        const isCur = r.off === 0;
-        const hol = r.ev.localHits.length ? r.ev.localHits[0].name.replace("日本","").replace("韓國","") : (r.ev.twHits.length ? "台連假" : "無");
-        const tr = document.createElement("tr");
-        tr.onclick = () => {
-          document.getElementById("startDate").value = r.nsStr;
-          document.getElementById("endDate").value = r.neStr;
-          handleInputChange();
-        };
-        tr.innerHTML = `
-          <td class="font-mono" style="color:${isBest ? "var(--accent)" : "var(--ink)"};font-weight:${isBest || isCur ? 500 : 400};">
-            ${r.label}${isCur ? " (目前)" : (isBest ? " ★" : "")}
-          </td>
-          <td class="font-mono">
-            ${r.ev.score}
-            <span class="bar-track"><span class="bar-fill ${isBest ? "is-accent" : ""}" style="display:block;width:${r.ev.score}%;"></span></span>
-          </td>
-          <td style="font-size:0.8rem;color:${r.ev.localHits.length ? "var(--accent)" : "var(--ink-45)"};">${hol}</td>
-          <td class="font-mono" style="color:${r.ev.priceMult >= 1.8 ? "var(--accent)" : "var(--ink)"};">${r.ev.priceMult.toFixed(1)}x</td>
-        `;
-        tbody.appendChild(tr);
-      });
-      return rows[bestIdx];
+    function renderAll() {
+      renderCities();
+      renderMonthStrip();
+      renderCalendar();
+      renderDetail();
+      syncUrl();
     }
 
-    function renderYearChart(city, selMonth) {
-      const ctx = document.getElementById("yearChart").getContext("2d");
-      const labels = ["1","2","3","4","5","6","7","8","9","10","11","12"].map(m => `${m}月`);
-      const yr = new Date().getFullYear() + 1;
-      const scores = city.months.map((_, i) => evaluateTrip(city, `${yr}-${String(i+1).padStart(2,"0")}-12`, `${yr}-${String(i+1).padStart(2,"0")}-16`, currentMode).score);
-
-      if (chartInst) chartInst.destroy();
-      chartInst = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels,
-          datasets: [{
-            data: scores,
-            borderColor: "#1A1A18",
-            borderWidth: 1.5,
-            tension: 0.25,
-            pointRadius: labels.map((_, i) => i === selMonth ? 6 : 2.5),
-            pointBackgroundColor: labels.map((_, i) => i === selMonth ? "#B84A39" : "#1A1A18"),
-            pointBorderColor: "#F5F2EB",
-            pointBorderWidth: 1.5
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: "#1A1A18",
-              cornerRadius: 0,
-              callbacks: { label: c => ` ${c.raw} 分` }
-            }
-          },
-          scales: {
-            x: { grid: { display: false }, border: { color: "rgba(26,26,24,0.14)" }, ticks: { color: "rgba(26,26,24,0.5)", font: { size: 10 } } },
-            y: { min: 0, max: 100, border: { display: false }, grid: { color: "rgba(26,26,24,0.12)" }, ticks: { stepSize: 50, color: "rgba(26,26,24,0.45)", font: { family: "DM Mono", size: 10 } } }
-          }
-        }
-      });
-    }
-
-    function renderRank(startStr, endStr) {
-      const list = document.getElementById("cityRankList");
-      list.innerHTML = "";
-      Object.values(CITIES)
-        .map(c => ({ c, ev: evaluateTrip(c, startStr, endStr, currentMode) }))
-        .sort((a, b) => b.ev.score - a.ev.score)
-        .forEach((item, idx) => {
-          const isCur = item.c.id === currentCityId;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "rank-row";
-          btn.onclick = () => {
-            document.getElementById("citySelect").value = item.c.id;
-            handleInputChange();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          };
-          const note = item.ev.localHits.length ? "撞連假" : `飯店 ${item.ev.priceMult.toFixed(1)}x`;
-          btn.innerHTML = `
-            <div class="rank-left">
-              <span class="font-mono" style="font-size:0.76rem;color:var(--ink-45);">0${idx+1}</span>
-              <span class="font-serif" style="font-weight:700;color:${isCur ? "var(--accent)" : "var(--ink)"};">${item.c.name}</span>
-            </div>
-            <div class="rank-mid">
-              <div class="rank-bar"><div class="bar-fill ${item.ev.score >= 75 ? "is-accent" : ""}" style="width:${item.ev.score}%;"></div></div>
-              <span class="font-mono" style="font-size:0.85rem;min-width:38px;text-align:right;">${item.ev.score}</span>
-            </div>
-            <span class="rank-note">${note}</span>
-          `;
-          list.appendChild(btn);
-        });
-    }
-
-    function selectBackup(id) {
-      const city = CITIES[currentCityId];
-      const t = city.backups.find(b => b.id === id);
-      if (!t) return;
-      if (t.type !== currentScenario) {
-        currentScenario = t.type;
-        document.getElementById("scenRain").classList.toggle("active", currentScenario === "rain");
-        document.getElementById("scenCrowd").classList.toggle("active", currentScenario === "crowd");
-      }
-      activeBackupId = id;
-      renderMap(city);
-    }
-
-    function renderMap(city) {
-      const svg = document.getElementById("routeSvg");
-      const ap = city.ap, ct = city.ct;
-      let out = `
-        <g fill="none" stroke="rgba(26,26,24,0.11)" stroke-width="1">
-          <path d="M -10 75 Q 140 25 280 95 T 570 55" />
-          <path d="M -10 140 Q 150 90 295 160 T 570 120" />
-          <path d="M -10 250 Q 170 205 320 275 T 570 230" />
-        </g>
-        <path d="M ${ap.x} ${ap.y} Q ${(ap.x+ct.x)/2-14} ${(ap.y+ct.y)/2-14} ${ct.x} ${ct.y}" fill="none" stroke="rgba(26,26,24,0.4)" stroke-width="1.2" stroke-dasharray="2 4" />
-      `;
-      city.backups.forEach(b => {
-        const isMatch = b.type === currentScenario, isAct = b.id === activeBackupId;
-        const d = `M ${ct.x} ${ct.y} Q ${(ct.x+b.x)/2} ${(ct.y+b.y)/2 - (b.y < ct.y ? 24 : -24)} ${b.x} ${b.y}`;
-        const pid = `rt_${b.id}`;
-        if (isMatch) {
-          out += `<path id="${pid}" d="${d}" fill="none" stroke="#B84A39" stroke-opacity="${isAct ? "1" : "0.45"}" stroke-width="${isAct ? "1.8" : "1.2"}" class="route-flow" />`;
-          if (isAct) out += `<circle r="3.5" fill="#B84A39"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#${pid}" /></animateMotion></circle>`;
-        } else {
-          out += `<path d="${d}" fill="none" stroke="rgba(26,26,24,0.14)" stroke-width="1" stroke-dasharray="2 4" />`;
-        }
-      });
-      out += `
-        <g transform="translate(${ap.x},${ap.y})"><rect x="-3.5" y="-3.5" width="7" height="7" fill="#F5F2EB" stroke="#1A1A18" stroke-width="1.2" /><text x="0" y="17" text-anchor="middle" fill="rgba(26,26,24,0.65)" font-size="10">${ap.label}</text></g>
-        <g transform="translate(${ct.x},${ct.y})"><circle r="5.5" fill="#1A1A18" /><text x="0" y="-12" text-anchor="middle" fill="#1A1A18" font-family="Noto Serif TC" font-size="12" font-weight="700">${ct.label}</text></g>
-      `;
-      city.backups.forEach(b => {
-        const isMatch = b.type === currentScenario, isAct = b.id === activeBackupId;
-        const ly = b.y < 55 ? 20 : -13;
-        out += `
-          <g transform="translate(${b.x},${b.y})" role="button" tabindex="0" onclick="selectBackup('${b.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectBackup('${b.id}');}" style="cursor:pointer;">
-            <circle r="20" fill="transparent" />
-            ${isAct ? `<circle r="6" fill="none" stroke="#B84A39" stroke-width="1.2" class="radar-ring" /><circle r="6" fill="none" stroke="#B84A39" stroke-width="1" class="radar-ring-2" />` : ""}
-            <circle r="${isAct ? 6 : 4.5}" fill="${isMatch ? "#B84A39" : "rgba(26,26,24,0.4)"}" stroke="#F5F2EB" stroke-width="1.5" />
-            <text x="0" y="${ly}" text-anchor="middle" fill="${isMatch ? "#1A1A18" : "rgba(26,26,24,0.45)"}" font-size="${isAct ? "11.5" : "10.5"}" font-weight="${isAct ? "600" : "400"}">${b.name}</text>
-          </g>
-        `;
-      });
-      svg.innerHTML = out;
-
-      const cur = city.backups.find(b => b.id === activeBackupId) || city.backups[0];
-      const aff = AFFILIATE_LINKS[city.id] || AFFILIATE_LINKS.tokyo;
-      if (cur) {
-        setImg(document.getElementById("backupPhoto"), cur.photo);
-        document.getElementById("backupName").textContent = cur.name;
-        document.getElementById("backupTag").textContent = cur.tag;
-        document.getElementById("backupReason").textContent = cur.reason;
-        document.getElementById("backupTransit").textContent = cur.transit;
-        document.getElementById("affPassLink").href = aff.pass;
-        document.getElementById("affTourLink").href = aff.tour;
-        document.getElementById("affTourText").textContent = `看 ${cur.name} 門票／一日遊 →`;
-      }
-    }
-
-    // =========================================================================
-    // 7. SHARE
-    // =========================================================================
-    async function copyLineMessage() {
-      if (!latestState) return;
-      const { city, startStr, endStr, res, bestShift } = latestState;
-      const sMD = startStr.slice(5).replace("-","/"), eMD = endStr.slice(5).replace("-","/");
-      const url = `${window.location.origin}${window.location.pathname}?mode=${currentMode}&city=${city.id}&start=${startStr}&end=${endStr}`;
-
-      const msg = res.verdict.tone === "good"
-        ? `剛查了 ${city.name}（${sMD}–${eMD}）：「${res.verdict.label}」！${res.score}分、飯店 ${res.priceMult.toFixed(1)}倍、${res.low}–${res.high}°C。\n${url}`
-        : `先等等！${city.name}（${sMD}–${eMD}）測出來是「${res.verdict.label}」（${res.score}分、飯店 ${res.priceMult.toFixed(1)}倍）。改 ${bestShift.label} 變 ${bestShift.ev.score}分！\n${url}`;
-
-      const status = document.getElementById("shareStatus");
+    async function copyShare() {
+      const city = CITIES[state.cityId];
+      const verdict = document.getElementById("verdictText").textContent;
+      const range = state.startStr === state.endStr ? fmtMD(state.startStr) : `${fmtMD(state.startStr)}–${fmtMD(state.endStr)}`;
+      const url = window.location.href;
+      const msg = `剛看日曆查了 ${city.name}（${range}）→ ${verdict}\n你自己點進去看整個月哪幾天是綠燈：${url}`;
+      const el = document.getElementById("copyMsg");
       try {
         await navigator.clipboard.writeText(msg);
-        status.textContent = "已複製，直接貼進 LINE 群組。";
+        el.textContent = "已複製，直接貼到 LINE 群組。";
       } catch {
-        status.textContent = "複製失敗，請直接複製網址。";
+        el.textContent = "複製失敗，請直接複製網址。";
       }
-      setTimeout(() => { status.textContent = ""; }, 2500);
+      setTimeout(() => { el.textContent = ""; }, 2500);
     }
 
     // =========================================================================
-    // 8. INIT
+    // 6. INIT
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
-      const sel = document.getElementById("citySelect");
-      Object.values(CITIES).forEach(c => {
-        const opt = document.createElement("option");
-        opt.value = c.id;
-        opt.textContent = `${c.name}`;
-        sel.appendChild(opt);
-      });
       const q = new URLSearchParams(window.location.search);
-      currentCityId = (q.get("city") && CITIES[q.get("city")]) ? q.get("city") : "tokyo";
-      sel.value = currentCityId;
-      const hasDates = Boolean(q.get("start") && q.get("end"));
-      if (hasDates) {
-        document.getElementById("startDate").value = q.get("start");
-        document.getElementById("endDate").value = q.get("end");
+      if (q.get("city") && CITIES[q.get("city")]) state.cityId = q.get("city");
+
+      const qs = q.get("start"), qe = q.get("end");
+      if (qs && qe && /^\d{4}-\d{2}-\d{2}$/.test(qs) && /^\d{4}-\d{2}-\d{2}$/.test(qe)) {
+        const sDt = parseDate(qs);
+        state.year = sDt.getFullYear();
+        state.month = sDt.getMonth();
+        state.startStr = qs;
+        state.endStr = qe >= qs ? qe : qs;
+        renderAll();
+      } else {
+        selectBestWeekInMonth();
       }
-      switchMode(q.get("mode") || "general", hasDates);
     });
   </script>
 
