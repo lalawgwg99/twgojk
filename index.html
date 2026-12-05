@@ -521,6 +521,11 @@
     }
     .btn-outline:hover { border-color: var(--ink); background: var(--ink-06); }
 
+    .share-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
     .btn-share {
       display: block;
       width: 100%;
@@ -529,13 +534,14 @@
       color: var(--ink-72);
       border: 1px solid var(--ink-12);
       border-radius: 4px;
-      padding: 10px 14px;
+      padding: 10px 8px;
       font-family: inherit;
-      font-size: 0.8rem;
-      letter-spacing: 0.06em;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .btn-share:hover { color: var(--ink); border-color: var(--ink); }
+    .btn-share:hover { color: var(--ink); border-color: var(--ink); background: var(--ink-06); }
 
     .copy-msg {
       text-align: center;
@@ -715,7 +721,10 @@
             <a id="agodaBtn" href="#" target="_blank" rel="noopener noreferrer sponsored" class="btn-primary">查詢即時房價 →</a>
             <a id="flightBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline">查詢航班票價 →</a>
           </div>
-          <button type="button" class="btn-share" onclick="copyShare()">分享行程評估給旅伴</button>
+          <div class="share-grid">
+            <button type="button" class="btn-share" onclick="downloadCardPng()">下載評估圖卡 (PNG)</button>
+            <button type="button" class="btn-share" onclick="copyShare()">複製文字給旅伴</button>
+          </div>
           <div id="copyMsg" class="copy-msg" aria-live="polite"></div>
         </div>
       </aside>
@@ -731,7 +740,18 @@
     </section>
 
     <footer class="footer">
-      TWGOJK · EAST ASIA TRAVEL TIMING INDEX｜<a id="esimLink" href="#" target="_blank" rel="noopener noreferrer sponsored">日韓高速 eSIM 方案參考 →</a>
+      <div>TWGOJK · EAST ASIA TRAVEL TIMING INDEX｜<a id="esimLink" href="#" target="_blank" rel="noopener noreferrer sponsored">日韓高速 eSIM 方案參考 →</a></div>
+      <div style="margin-top:10px;font-size:0.72rem;opacity:0.78;">
+        熱門月曆直達：
+        <a href="/tokyo-may/">東京5月</a> ·
+        <a href="/osaka-april/">大阪4月</a> ·
+        <a href="/kyoto-november/">京都11月</a> ·
+        <a href="/fukuoka-october/">福岡10月</a> ·
+        <a href="/hokkaido-january/">北海道1月</a> ·
+        <a href="/okinawa-october/">沖繩10月</a> ·
+        <a href="/seoul-october/">首爾10月</a> ·
+        <a href="/busan-march/">釜山3月</a>
+      </div>
     </footer>
   </div>
 
@@ -1319,6 +1339,139 @@
       syncUrl();
     }
 
+    function downloadCardPng() {
+      const city = CITIES[state.cityId];
+      const r = evalRange(city, state.startStr, state.endStr);
+      const verdict = document.getElementById("verdictText").textContent;
+      const holText = document.getElementById("valHoliday").textContent;
+      const priceText = document.getElementById("valPrice").textContent;
+      const weatherText = document.getElementById("valWeather").textContent;
+      const budgetText = document.getElementById("budgetNum").textContent;
+      const budgetSub = document.getElementById("budgetSub").textContent;
+      const range = state.startStr === state.endStr
+        ? state.startStr.replaceAll("-", "/")
+        : `${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}（${r.dayInfos.length}天${r.nights}夜）`;
+
+      const W = 900, H = 1080;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // Background Warm Paper
+      ctx.fillStyle = "#F5F2EB";
+      ctx.fillRect(0, 0, W, H);
+
+      // Inner Elevated Ivory Card
+      ctx.fillStyle = "#FDFCF9";
+      ctx.fillRect(48, 48, W - 96, H - 96);
+      ctx.strokeStyle = "rgba(26,26,24,0.14)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(48, 48, W - 96, H - 96);
+
+      // Top Eyebrow
+      ctx.fillStyle = "rgba(26,26,24,0.48)";
+      ctx.font = "500 18px 'DM Mono', monospace";
+      ctx.fillText("TWGOJK · EAST ASIA TRAVEL TIMING INDEX", 96, 118);
+
+      // City & Date Range
+      ctx.fillStyle = "#1A1A18";
+      ctx.font = "700 54px 'Noto Serif TC', serif";
+      ctx.fillText(`${city.name}`, 96, 198);
+
+      ctx.fillStyle = "rgba(26,26,24,0.68)";
+      ctx.font = "500 28px 'DM Mono', 'Noto Sans TC', sans-serif";
+      ctx.fillText(range, 96, 248);
+
+      // Status Pill
+      const palette = r.level === "red"
+        ? { bg: "#F6E3DF", ink: "#9E382A", dot: "#B84A39" }
+        : (r.level === "yellow"
+          ? { bg: "#F6EFE0", ink: "#7D5410", dot: "#C48B22" }
+          : { bg: "#E5EFE8", ink: "#1D5233", dot: "#2A7A4B" });
+
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(96, 286, W - 192, 86);
+      ctx.beginPath();
+      ctx.arc(136, 329, 10, 0, Math.PI * 2);
+      ctx.fillStyle = palette.dot;
+      ctx.fill();
+
+      ctx.fillStyle = palette.ink;
+      ctx.font = "700 34px 'Noto Serif TC', serif";
+      ctx.fillText(verdict, 164, 342);
+
+      // Divider
+      ctx.strokeStyle = "rgba(26,26,24,0.12)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(96, 412);
+      ctx.lineTo(W - 96, 412);
+      ctx.stroke();
+
+      // Helper for wrapped text
+      function drawRow(y, label, val) {
+        ctx.fillStyle = "rgba(26,26,24,0.48)";
+        ctx.font = "400 20px 'Noto Sans TC', sans-serif";
+        ctx.fillText(label, 96, y);
+        ctx.fillStyle = "#1A1A18";
+        ctx.font = "500 26px 'Noto Sans TC', sans-serif";
+        const maxChars = 27;
+        const text = val.length > maxChars ? val.slice(0, maxChars - 1) + "…" : val;
+        ctx.fillText(text, 96, y + 38);
+      }
+
+      drawRow(460, "連假與人潮狀態", holText);
+      drawRow(555, "住宿價格水位", priceText);
+      drawRow(650, "氣候與著裝建議", weatherText);
+
+      // Budget Box
+      ctx.fillStyle = "#F5F2EB";
+      ctx.fillRect(96, 730, W - 192, 138);
+      ctx.strokeStyle = "rgba(26,26,24,0.12)";
+      ctx.strokeRect(96, 730, W - 192, 138);
+
+      ctx.fillStyle = "rgba(26,26,24,0.52)";
+      ctx.font = "400 20px 'Noto Sans TC', sans-serif";
+      ctx.fillText("預估機酒參考（TWD）", 124, 770);
+
+      ctx.fillStyle = "#1A1A18";
+      ctx.font = "700 38px 'DM Mono', 'Noto Sans TC', sans-serif";
+      ctx.fillText(budgetText, 124, 818);
+
+      ctx.fillStyle = "rgba(26,26,24,0.68)";
+      ctx.font = "400 20px 'Noto Sans TC', sans-serif";
+      ctx.fillText(budgetSub, 124, 852);
+
+      // Seasonal Highlight
+      ctx.fillStyle = "rgba(26,26,24,0.65)";
+      ctx.font = "400 22px 'Noto Sans TC', sans-serif";
+      ctx.fillText(`當季看點：${r.mid.bonus}`, 96, 922);
+
+      // Footer Watermark
+      ctx.strokeStyle = "rgba(26,26,24,0.14)";
+      ctx.beginPath();
+      ctx.moveTo(96, 956);
+      ctx.lineTo(W - 96, 956);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(26,26,24,0.55)";
+      ctx.font = "500 20px 'DM Mono', monospace";
+      const host = (window.location.host && !window.location.host.includes("localhost"))
+        ? window.location.host
+        : "twgojk.pages.dev";
+      ctx.fillText(`日韓旅期指數完整月曆  →  ${host}`, 96, 998);
+
+      const link = document.createElement("a");
+      link.download = `TWGoJK-${city.id}-${state.startStr}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+
+      const el = document.getElementById("copyMsg");
+      el.textContent = "已下載高畫質評估圖卡，可直接傳到 LINE 群組。";
+      setTimeout(() => { el.textContent = ""; }, 3000);
+    }
+
     async function copyShare() {
       const city = CITIES[state.cityId];
       const verdict = document.getElementById("verdictText").textContent;
@@ -1341,7 +1494,8 @@
     window.addEventListener("DOMContentLoaded", () => {
       renderLeaveBar();
       const q = new URLSearchParams(window.location.search);
-      if (q.get("city") && CITIES[q.get("city")]) state.cityId = q.get("city");
+      const reqCity = q.get("city") || window.__DEFAULT_CITY__;
+      if (reqCity && CITIES[reqCity]) state.cityId = reqCity;
 
       const qs = q.get("start"), qe = q.get("end");
       if (qs && qe && /^\d{4}-\d{2}-\d{2}$/.test(qs) && /^\d{4}-\d{2}-\d{2}$/.test(qe)) {
@@ -1351,6 +1505,10 @@
         state.startStr = qs;
         state.endStr = qe >= qs ? qe : qs;
         renderAll();
+      } else if (typeof window.__DEFAULT_MONTH__ === "number") {
+        state.year = window.__DEFAULT_YEAR__ || 2027;
+        state.month = window.__DEFAULT_MONTH__;
+        selectBestWeekInMonth();
       } else {
         selectBestWeekInMonth();
       }

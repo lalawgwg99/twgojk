@@ -1,0 +1,9 @@
+{
+  "name": "twgojk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TWGoJK 日韓旅期指數與 pSEO 靜態頁面生成器",
+  "scripts": {
+    "build": "node build-pseo.mjs"
+  }
+}
