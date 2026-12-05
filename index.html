@@ -3,21 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>追花雷達 HanamiRadar｜日韓四季防踩雷雷達</title>
-  <meta name="description" content="用近 15 年日韓氣象觀測紀錄，一秒診斷你的賞櫻、賞楓、花火、粉雪行程會不會撲空或買貴，附不改機票的備案逃生路線。" />
+  <title>日韓防踩雷雷達 TWGoJK｜365 天挑日期・避人潮・防買貴</title>
+  <meta name="description" content="訂日韓機票前先查 3 秒！輸入城市與日期，立刻算出有沒有撞日本三連休、黃金週、韓國中秋、梅雨颱風與飯店天價，幫你挑出全年 CP 值最高的出發日。" />
   <!-- SEO_HEAD -->
 
-  <!-- Google Fonts: Noto Serif TC, Noto Sans TC, DM Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Chart.js CDN -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
     /* =========================================================================
-       STRICT 3-COLOR EDITORIAL SYSTEM (NO 4TH COLOR / NO EXTRA GRAYS)
+       STRICT 3-COLOR EDITORIAL SYSTEM
        1. Background (和紙白): #F5F2EB
        2. Primary Ink (墨黑): #1A1A18
        3. Accent (朱印紅): #B84A39
@@ -27,7 +24,6 @@
       --ink: #1A1A18;
       --accent: #B84A39;
 
-      /* Strictly derived opacity scales */
       --ink-72: rgba(26, 26, 24, 0.72);
       --ink-45: rgba(26, 26, 24, 0.45);
       --ink-14: rgba(26, 26, 24, 0.14);
@@ -36,15 +32,8 @@
       --paper-94: rgba(245, 242, 235, 0.94);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      font-size: 16px;
-    }
-
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
     body {
       margin: 0;
       background-color: var(--paper);
@@ -56,32 +45,20 @@
       overflow-x: hidden;
     }
 
-    ::selection {
-      background: var(--accent-12);
-      color: var(--ink);
-    }
-
+    ::selection { background: var(--accent-12); color: var(--ink); }
     .font-serif { font-family: 'Noto Serif TC', serif; }
     .font-mono { font-family: 'DM Mono', monospace; font-variant-numeric: tabular-nums; }
-    .tabular { font-variant-numeric: tabular-nums; }
 
-    /* Layout Container */
     .wrap {
       width: 100%;
       max-width: 1120px;
       margin: 0 auto;
       padding: 0 20px;
     }
-    @media (min-width: 768px) {
-      .wrap { padding: 0 40px; }
-    }
-
-    /* Hairline Dividers (NO BOXES / NO SHADOWS) */
-    .rule-t { border-top: 1px solid var(--ink-14); }
-    .rule-b { border-bottom: 1px solid var(--ink-14); }
+    @media (min-width: 768px) { .wrap { padding: 0 40px; } }
 
     /* =========================================================================
-       MASTHEAD & 4-SEASON TABS
+       MASTHEAD & MODE NAVIGATION
        ========================================================================= */
     .masthead {
       position: sticky;
@@ -95,7 +72,7 @@
     .masthead-inner {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       padding: 14px 0 0;
     }
     @media (min-width: 768px) {
@@ -103,10 +80,9 @@
         flex-direction: row;
         align-items: flex-end;
         justify-content: space-between;
-        padding: 18px 0 0;
+        padding: 16px 0 0;
       }
     }
-
     .brand {
       display: flex;
       align-items: baseline;
@@ -119,24 +95,23 @@
       font-family: 'Noto Serif TC', serif;
       font-weight: 700;
       font-size: 1.15rem;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.1em;
     }
     .brand-sub {
       font-size: 0.75rem;
       color: var(--ink-45);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
     }
 
-    .season-nav {
+    .mode-nav {
       display: flex;
-      gap: 20px;
+      gap: 22px;
       overflow-x: auto;
       scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
     }
-    .season-nav::-webkit-scrollbar { display: none; }
+    .mode-nav::-webkit-scrollbar { display: none; }
 
-    .season-tab {
+    .mode-tab {
       background: transparent;
       border: none;
       border-bottom: 2px solid transparent;
@@ -148,18 +123,42 @@
       cursor: pointer;
       transition: color 0.2s ease, border-color 0.2s ease;
     }
-    .season-tab:hover { color: var(--ink); }
-    .season-tab.active {
+    .mode-tab:hover { color: var(--ink); }
+    .mode-tab.active {
       color: var(--ink);
       font-weight: 500;
       border-bottom-color: var(--accent);
     }
 
     /* =========================================================================
-       REACTIVE CONTROL BAR (INLINE, FRAMELESS)
+       3-SECOND VALUE PROPOSITION STRIP
+       ========================================================================= */
+    .intro-strip {
+      padding: 26px 0 20px;
+      border-bottom: 1px solid var(--ink-14);
+    }
+    .intro-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(1.2rem, 2.8vw, 1.65rem);
+      font-weight: 700;
+      margin: 0 0 6px;
+      line-height: 1.35;
+    }
+    .intro-sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-72);
+    }
+    .intro-sub strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* =========================================================================
+       REACTIVE CONTROL BAR
        ========================================================================= */
     .control-bar {
-      padding: 24px 0 20px;
+      padding: 22px 0 20px;
       border-bottom: 1px solid var(--ink-14);
     }
     .control-grid {
@@ -169,16 +168,10 @@
       align-items: end;
     }
     @media (min-width: 640px) {
-      .control-grid {
-        grid-template-columns: 1.4fr 1fr 1fr;
-        gap: 28px;
-      }
+      .control-grid { grid-template-columns: 1.3fr 1fr 1fr; gap: 24px; }
     }
     @media (min-width: 960px) {
-      .control-grid {
-        grid-template-columns: 1.5fr 1fr 1fr 1.6fr;
-        gap: 32px;
-      }
+      .control-grid { grid-template-columns: 1.3fr 1fr 1fr 1.8fr; gap: 28px; }
     }
 
     .field-label {
@@ -188,7 +181,6 @@
       margin-bottom: 4px;
       letter-spacing: 0.04em;
     }
-
     .editorial-input {
       width: 100%;
       background: transparent;
@@ -201,16 +193,9 @@
       color: var(--ink);
       cursor: pointer;
       transition: border-color 0.2s ease;
-      appearance: auto;
     }
-    .editorial-input.mono {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.9rem;
-    }
-    .editorial-input:focus {
-      outline: none;
-      border-bottom-color: var(--accent);
-    }
+    .editorial-input.mono { font-family: 'DM Mono', monospace; font-size: 0.9rem; }
+    .editorial-input:focus { outline: none; border-bottom-color: var(--accent); }
 
     .presets-wrap {
       display: flex;
@@ -219,10 +204,7 @@
       gap: 8px 14px;
       padding-bottom: 8px;
     }
-    .preset-label {
-      font-size: 0.75rem;
-      color: var(--ink-45);
-    }
+    .preset-label { font-size: 0.75rem; color: var(--ink-45); }
     .preset-btn {
       background: transparent;
       border: none;
@@ -240,12 +222,8 @@
     /* =========================================================================
        ABOVE-THE-FOLD INSTANT VERDICT
        ========================================================================= */
-    .verdict-section {
-      padding: 40px 0 48px;
-    }
-    @media (min-width: 960px) {
-      .verdict-section { padding: 52px 0 60px; }
-    }
+    .verdict-section { padding: 36px 0 48px; }
+    @media (min-width: 960px) { .verdict-section { padding: 48px 0 60px; } }
 
     .verdict-grid {
       display: grid;
@@ -254,78 +232,106 @@
       align-items: start;
     }
     @media (min-width: 960px) {
-      .verdict-grid {
-        grid-template-columns: 1.15fr 1fr;
-        gap: 56px;
-      }
+      .verdict-grid { grid-template-columns: 1.15fr 1fr; gap: 56px; }
     }
 
     .verdict-kicker {
       font-size: 0.78rem;
       color: var(--ink-45);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       margin-bottom: 10px;
     }
-
     .verdict-badge {
       display: inline-block;
       font-family: 'Noto Serif TC', serif;
       font-weight: 700;
-      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-size: clamp(1.75rem, 4vw, 2.45rem);
       line-height: 1.25;
-      letter-spacing: 0.02em;
-      margin: 0 0 18px;
+      margin: 0 0 14px;
       color: var(--ink);
     }
-    .verdict-badge.is-accent {
-      color: var(--accent);
-    }
+    .verdict-badge.is-accent { color: var(--accent); }
 
     .verdict-copy {
-      font-size: 0.98rem;
-      line-height: 1.9;
+      font-size: 0.96rem;
+      line-height: 1.85;
       color: var(--ink-72);
-      margin: 0 0 32px;
-      max-width: 540px;
+      margin: 0 0 24px;
+      max-width: 560px;
     }
 
-    /* 3 Big Typographic Stats Directly on Paper */
+    /* Holiday Alert Banner */
+    .alert-strip {
+      border-left: 3px solid var(--accent);
+      background: var(--accent-12);
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+    .alert-strip.is-safe {
+      border-left-color: var(--ink);
+      background: var(--ink-06);
+    }
+    .alert-title {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    .alert-strip.is-safe .alert-title { color: var(--ink); }
+
+    /* 3 Big Typographic Stats */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      padding: 24px 0;
+      gap: 14px;
+      padding: 22px 0;
       border-top: 1px solid var(--ink-14);
       border-bottom: 1px solid var(--ink-14);
-      margin-bottom: 28px;
+      margin-bottom: 22px;
     }
-    .stat-item {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .stat-item { display: flex; flex-direction: column; gap: 4px; }
     .stat-num {
       font-family: 'Noto Serif TC', serif;
       font-weight: 700;
-      font-size: clamp(1.75rem, 4.2vw, 2.85rem);
+      font-size: clamp(1.65rem, 3.8vw, 2.65rem);
       line-height: 1.05;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
     }
     .stat-num.is-accent { color: var(--accent); }
     .stat-unit {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 400;
       color: var(--ink-45);
       margin-left: 2px;
     }
-    .stat-label {
-      font-size: 0.76rem;
-      color: var(--ink-72);
-      line-height: 1.4;
+    .stat-label { font-size: 0.76rem; color: var(--ink-72); line-height: 1.4; }
+
+    /* Weather & Seasonal Bonus Strip */
+    .dossier-mini {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--ink-14);
+      font-size: 0.86rem;
+    }
+    @media (min-width: 640px) {
+      .dossier-mini { grid-template-columns: 1fr 1fr; gap: 20px; }
+    }
+    .mini-k {
+      font-size: 0.74rem;
+      color: var(--ink-45);
+      margin-bottom: 2px;
+    }
+    .mini-v {
+      color: var(--ink);
+      line-height: 1.6;
     }
 
-    /* Viral Share Hook */
+    /* Share Hook */
     .share-bar {
       display: flex;
       flex-wrap: wrap;
@@ -337,11 +343,11 @@
       background-color: var(--accent);
       color: var(--paper);
       border: 1px solid var(--accent);
-      padding: 13px 24px;
+      padding: 13px 22px;
       font-family: 'Noto Sans TC', sans-serif;
       font-size: 0.875rem;
       font-weight: 500;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-decoration: none;
       cursor: pointer;
       transition: opacity 0.2s ease;
@@ -362,18 +368,10 @@
       transition: color 0.2s ease;
     }
     .btn-ghost:hover { color: var(--accent); }
+    .share-status { font-size: 0.8rem; color: var(--accent); min-height: 1.2em; margin-top: 8px; }
 
-    .share-status {
-      font-size: 0.8rem;
-      color: var(--accent);
-      min-height: 1.2em;
-      margin-top: 8px;
-    }
-
-    /* Editorial Photo Frame */
-    .photo-block {
-      margin-bottom: 28px;
-    }
+    /* Photo & Chart */
+    .photo-block { margin-bottom: 28px; }
     .photo-frame {
       position: relative;
       width: 100%;
@@ -386,7 +384,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: rgba(245, 242, 235, 0.08);
+      background: rgba(245, 242, 235, 0.06);
       pointer-events: none;
     }
     .photo-frame img {
@@ -394,7 +392,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.35s ease;
     }
     .photo-meta {
       display: flex;
@@ -405,13 +403,8 @@
       font-size: 0.76rem;
       color: var(--ink-45);
     }
-    .photo-caption {
-      font-family: 'Noto Serif TC', serif;
-      color: var(--ink-72);
-      font-size: 0.85rem;
-    }
+    .photo-caption { font-family: 'Noto Serif TC', serif; color: var(--ink-72); font-size: 0.85rem; }
 
-    /* Chart Block */
     .chart-header {
       display: flex;
       flex-wrap: wrap;
@@ -420,384 +413,178 @@
       gap: 8px;
       margin-bottom: 12px;
     }
-    .chart-title {
-      font-family: 'Noto Serif TC', serif;
-      font-size: 1rem;
-      font-weight: 700;
-      margin: 0;
-    }
-    .chart-legend {
-      display: flex;
-      gap: 16px;
-      font-size: 0.75rem;
-      color: var(--ink-45);
-    }
+    .chart-title { font-family: 'Noto Serif TC', serif; font-size: 1rem; font-weight: 700; margin: 0; }
+    .chart-legend { display: flex; gap: 14px; font-size: 0.75rem; color: var(--ink-45); }
     .legend-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      margin-right: 5px;
-      vertical-align: middle;
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--ink); margin-right: 5px; vertical-align: middle;
     }
-    .legend-band {
-      display: inline-block;
-      width: 12px;
-      height: 8px;
-      background: var(--accent-12);
-      margin-right: 5px;
-      vertical-align: middle;
+    .legend-red {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent); margin-right: 5px; vertical-align: middle;
     }
-    .chart-box {
-      position: relative;
-      width: 100%;
-      height: 240px;
-    }
-    .chart-note {
-      font-size: 0.75rem;
-      color: var(--ink-45);
-      margin: 8px 0 0;
-    }
+    .chart-box { position: relative; width: 100%; height: 245px; }
+    .chart-note { font-size: 0.75rem; color: var(--ink-45); margin: 8px 0 0; }
 
     /* =========================================================================
        TWO-PATH DECISION SPLIT
        ========================================================================= */
-    .decision-section {
-      padding: 48px 0 72px;
-      border-top: 1px solid var(--ink-14);
-    }
-
+    .decision-section { padding: 48px 0 72px; border-top: 1px solid var(--ink-14); }
     .decision-tabs {
-      display: flex;
-      gap: 28px;
-      border-bottom: 1px solid var(--ink-14);
-      margin-bottom: 40px;
-      overflow-x: auto;
-      scrollbar-width: none;
+      display: flex; gap: 28px; border-bottom: 1px solid var(--ink-14);
+      margin-bottom: 36px; overflow-x: auto; scrollbar-width: none;
     }
     .decision-tabs::-webkit-scrollbar { display: none; }
-
     .decision-tab {
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      padding: 0 0 14px;
-      font-family: 'Noto Serif TC', serif;
-      font-size: clamp(1.05rem, 2.5vw, 1.3rem);
-      font-weight: 600;
-      color: var(--ink-45);
-      white-space: nowrap;
-      cursor: pointer;
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      padding: 0 0 14px; font-family: 'Noto Serif TC', serif;
+      font-size: clamp(1.05rem, 2.5vw, 1.3rem); font-weight: 600;
+      color: var(--ink-45); white-space: nowrap; cursor: pointer;
       transition: color 0.2s ease, border-color 0.2s ease;
     }
     .decision-tab:hover { color: var(--ink); }
-    .decision-tab.active {
-      color: var(--ink);
-      border-bottom-color: var(--accent);
-    }
-
+    .decision-tab.active { color: var(--ink); border-bottom-color: var(--accent); }
     .panel-hidden { display: none; }
 
-    /* Path A: Best Value Week & Weekly Table */
     .best-week-banner {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-      padding-bottom: 32px;
-      border-bottom: 1px solid var(--ink-14);
-      margin-bottom: 32px;
-      align-items: end;
+      display: grid; grid-template-columns: 1fr; gap: 20px;
+      padding-bottom: 30px; border-bottom: 1px solid var(--ink-14);
+      margin-bottom: 30px; align-items: end;
     }
-    @media (min-width: 768px) {
-      .best-week-banner {
-        grid-template-columns: 1.5fr auto;
-      }
-    }
+    @media (min-width: 768px) { .best-week-banner { grid-template-columns: 1.5fr auto; } }
     .section-h2 {
-      font-family: 'Noto Serif TC', serif;
-      font-size: clamp(1.3rem, 3vw, 1.65rem);
-      font-weight: 700;
-      margin: 0 0 8px;
-      line-height: 1.35;
+      font-family: 'Noto Serif TC', serif; font-size: clamp(1.25rem, 3vw, 1.6rem);
+      font-weight: 700; margin: 0 0 8px; line-height: 1.35;
     }
-    .section-desc {
-      font-size: 0.92rem;
-      color: var(--ink-72);
-      margin: 0;
-    }
+    .section-desc { font-size: 0.92rem; color: var(--ink-72); margin: 0; }
 
-    .table-scroll {
-      width: 100%;
-      overflow-x: auto;
-      margin-bottom: 52px;
-    }
-    .editorial-table {
-      width: 100%;
-      min-width: 520px;
-      border-collapse: collapse;
-      text-align: left;
-    }
+    .table-scroll { width: 100%; overflow-x: auto; margin-bottom: 50px; }
+    .editorial-table { width: 100%; min-width: 560px; border-collapse: collapse; text-align: left; }
     .editorial-table th {
-      font-weight: 400;
-      font-size: 0.76rem;
-      color: var(--ink-45);
-      padding: 10px 12px 12px 0;
-      border-bottom: 1px solid var(--ink-14);
+      font-weight: 400; font-size: 0.76rem; color: var(--ink-45);
+      padding: 10px 12px 12px 0; border-bottom: 1px solid var(--ink-14);
     }
-    .editorial-table th:last-child,
-    .editorial-table td:last-child {
-      text-align: right;
-      padding-right: 0;
-    }
+    .editorial-table th:last-child, .editorial-table td:last-child { text-align: right; padding-right: 0; }
     .editorial-table td {
-      padding: 16px 12px 16px 0;
-      border-bottom: 1px solid var(--ink-14);
-      font-size: 0.9rem;
+      padding: 15px 12px 15px 0; border-bottom: 1px solid var(--ink-14); font-size: 0.88rem;
     }
     .bar-track {
-      display: inline-block;
-      width: 84px;
-      height: 3px;
-      background: var(--ink-14);
-      vertical-align: middle;
-      margin-left: 10px;
+      display: inline-block; width: 72px; height: 3px; background: var(--ink-14);
+      vertical-align: middle; margin-left: 8px;
     }
-    .bar-fill {
-      height: 100%;
-      background: var(--ink);
-    }
+    .bar-fill { height: 100%; background: var(--ink); }
     .bar-fill.is-accent { background: var(--accent); }
 
-    /* City Ranking */
     .ranking-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: baseline; gap: 10px; margin-bottom: 18px;
     }
     .rank-row {
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid var(--ink-14);
-      padding: 16px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      text-align: left;
-      cursor: pointer;
-      color: var(--ink);
+      width: 100%; background: transparent; border: none;
+      border-bottom: 1px solid var(--ink-14); padding: 15px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; text-align: left; cursor: pointer; color: var(--ink);
       transition: opacity 0.15s ease;
     }
     .rank-row:hover { opacity: 0.7; }
-    .rank-left {
-      display: flex;
-      align-items: baseline;
-      gap: 14px;
-      min-width: 150px;
-    }
-    .rank-mid {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      max-width: 280px;
-    }
-    .rank-bar {
-      flex: 1;
-      height: 3px;
-      background: var(--ink-14);
-    }
-    .rank-note {
-      font-size: 0.82rem;
-      color: var(--ink-72);
-      min-width: 88px;
-      text-align: right;
-    }
+    .rank-left { display: flex; align-items: baseline; gap: 12px; min-width: 150px; }
+    .rank-mid { flex: 1; display: flex; align-items: center; gap: 12px; max-width: 260px; }
+    .rank-bar { flex: 1; height: 3px; background: var(--ink-14); }
+    .rank-note { font-size: 0.82rem; color: var(--ink-72); min-width: 110px; text-align: right; }
 
     .esim-row {
-      margin-top: 28px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
+      margin-top: 28px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 16px;
     }
 
-    /* Path B: SVG Topographic Map & Plan B Dossier */
+    /* Path B: Plan B Escape Radar */
     .scenario-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      margin-bottom: 32px;
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: flex-end; gap: 16px; margin-bottom: 30px;
     }
-    .scenario-tabs {
-      display: flex;
-      gap: 22px;
-    }
+    .scenario-tabs { display: flex; gap: 22px; }
     .scenario-btn {
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      padding: 6px 0 8px;
-      font-family: 'Noto Sans TC', sans-serif;
-      font-size: 0.88rem;
-      color: var(--ink-45);
-      cursor: pointer;
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      padding: 6px 0 8px; font-family: 'Noto Sans TC', sans-serif;
+      font-size: 0.88rem; color: var(--ink-45); cursor: pointer;
       transition: color 0.2s ease, border-color 0.2s ease;
     }
     .scenario-btn:hover { color: var(--ink); }
-    .scenario-btn.active {
-      color: var(--ink);
-      font-weight: 500;
-      border-bottom-color: var(--accent);
-    }
+    .scenario-btn.active { color: var(--ink); font-weight: 500; border-bottom-color: var(--accent); }
 
-    .planb-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 36px;
-      align-items: start;
-    }
-    @media (min-width: 960px) {
-      .planb-grid {
-        grid-template-columns: 1.25fr 1fr;
-        gap: 48px;
-      }
-    }
-
+    .planb-grid { display: grid; grid-template-columns: 1fr; gap: 36px; align-items: start; }
+    @media (min-width: 960px) { .planb-grid { grid-template-columns: 1.25fr 1fr; gap: 48px; } }
     .svg-map {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-top: 1px solid var(--ink-14);
-      border-bottom: 1px solid var(--ink-14);
+      width: 100%; height: auto; display: block;
+      border-top: 1px solid var(--ink-14); border-bottom: 1px solid var(--ink-14);
     }
 
-    @keyframes flowDash {
-      to { stroke-dashoffset: -32; }
-    }
-    .route-flow {
-      stroke-dasharray: 4 4;
-      animation: flowDash 1.4s linear infinite;
-    }
-    @keyframes radarWave {
-      0% { r: 6; opacity: 0.8; }
-      100% { r: 22; opacity: 0; }
-    }
+    @keyframes flowDash { to { stroke-dashoffset: -32; } }
+    .route-flow { stroke-dasharray: 4 4; animation: flowDash 1.4s linear infinite; }
+    @keyframes radarWave { 0% { r: 6; opacity: 0.8; } 100% { r: 22; opacity: 0; } }
     .radar-ring { animation: radarWave 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
     .radar-ring-2 { animation: radarWave 2.4s cubic-bezier(0.16, 1, 0.3, 1) 1.2s infinite; }
 
-    .dossier-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      margin: 18px 0 10px;
-    }
-    .dossier-title {
-      font-family: 'Noto Serif TC', serif;
-      font-size: 1.3rem;
-      font-weight: 700;
-      margin: 0;
-    }
-    .dossier-tag {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.8rem;
-      color: var(--accent);
-      font-weight: 500;
-    }
-    .dossier-transit {
-      font-size: 0.84rem;
-      font-weight: 500;
-      color: var(--ink);
-      margin: 12px 0 0;
-    }
+    .dossier-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 18px 0 10px; }
+    .dossier-title { font-family: 'Noto Serif TC', serif; font-size: 1.3rem; font-weight: 700; margin: 0; }
+    .dossier-tag { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--accent); font-weight: 500; }
+    .dossier-transit { font-size: 0.84rem; font-weight: 500; color: var(--ink); margin: 12px 0 0; }
 
     .backup-switcher {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--ink-14);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 18px;
-      align-items: center;
+      margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--ink-14);
+      display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
     }
-
     .affiliate-stack {
-      margin-top: 24px;
-      padding-top: 20px;
-      border-top: 1px solid var(--ink-14);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--ink-14);
+      display: flex; flex-direction: column; gap: 12px;
     }
     .btn-outline {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 13px 16px;
-      border: 1px solid var(--ink-14);
-      color: var(--ink);
-      text-decoration: none;
-      font-size: 0.86rem;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 16px; border: 1px solid var(--ink-14);
+      color: var(--ink); text-decoration: none; font-size: 0.86rem;
       transition: border-color 0.2s ease, color 0.2s ease;
     }
-    .btn-outline:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* Footer */
-    .site-footer {
-      border-top: 1px solid var(--ink-14);
-      padding: 36px 0 48px;
-    }
+    .site-footer { border-top: 1px solid var(--ink-14); padding: 36px 0 48px; }
     .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 0.78rem;
-      color: var(--ink-45);
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      gap: 12px; font-size: 0.78rem; color: var(--ink-45);
     }
   </style>
 </head>
 <body>
 
-  <!-- =====================================================================
-       MASTHEAD & 4-SEASON NAVIGATION
-       ===================================================================== -->
+  <!-- MASTHEAD -->
   <header class="masthead">
     <div class="wrap masthead-inner">
       <a href="#top" class="brand">
-        <span class="brand-title">追花雷達</span>
-        <span class="brand-sub">日韓四季防踩雷雷達</span>
+        <span class="brand-title">日韓防踩雷雷達</span>
+        <span class="brand-sub">TWGoJK｜365 天挑日期工具</span>
       </a>
-      <nav class="season-nav" aria-label="四季切換">
-        <button type="button" class="season-tab active" data-season="spring" onclick="switchSeason('spring')">春・賞櫻</button>
-        <button type="button" class="season-tab" data-season="summer" onclick="switchSeason('summer')">夏・花季與花火</button>
-        <button type="button" class="season-tab" data-season="autumn" onclick="switchSeason('autumn')">秋・賞楓與銀杏</button>
-        <button type="button" class="season-tab" data-season="winter" onclick="switchSeason('winter')">冬・粉雪樹冰點燈</button>
+      <nav class="mode-nav" aria-label="旅遊目的切換">
+        <button type="button" class="mode-tab active" data-mode="general" onclick="switchMode('general')">吃喝逛街・全年通用</button>
+        <button type="button" class="mode-tab" data-mode="foliage" onclick="switchMode('foliage')">順便追花・賞櫻賞楓</button>
+        <button type="button" class="mode-tab" data-mode="snow" onclick="switchMode('snow')">滑雪玩雪・冬季限定</button>
       </nav>
     </div>
   </header>
 
   <main id="top" class="wrap">
 
-    <!-- ===================================================================
-         REACTIVE INLINE CONTROLS (NO SUBMIT BUTTON NEEDED)
-         =================================================================== -->
+    <!-- 3-SECOND VALUE PROPOSITION -->
+    <section class="intro-strip">
+      <h1 class="intro-title">訂日韓機票前先查 3 秒：這幾天去會不會撞連假、淋大雨、住天價？</h1>
+      <p class="intro-sub">
+        不用追花追雪也能用。選好城市與日期，立刻幫你比對<strong>日本／韓國國定連假</strong>、<strong>飯店貴幾倍</strong>、<strong>氣候穿衣</strong>與<strong>當季順遊彩蛋</strong>。
+      </p>
+    </section>
+
+    <!-- REACTIVE CONTROLS -->
     <section class="control-bar" aria-label="行程條件設定">
       <div class="control-grid">
         <div>
-          <label for="citySelect" class="field-label">目的地</label>
+          <label for="citySelect" class="field-label">想去哪裡（日韓 8 大熱門）</label>
           <select id="citySelect" class="editorial-input" onchange="handleInputChange()"></select>
         </div>
         <div>
@@ -812,41 +599,56 @@
       </div>
     </section>
 
-    <!-- ===================================================================
-         ABOVE-THE-FOLD INSTANT VERDICT
-         =================================================================== -->
+    <!-- ABOVE-THE-FOLD INSTANT VERDICT -->
     <section class="verdict-section">
       <div class="verdict-grid">
-        <!-- Left: Blunt Verdict + 3 Big Stats + Viral Share Hook -->
+        <!-- Left: Verdict + Holiday Alert + 3 Big Stats + Weather/Bonus -->
         <div>
-          <div id="verdictKicker" class="verdict-kicker">京都・2027/04/02 – 04/06 即時診斷</div>
-          <h1 id="verdictBadge" class="verdict-badge">--</h1>
-          <p id="verdictCopy" class="verdict-copy">正在讀取近 15 年歷史紀錄...</p>
+          <div id="verdictKicker" class="verdict-kicker">東京・2027/05/01 – 05/05 即時防踩雷報告</div>
+          <h2 id="verdictBadge" class="verdict-badge">--</h2>
+          <p id="verdictCopy" class="verdict-copy">正在計算連假重疊、房價倍數與氣候風險...</p>
+
+          <!-- Holiday Collision Alert -->
+          <div id="holidayAlert" class="alert-strip is-safe">
+            <div id="holidayAlertTitle" class="alert-title">--</div>
+            <div id="holidayAlertDesc">--</div>
+          </div>
 
           <div class="stats-row">
             <div class="stat-item">
-              <div class="stat-num" id="statHit">--<span class="stat-unit">%</span></div>
-              <div class="stat-label" id="statHitLabel">看得到滿開的機率</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-num" id="statRisk">--<span class="stat-unit">%</span></div>
-              <div class="stat-label" id="statRiskLabel">下大雨把花打落的機率</div>
+              <div class="stat-num" id="statScore">--<span class="stat-unit">分</span></div>
+              <div class="stat-label" id="statScoreLabel">綜合好去指數</div>
             </div>
             <div class="stat-item">
               <div class="stat-num" id="statPrice">--<span class="stat-unit">倍</span></div>
               <div class="stat-label">飯店約比平常貴</div>
             </div>
+            <div class="stat-item">
+              <div class="stat-num" id="statRain">--<span class="stat-unit">%</span></div>
+              <div class="stat-label">下雨／氣候掃興率</div>
+            </div>
+          </div>
+
+          <div class="dossier-mini">
+            <div>
+              <div class="mini-k">氣溫與穿衣建議</div>
+              <div id="weatherAdvice" class="mini-v">--</div>
+            </div>
+            <div>
+              <div class="mini-k">這幾天順便能玩／能買（當季彩蛋）</div>
+              <div id="seasonBonus" class="mini-v">--</div>
+            </div>
           </div>
 
           <!-- Viral Share Hook -->
           <div class="share-bar">
-            <button type="button" class="btn-primary" onclick="copyLineMessage()">複製 LINE 群組文案（含專屬網址）</button>
+            <button type="button" class="btn-primary" onclick="copyLineMessage()">複製 LINE 群組防踩雷報告</button>
             <button type="button" class="btn-ghost" onclick="copyDeepLink()">只複製這頁網址</button>
           </div>
           <div id="shareStatus" class="share-status" aria-live="polite"></div>
         </div>
 
-        <!-- Right: Editorial Landscape Photo + 15-Year Shift Chart -->
+        <!-- Right: Editorial Photo + 12-Month Value Curve -->
         <div>
           <div class="photo-block">
             <div class="photo-frame">
@@ -860,41 +662,39 @@
 
           <div>
             <div class="chart-header">
-              <h2 id="chartTitle" class="chart-title">近 15 年最佳日期變化</h2>
+              <h3 id="chartTitle" class="chart-title">全年 12 個月：好去指數 vs 飯店倍數</h3>
               <div class="chart-legend">
-                <span><span class="legend-dot"></span>近 5 年紀錄</span>
-                <span><span class="legend-band"></span>你選的日期</span>
+                <span><span class="legend-dot"></span>好去指數 (0–100)</span>
+                <span><span class="legend-red"></span>你選的月份</span>
               </div>
             </div>
             <div class="chart-box">
               <canvas id="trendChart"></canvas>
             </div>
-            <p id="chartNote" class="chart-note">以近 15 年氣象紀錄加權計算（近 5 年權重佔 50%，反映近年暖冬趨勢）。</p>
+            <p class="chart-note">點選圖表可看各月氣候、連假與住宿波動，快速挑出全年最爽又不盤的月份。</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================
-         TWO-PATH DECISION SPLIT (100% FREE + NATURAL AFFILIATE CTAS)
-         =================================================================== -->
+    <!-- TWO-PATH DECISION SPLIT -->
     <section class="decision-section">
       <div class="decision-tabs" role="tablist">
-        <button type="button" role="tab" id="tabPathA" class="decision-tab active" onclick="switchPath('unbooked')">我還沒訂機票／飯店</button>
-        <button type="button" role="tab" id="tabPathB" class="decision-tab" onclick="switchPath('booked')">我機票已經訂好了</button>
+        <button type="button" role="tab" id="tabPathA" class="decision-tab active" onclick="switchPath('unbooked')">我還沒訂機票（幫我挑最省錢日期）</button>
+        <button type="button" role="tab" id="tabPathB" class="decision-tab" onclick="switchPath('booked')">機票已經訂了（下雨／人擠爆救行程）</button>
       </div>
 
-      <!-- PATH A: UNBOOKED -->
+      <!-- PATH A: SHIFT DATES & COMPARE 8 CITIES -->
       <div id="panelUnbooked">
         <div class="best-week-banner">
           <div>
-            <div class="field-label">這季 CP 值最高的一週</div>
+            <div class="field-label">前後挪 1～3 週，最省錢又好去的檔期</div>
             <h2 id="bestWeekTitle" class="section-h2">--</h2>
             <p id="bestWeekDesc" class="section-desc">--</p>
           </div>
           <div>
             <a id="affHotelLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="btn-primary">
-              查這週還有沒有平價空房 →
+              查最划算這週還有沒有空房 →
             </a>
           </div>
         </div>
@@ -903,22 +703,21 @@
           <table class="editorial-table">
             <thead>
               <tr>
-                <th>日期區間</th>
-                <th id="thHit">滿開機率</th>
-                <th id="thRisk">天氣風險</th>
+                <th>前後相鄰檔期（同天數）</th>
+                <th>好去指數</th>
+                <th>當地撞假狀態</th>
+                <th>下雨機率</th>
                 <th>住宿倍數</th>
-                <th>建議</th>
               </tr>
             </thead>
             <tbody id="weeklyTableBody"></tbody>
           </table>
         </div>
 
-        <!-- Same Dates Cross-Destination Ranking -->
         <div class="ranking-header">
           <div>
-            <h2 class="section-h2">同樣這幾天，去哪裡最穩？</h2>
-            <p class="section-desc">如果假期已經請好不能改，點下方任一地點直接切換比較。</p>
+            <h2 class="section-h2">假期不能改？同樣這幾天，飛哪裡最爽？</h2>
+            <p class="section-desc">直接幫你比完日韓 8 大熱門城市，點任一城市立刻切換。</p>
           </div>
           <span id="rankDateRange" class="font-mono" style="font-size:0.82rem;color:var(--ink-45);">--</span>
         </div>
@@ -926,28 +725,27 @@
         <div id="cityRankList"></div>
 
         <div class="esim-row">
-          <span style="font-size:0.82rem;color:var(--ink-45);">查車次、看即時花況跟雪況，手機網路順不順最重要。</span>
+          <span style="font-size:0.82rem;color:var(--ink-45);">查車次、找美食排隊、現場看氣象雷達，手機網路順不順最重要。</span>
           <a id="affEsimLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="btn-outline" style="gap:16px;">
-            <span>確定要出發了？順手比價日韓不降速 eSIM →</span>
+            <span>確定要飛了？順手比價日韓不降速 eSIM →</span>
           </a>
         </div>
       </div>
 
-      <!-- PATH B: ALREADY BOOKED (PLAN B ESCAPE RADAR) -->
+      <!-- PATH B: ALREADY BOOKED (RAIN / CROWD ESCAPE PLAN B) -->
       <div id="panelBooked" class="panel-hidden">
         <div class="scenario-bar">
           <div>
-            <h2 class="section-h2">萬一天氣大亂，不改機票怎麼救行程？</h2>
-            <p class="section-desc">不用忍痛重買機票。點地圖上的紅點，直接看搭車就能救回來的備案景點。</p>
+            <h2 class="section-h2">萬一下大雨或市區人擠爆，不改機票怎麼救行程？</h2>
+            <p class="section-desc">點地圖上的紅點，直接看搭地鐵或近郊車就能立刻撤退的備案好去處。</p>
           </div>
           <div class="scenario-tabs">
-            <button type="button" id="scenBtnA" class="scenario-btn active" onclick="switchScenario('a')">--</button>
-            <button type="button" id="scenBtnB" class="scenario-btn" onclick="switchScenario('b')">--</button>
+            <button type="button" id="scenBtnA" class="scenario-btn active" onclick="switchScenario('rain')">萬一下大雨（室內爽玩）</button>
+            <button type="button" id="scenBtnB" class="scenario-btn" onclick="switchScenario('crowd')">市區人擠爆（近郊逃離）</button>
           </div>
         </div>
 
         <div class="planb-grid">
-          <!-- Left: Animated SVG Topographic Route Map -->
           <div>
             <svg id="routeSvg" viewBox="0 0 560 360" class="svg-map" role="img" aria-label="備案逃生路線圖"></svg>
             <div class="photo-meta">
@@ -956,7 +754,6 @@
             </div>
           </div>
 
-          <!-- Right: Plan B Dossier + Affiliate CTAs -->
           <div>
             <div class="photo-frame">
               <img id="backupPhoto" src="" alt="備案景點實景" />
@@ -976,10 +773,10 @@
 
             <div class="affiliate-stack">
               <a id="affPassLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="btn-outline">
-                <span id="affPassText">跨區救行程必備：查當地交通 Pass 票價 →</span>
+                <span id="affPassText">跨區移動省車錢：查當地交通票券 →</span>
               </a>
               <a id="affTourLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="btn-outline">
-                <span id="affTourText">懶得轉車？看備案景點一日遊 →</span>
+                <span id="affTourText">懶得研究轉車？看備案景點一日遊 →</span>
               </a>
             </div>
           </div>
@@ -991,593 +788,276 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span class="font-serif" style="color:var(--ink);">追花雷達 HanamiRadar｜日韓四季防踩雷雷達</span>
-      <span>資料整理自日本氣象廳、韓國氣象廳及各地觀光協會近 15 年歷史觀測紀錄</span>
+      <span class="font-serif" style="color:var(--ink);">日韓防踩雷雷達 TWGoJK｜365 天挑日期避雷工具</span>
+      <span>整合日韓官方國定假日、歷史氣象觀測與飯店淡旺季波動模型</span>
     </div>
   </footer>
 
   <script>
     // =========================================================================
-    // 1. CENTRALIZED AFFILIATE LINKS (在此統一替換你的 Agoda cid / Klook aid)
+    // 1. AFFILIATE LINKS (在此統一替換你的 Agoda cid / Klook aid)
     // =========================================================================
     const AFFILIATE_LINKS = {
       esim_jp: "https://www.klook.com/zh-TW/activity/109393-japan-esim-high-speed-internet-qr-code-voucher/?aid=YOUR_KLOOK_ID",
       esim_kr: "https://www.klook.com/zh-TW/activity/109398-south-korea-esim-high-speed-internet-qr-code-voucher/?aid=YOUR_KLOOK_ID",
-      kyoto: {
-        hotel: "https://www.agoda.com/zh-tw/city/kyoto-jp.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1422-jr-kansai-wide-area-pass/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E4%BA%AC%E9%83%BD%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID"
-      },
-      tokyo: {
-        hotel: "https://www.agoda.com/zh-tw/city/tokyo-jp.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1417-jr-tokyo-wide-pass/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E6%9D%B1%E4%BA%AC%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID"
-      },
-      osaka: {
-        hotel: "https://www.agoda.com/zh-tw/city/osaka-jp.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1422-jr-kansai-wide-area-pass/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E5%A4%A7%E9%98%AA%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID"
-      },
-      fukuoka: {
-        hotel: "https://www.agoda.com/zh-tw/city/fukuoka-jp.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/2359-jr-kyushu-rail-pass/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E7%94%B1%E5%B8%83%E9%99%A2%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID"
-      },
-      hokkaido: {
-        hotel: "https://www.agoda.com/zh-tw/city/sapporo-jp.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1424-jr-hokkaido-rail-pass/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E5%8C%97%E6%B5%B7%E9%81%93%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID"
-      },
-      seoul: {
-        hotel: "https://www.agoda.com/zh-tw/city/seoul-kr.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1156-korea-rail-pass-seoul/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E9%A6%96%E7%88%BE%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID"
-      },
-      busan: {
-        hotel: "https://www.agoda.com/zh-tw/city/busan-kr.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1156-korea-rail-pass-seoul/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E9%87%9C%E5%B1%B1%E6%85%B6%E5%B7%9E%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID"
-      },
-      gyeongju: {
-        hotel: "https://www.agoda.com/zh-tw/city/gyeongju-si-kr.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1156-korea-rail-pass-seoul/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E6%85%B6%E5%B7%9E%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID"
-      },
-      furano: {
-        hotel: "https://www.agoda.com/zh-tw/city/furano-jp.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1424-jr-hokkaido-rail-pass/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E5%AF%8C%E8%89%AF%E9%87%8E%E7%BE%8E%E7%91%9B%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID"
-      },
-      kamakura: {
-        hotel: "https://www.agoda.com/zh-tw/city/kamakura-jp.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1417-jr-tokyo-wide-pass/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E9%8E%8C%E5%80%89%E6%B1%9F%E4%B9%8B%E5%B3%B6%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID"
-      },
-      sumida: {
-        hotel: "https://www.agoda.com/zh-tw/city/tokyo-jp.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1417-jr-tokyo-wide-pass/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E6%9D%B1%E4%BA%AC%E8%8A%B1%E7%81%AB%E5%A4%A7%E6%9C%83&aid=YOUR_KLOOK_ID"
-      },
-      nagaoka: {
-        hotel: "https://www.agoda.com/zh-tw/city/niigata-jp.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1420-jr-east-nagano-niigata-area-pass/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E9%95%B7%E5%B2%A1%E8%8A%B1%E7%81%AB&aid=YOUR_KLOOK_ID"
-      },
-      oirase: {
-        hotel: "https://www.agoda.com/zh-tw/city/aomori-jp.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1419-jr-east-tohoku-area-pass/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E5%A5%A7%E5%85%A5%E7%80%A8%E6%BA%AA%E6%B5%81&aid=YOUR_KLOOK_ID"
-      },
-      niseko: {
-        hotel: "https://www.agoda.com/zh-tw/city/niseko-jp.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1424-jr-hokkaido-rail-pass/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E4%BA%8C%E4%B8%96%E8%B0%B7%E6%BB%91%E9%9B%AA&aid=YOUR_KLOOK_ID"
-      },
-      zao: {
-        hotel: "https://www.agoda.com/zh-tw/city/yamagata-jp.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1419-jr-east-tohoku-area-pass/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E8%97%8F%E7%8E%8B%E6%A8%B9%E5%86%B0&aid=YOUR_KLOOK_ID"
-      },
-      shirakawa: {
-        hotel: "https://www.agoda.com/zh-tw/city/takayama-jp.html?cid=YOUR_AGODA_ID",
-        pass: "https://www.klook.com/zh-TW/activity/1421-takayama-hokuriku-area-tourist-pass/?aid=YOUR_KLOOK_ID",
-        tour: "https://www.klook.com/zh-TW/search/result/?query=%E7%99%BD%E5%B7%9D%E9%84%89%E5%90%88%E6%8E%8C%E6%9D%91%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID"
-      }
+      tokyo:    { hotel: "https://www.agoda.com/zh-tw/city/tokyo-jp.html?cid=YOUR_AGODA_ID",    pass: "https://www.klook.com/zh-TW/activity/1417-jr-tokyo-wide-pass/?aid=YOUR_KLOOK_ID",          tour: "https://www.klook.com/zh-TW/search/result/?query=%E6%9D%B1%E4%BA%AC%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
+      osaka:    { hotel: "https://www.agoda.com/zh-tw/city/osaka-jp.html?cid=YOUR_AGODA_ID",    pass: "https://www.klook.com/zh-TW/activity/1422-jr-kansai-wide-area-pass/?aid=YOUR_KLOOK_ID",   tour: "https://www.klook.com/zh-TW/search/result/?query=%E5%A4%A7%E9%98%AA%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
+      kyoto:    { hotel: "https://www.agoda.com/zh-tw/city/kyoto-jp.html?cid=YOUR_AGODA_ID",    pass: "https://www.klook.com/zh-TW/activity/1422-jr-kansai-wide-area-pass/?aid=YOUR_KLOOK_ID",   tour: "https://www.klook.com/zh-TW/search/result/?query=%E4%BA%AC%E9%83%BD%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
+      fukuoka:  { hotel: "https://www.agoda.com/zh-tw/city/fukuoka-jp.html?cid=YOUR_AGODA_ID",  pass: "https://www.klook.com/zh-TW/activity/2359-jr-kyushu-rail-pass/?aid=YOUR_KLOOK_ID",        tour: "https://www.klook.com/zh-TW/search/result/?query=%E7%A6%8F%E5%B2%A1%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
+      hokkaido: { hotel: "https://www.agoda.com/zh-tw/city/sapporo-jp.html?cid=YOUR_AGODA_ID",  pass: "https://www.klook.com/zh-TW/activity/1424-jr-hokkaido-rail-pass/?aid=YOUR_KLOOK_ID",      tour: "https://www.klook.com/zh-TW/search/result/?query=%E5%8C%97%E6%B5%B7%E9%81%93%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
+      okinawa:  { hotel: "https://www.agoda.com/zh-tw/city/okinawa-main-island-jp.html?cid=YOUR_AGODA_ID", pass: "https://www.klook.com/zh-TW/search/result/?query=%E6%B2%96%E7%B9%A9%E7%A7%9F%E8%BB%8A&aid=YOUR_KLOOK_ID", tour: "https://www.klook.com/zh-TW/search/result/?query=%E6%B2%96%E7%B9%A9%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
+      seoul:    { hotel: "https://www.agoda.com/zh-tw/city/seoul-kr.html?cid=YOUR_AGODA_ID",    pass: "https://www.klook.com/zh-TW/activity/1156-korea-rail-pass-seoul/?aid=YOUR_KLOOK_ID",      tour: "https://www.klook.com/zh-TW/search/result/?query=%E9%A6%96%E7%88%BE%E8%BF%91%E9%83%8A%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" },
+      busan:    { hotel: "https://www.agoda.com/zh-tw/city/busan-kr.html?cid=YOUR_AGODA_ID",    pass: "https://www.klook.com/zh-TW/activity/1156-korea-rail-pass-seoul/?aid=YOUR_KLOOK_ID",      tour: "https://www.klook.com/zh-TW/search/result/?query=%E9%87%9C%E5%B1%B1%E4%B8%80%E6%97%A5%E9%81%8A&aid=YOUR_KLOOK_ID" }
     };
 
     // =========================================================================
-    // 2. PHOTOS (UNSPLASH LANDSCAPES)
+    // 2. HOLIDAY COLLISION DATABASE (JP / KR / TW 2026–2028)
+    // =========================================================================
+    const HOLIDAYS = [
+      // 日本固定大型連假（每年適用 MM-DD）
+      { country: "JP", recurring: true, start: "12-29", end: "01-03", name: "日本新年跨年連假", severity: "high", priceBoost: 0.9, desc: "日本全國返鄉過年，1/1–1/2 許多個人餐廳公休、百貨搶福袋人潮爆滿，飯店貴快一倍。" },
+      { country: "JP", recurring: true, start: "04-29", end: "05-05", name: "日本黃金週（Golden Week）", severity: "high", priceBoost: 1.1, desc: "全年最恐怖的日本全國大移動！新幹線指定席秒殺、熱門餐廳排到崩潰、住宿翻倍起跳。" },
+      { country: "JP", recurring: true, start: "08-13", end: "08-16", name: "日本盂蘭盆節連假", severity: "high", priceBoost: 0.7, desc: "日本人的返鄉掃墓大連假，觀光區與國內線擠到爆，加上盛夏高溫，體感非常累。" },
+      { country: "JP", recurring: true, start: "09-19", end: "09-23", name: "日本白銀週（敬老／秋分連假）", severity: "mid", priceBoost: 0.4, desc: "九月下旬日本連假，觀光景點人潮明顯增加，飯店價格會比平常貴三到四成。" },
+      { country: "JP", recurring: true, start: "11-01", end: "11-04", name: "日本文化之日三連休", severity: "mid", priceBoost: 0.35, desc: "秋高氣爽的日本連假，週末飯店容易客滿。" },
+      { country: "JP", recurring: true, start: "11-21", end: "11-24", name: "日本勤勞感謝三連休", severity: "high", priceBoost: 0.65, desc: "剛好撞上京都、東京賞楓最高峰，這三天飯店常常飆破平常 3 倍價。" },
+
+      // 韓國固定與農曆大型連假（2026–2028）
+      { country: "KR", recurring: false, start: "2027-02-06", end: "2027-02-09", name: "韓國農曆春節（Seollal）", severity: "high", priceBoost: 0.7, desc: "韓國春節全國返鄉，傳統市場與許多在地老店會公休 2–3 天，出發前務必確認營業日。" },
+      { country: "KR", recurring: false, start: "2028-01-26", end: "2028-01-29", name: "韓國農曆春節（Seollal）", severity: "high", priceBoost: 0.7, desc: "韓國春節全國返鄉，許多小店與市場公休，景點與 KTX 車票極難搶。" },
+      { country: "KR", recurring: false, start: "2026-09-24", end: "2026-09-26", name: "韓國中秋連假（Chuseok）", severity: "high", priceBoost: 0.75, desc: "韓國最大節日之一，很多在地美食名店會直接店休，KTX 高鐵一票難求。" },
+      { country: "KR", recurring: false, start: "2027-09-14", end: "2027-09-16", name: "韓國中秋連假（Chuseok）", severity: "high", priceBoost: 0.75, desc: "韓國最大節日之一，很多在地美食名店會直接店休，KTX 高鐵一票難求。" },
+      { country: "KR", recurring: true, start: "05-01", end: "05-05", name: "韓國五一／兒童節連假", severity: "mid", priceBoost: 0.4, desc: "韓國家庭出遊高峰，加上鄰近日本黃金週，飛日韓機票普遍偏貴。" },
+      { country: "KR", recurring: true, start: "10-03", end: "10-09", name: "韓國開天節／韓文節連假週", severity: "mid", priceBoost: 0.45, desc: "十月初韓國連假密集，首爾與釜山觀光區人潮較多、飯店偏貴。" },
+
+      // 台灣主要連假（提醒台灣出發機票變貴）
+      { country: "TW", recurring: false, start: "2027-02-05", end: "2027-02-11", name: "台灣農曆春節連假", severity: "tw", priceBoost: 0.35, desc: "台灣出發機票全年最貴檔期，但若避開韓國春節，當地市區其實沒特別擠。" },
+      { country: "TW", recurring: true, start: "04-02", end: "04-06", name: "台灣清明連假", severity: "tw", priceBoost: 0.35, desc: "台灣人飛日韓超級高峰，機票至少貴 5 成起跳；若飛日本還容易撞櫻花季飯店天價。" },
+      { country: "TW", recurring: true, start: "10-09", end: "10-11", name: "台灣國慶連假", severity: "tw", priceBoost: 0.2, desc: "台灣出發機票略貴，但日韓當地天氣超舒服，早買機票其實很值得。" }
+    ];
+
+    // =========================================================================
+    // 3. 8 POPULAR CITIES — FULL 12-MONTH CLIMATE, PRICE, BONUS & PLAN B DATA
     // =========================================================================
     const P = {
-      kyoto_sp: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=85",
-      kyoto_au: "https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=1400&q=85",
-      tokyo_sp: "https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1400&q=85",
-      tokyo_au: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1400&q=85",
-      osaka_sp: "https://images.unsplash.com/photo-1590559899731-a382839e5549?auto=format&fit=crop&w=1400&q=85",
-      fukuoka_sp: "https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=1400&q=85",
-      hokkaido_sp: "https://images.unsplash.com/photo-1551641506-ee5bf4cb45f1?auto=format&fit=crop&w=1400&q=85",
-      hokkaido_au: "https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?auto=format&fit=crop&w=1400&q=85",
-      seoul_sp: "https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=1400&q=85",
-      seoul_au: "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=1400&q=85",
-      busan_sp: "https://images.unsplash.com/photo-1578637387939-43c525550085?auto=format&fit=crop&w=1400&q=85",
-      busan_au: "https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&w=1400&q=85",
-      gyeongju_sp: "https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?auto=format&fit=crop&w=1400&q=85",
-      furano_su: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=85",
-      kamakura_su: "https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=1400&q=85",
-      fireworks_su: "https://images.unsplash.com/photo-1498931299472-f7a63a5a1cfa?auto=format&fit=crop&w=1400&q=85",
-      oirase_au: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=85",
-      niseko_wi: "https://images.unsplash.com/photo-1548777123-e216912df7d8?auto=format&fit=crop&w=1400&q=85",
-      zao_wi: "https://images.unsplash.com/photo-1517299321609-52687d1bc55a?auto=format&fit=crop&w=1400&q=85",
-      shirakawa_wi: "https://images.unsplash.com/photo-1542640244-7e672d6cef4e?auto=format&fit=crop&w=1400&q=85"
+      tokyo:    "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1400&q=85",
+      osaka:    "https://images.unsplash.com/photo-1590559899731-a382839e5549?auto=format&fit=crop&w=1400&q=85",
+      kyoto:    "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=85",
+      fukuoka:  "https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=1400&q=85",
+      hokkaido: "https://images.unsplash.com/photo-1551641506-ee5bf4cb45f1?auto=format&fit=crop&w=1400&q=85",
+      okinawa:  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=85",
+      seoul:    "https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=1400&q=85",
+      busan:    "https://images.unsplash.com/photo-1578637387939-43c525550085?auto=format&fit=crop&w=1400&q=85",
+      snow:     "https://images.unsplash.com/photo-1548777123-e216912df7d8?auto=format&fit=crop&w=1400&q=85",
+      autumn:   "https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=1400&q=85"
     };
 
-    // =========================================================================
-    // 3. 4-SEASON METADATA & 15-YEAR HISTORICAL DATASETS (2012–2026)
-    // =========================================================================
-    const SEASON_META = {
-      spring: {
-        label: "春・賞櫻",
-        hitLabel: "看得到滿開的機率",
-        riskLabel: "下大雨把花打落的機率",
-        chartTitle: "近 15 年滿開日變化（越往下代表越早開）",
-        scenA: "萬一暖冬提早開",
-        scenB: "萬一寒流晚開",
-        defaultCity: "kyoto",
-        presets: [
-          { label: "清明連假 4/2–4/6", start: "2027-04-02", end: "2027-04-06" },
-          { label: "三月底 3/25–3/30", start: "2027-03-25", end: "2027-03-30" },
-          { label: "四月中 4/10–4/15", start: "2027-04-10", end: "2027-04-15" }
+    // Each city has 12 months (index 0 = Jan .. 11 = Dec):
+    // [avgLow, avgHigh, rainPct, basePriceMult, wearTip, bonusText, foliageScore, snowScore]
+    const CITIES = {
+      tokyo: {
+        id: "tokyo", name: "東京", country: "JP", hub: "成田／羽田機場",
+        coords: "35.6762° N, 139.6503° E", caption: "東京・都會街景", photo: P.tokyo,
+        airportPos: { x: 465, y: 270, label: "成田／羽田" }, cityPos: { x: 300, y: 205, label: "東京市區" },
+        months: [
+          [2, 10, 14, 1.15, "乾冷晴天多，發熱衣＋羽絨或大衣（室內暖氣很強建議洋蔥式）", "新年冬季大折扣、晴天看富士山機率全年最高", 0, 20],
+          [3, 11, 18, 1.10, "冷但乾燥，大衣加圍巾最剛好", "冬季出清撿便宜、2 月底有河津櫻可順遊", 15, 25],
+          [6, 15, 28, 1.65, "日夜溫差大，長袖搭風衣或針織外套", "3 月下旬櫻花開跑、春季限定草莓甜點", 85, 10],
+          [11, 20, 32, 1.85, "白天超舒服，薄長袖配薄外套", "4 月初櫻吹雪，月中後人潮退去反而好逛", 75, 0],
+          [15, 24, 30, 1.25, "微熱舒適，短袖加一件薄襯衫", "避開黃金週後，5 月中下旬是全年最爽逛街檔期", 10, 0],
+          [19, 26, 44, 1.10, "梅雨季濕悶，必帶折疊傘與防潑水鞋", "飯店最便宜的淡季之一、鎌倉紫陽花盛開", 20, 0],
+          [23, 30, 34, 1.35, "悶熱酷暑，短袖透氣排汗＋防曬", "7 月夏季百貨大打折、月底隅田川花火大會", 0, 0],
+          [24, 32, 30, 1.45, "全年最熱＋偶有颱風，盡量排室內商場行程", "夏祭花火滿滿，但白天走路會曬到懷疑人生", 0, 0],
+          [21, 28, 42, 1.25, "秋老虎＋秋雨颱風季，記得備雨具", "初秋新裝上市，避開白銀週其實 CP 值不錯", 0, 0],
+          [15, 22, 34, 1.35, "非常涼爽好走，長袖配薄外套", "萬聖節氛圍、吃秋蟹與栗子甜點、最推逛街月", 30, 0],
+          [9, 17, 20, 1.65, "乾爽少雨，毛衣搭大衣剛剛好", "11 月底神宮外苑銀杏＋紅葉季、聖誕點燈開跑", 90, 0],
+          [4, 12, 14, 1.55, "乾冷晴朗，大衣圍巾不可少", "12 月上旬還有銀杏紅葉＋六本木/丸之內超美點燈", 70, 15]
+        ],
+        backups: [
+          { id: "odaiba", type: "rain", name: "台場・teamLab 與室內商場", x: 350, y: 270, offset: "全室內不怕雨", transit: "從新橋搭百合海鷗線 15 分鐘", photo: P.tokyo, reason: "下大雨不想撐傘走原宿涉谷？直接躲進台場 DiverCity、Aqua City 跟 teamLab 逛整天。" },
+          { id: "tokyo_station", type: "rain", name: "東京車站一番街＆丸之內地下街", x: 255, y: 155, offset: "完全不淋雨", transit: "JR 山手線直達", photo: P.tokyo, reason: "從拉麵街、動漫周邊到高端百貨全部地下連通，雨天吃喝血拼首選。" },
+          { id: "karuizawa", type: "crowd", name: "長野・輕井澤 Outlet", x: 115, y: 105, offset: "涼爽又好買", transit: "從東京搭北陸新幹線 70 分鐘直達", photo: P.hokkaido, reason: "市區擠到崩潰或夏天熱到受不了，搭新幹線 1 小時上山吹涼風逛超大 Outlet。" },
+          { id: "kamakura", type: "crowd", name: "神奈川・鎌倉＆江之島", x: 185, y: 310, offset: "看海散步首選", transit: "從新宿搭小田急約 65 分鐘", photo: P.kyoto, reason: "逃離高樓人潮，搭江之電看海喝咖啡，半天就能充飽電。" }
         ]
       },
-      summer: {
-        label: "夏・花季與花火",
-        hitLabel: "盛開／如期舉辦機率",
-        riskLabel: "遇大雨取消或掃興機率",
-        chartTitle: "近 15 年最佳觀賞／舉辦日期紀錄",
-        scenA: "萬一下大雨／取消",
-        scenB: "想避開爆滿人潮",
-        defaultCity: "furano",
-        presets: [
-          { label: "七月中薰衣草 7/14–7/19", start: "2027-07-14", end: "2027-07-19" },
-          { label: "六月中紫陽花 6/14–6/18", start: "2027-06-14", end: "2027-06-18" },
-          { label: "七月底花火 7/28–8/03", start: "2027-07-28", end: "2027-08-03" }
+      osaka: {
+        id: "osaka", name: "大阪", country: "JP", hub: "關西機場 KIX",
+        coords: "34.6937° N, 135.5023° E", caption: "大阪・道頓堀與市區", photo: P.osaka,
+        airportPos: { x: 120, y: 305, label: "關西機場 KIX" }, cityPos: { x: 260, y: 195, label: "大阪市區" },
+        months: [
+          [3, 10, 16, 1.10, "乾冷有風，羽絨衣或防風大衣", "心齋橋／梅田冬季折扣超好買、環球影城較少人", 0, 15],
+          [3, 10, 20, 1.05, "偏冷但少雨，保暖外套配圍巾", "全年住宿最便宜的撿便宜月份，吃鍋物超爽", 10, 15],
+          [6, 15, 28, 1.55, "早晚涼，長袖加外套", "3 月底大阪城櫻花滿開、春季氣溫舒適", 85, 0],
+          [11, 20, 30, 1.75, "白天微暖，薄長袖配薄外套", "4 月中造幣局八重櫻限定開放", 80, 0],
+          [16, 25, 28, 1.25, "溫暖晴朗，短袖加薄襯衫", "避開黃金週後非常適合吃喝逛街＋環球影城", 10, 0],
+          [20, 27, 42, 1.10, "梅雨季悶熱多雨，雨具必備", "淡季房價便宜，適合主打梅田/難波地下街購物", 15, 0],
+          [24, 32, 34, 1.35, "濕熱高溫，短袖防曬＋補水", "7 月夏季大拍賣、月底天神祭煙火", 0, 0],
+          [25, 34, 28, 1.40, "極度炎熱，白天建議排室內或水族館", "暑假親子客多，海遊館與商場吹冷氣最實在", 0, 0],
+          [22, 29, 38, 1.25, "仍偏熱且偶有颱風", "環球影城萬聖節活動 9 月初開跑！", 0, 0],
+          [15, 23, 28, 1.35, "秋高氣爽超好走，薄長袖配薄外套", "萬聖節氛圍拉滿、吃喝逛街黃金月", 25, 0],
+          [10, 18, 20, 1.60, "乾爽舒適，針織衫搭大衣", "御堂筋銀杏大道金黃一片、順遊京都賞楓", 85, 0],
+          [5, 12, 16, 1.45, "偏冷少雨，大衣圍巾必備", "御堂筋冬季點燈、跨年氣氛熱鬧", 50, 10]
+        ],
+        backups: [
+          { id: "kaiyukan", type: "rain", name: "海遊館＆天保山購物中心", x: 165, y: 215, offset: "全室內吹冷氣", transit: "搭大阪地鐵中央線 20 分鐘", photo: P.osaka, reason: "暴雨或酷暑直接躲進世界級水族館看鯨鯊，旁邊就能吃美食街。" },
+          { id: "umeda", type: "rain", name: "梅田地下街＆Grand Front", x: 295, y: 120, offset: "逛一整天不淋雨", transit: "大阪地鐵御堂筋線直達", photo: P.osaka, reason: "全日本最龐大地下城，百貨、藥妝、餐廳全連通，完全不受天氣影響。" },
+          { id: "kobe", type: "crowd", name: "兵庫・神戶港＆三宮吃牛排", x: 120, y: 145, offset: "悠閒不擁擠", transit: "從梅田搭阪神／JR 只要 25 分鐘", photo: P.fukuoka, reason: "難波心齋橋人擠到走不動？搭 25 分鐘車去神戶看海、吃神戶牛、逛北野異人館。" },
+          { id: "uji", type: "crowd", name: "京都・宇治喝抹茶散步", x: 420, y: 135, offset: "慢步調首選", transit: "搭京阪電車約 50 分鐘", photo: P.kyoto, reason: "比京都市區清幽太多，沿宇治川散步吃抹茶甜點超療癒。" }
         ]
       },
-      autumn: {
-        label: "秋・賞楓與銀杏",
-        hitLabel: "看得到最紅的機率",
-        riskLabel: "下大雨把葉打落的機率",
-        chartTitle: "近 15 年最佳賞楓日變化（越往上代表越晚紅）",
-        scenA: "萬一早冷提早掉葉",
-        scenB: "萬一暖秋還沒紅",
-        defaultCity: "kyoto",
-        presets: [
-          { label: "十一月下旬 11/20–11/25", start: "2027-11-20", end: "2027-11-25" },
-          { label: "十一月初 11/04–11/09", start: "2027-11-04", end: "2027-11-09" },
-          { label: "十月底 10/24–10/29", start: "2027-10-24", end: "2027-10-29" }
+      kyoto: {
+        id: "kyoto", name: "京都", country: "JP", hub: "關西機場 KIX",
+        coords: "35.0116° N, 135.7681° E", caption: "京都・古都街景", photo: P.kyoto,
+        airportPos: { x: 110, y: 292, label: "關西機場 KIX" }, cityPos: { x: 245, y: 192, label: "京都市區" },
+        months: [
+          [1, 9, 18, 1.15, "盆地濕冷，發熱衣＋防風羽絨衣", "全年人最少的靜謐古都，幸運的話能遇到雪金閣", 0, 35],
+          [2, 10, 22, 1.15, "依舊偏冷，暖暖包備著最穩", "飯店最親民的月份，北野天滿宮梅花盛開", 15, 30],
+          [5, 14, 30, 1.75, "溫差大，洋蔥式穿法", "3 月底櫻花陸續滿開，觀光人潮開始湧入", 90, 0],
+          [10, 20, 32, 2.15, "舒適微涼，薄長袖配外套", "4 月初櫻花最美但也最貴最擠，月中後好很多", 80, 0],
+          [15, 25, 28, 1.35, "晴朗微熱，短袖搭薄襯衫", "避開黃金週後，新綠青楓超美、房價直接腰斬", 20, 0],
+          [19, 27, 44, 1.15, "梅雨季濕悶，帶折疊傘", "雨中苔寺與紫陽花意境滿分，淡季住宿超划算", 20, 0],
+          [24, 33, 36, 1.40, "盆地酷熱悶烤，防曬補水要做好", "7 月祇園祭全日本最盛大祭典、鴨川納涼床", 0, 0],
+          [25, 34, 30, 1.40, "全年最熱，建議清晨逛寺廟、下午躲咖啡廳", "五山送火、嵐山傍晚納涼", 0, 0],
+          [21, 29, 38, 1.30, "漸涼但有秋雨颱風風險", "中秋賞月、初秋人潮相對少", 0, 0],
+          [14, 23, 28, 1.45, "全年最舒服散步溫度，薄長袖配薄外套", "時代祭、吃秋旬懷石料理，還沒進入賞楓天價", 30, 0],
+          [8, 17, 20, 2.25, "微冷乾爽，毛衣配大衣", "11 月下旬楓葉季最高峰，美到窒息但飯店極貴", 95, 0],
+          [3, 11, 16, 1.55, "乾冷有寒意，大衣圍巾必備", "12 月初還有晚楓可撿尾刀，房價比 11 月便宜許多", 75, 15]
+        ],
+        backups: [
+          { id: "kyoto_sta", type: "rain", name: "京都車站大樓＆伊勢丹美食", x: 255, y: 245, offset: "雨天免淋雨", transit: "市區地鐵直達", photo: P.kyoto, reason: "清水寺嵐山下大雨太狼狽？車站內拉麵小路、空中徑路、伴手禮一次搞定。" },
+          { id: "nishiki", type: "rain", name: "錦市場＆新京極有頂商店街", x: 290, y: 170, offset: "全遮雨棚", transit: "搭阪急到京都河原町站 3 分鐘", photo: P.kyoto, reason: "整條商店街都有遮雨棚，邊逛古著藥妝邊吃小吃完全不怕雨。" },
+          { id: "biwako", type: "crowd", name: "滋賀・琵琶湖＆近江八幡", x: 405, y: 110, offset: "清幽無觀光團", transit: "從京都搭 JR 新快速 35 分鐘", photo: P.fukuoka, reason: "清水寺二年坂擠到像跨年？往東坐半小時火車看湖景、逛 La Collina 甜點村。" },
+          { id: "ine", type: "crowd", name: "京都北部・天橋立＆伊根舟屋", x: 135, y: 75, offset: "海景慢活秘境", transit: "搭 JR 特急或參加一日遊約 2 小時", photo: P.okinawa, reason: "完全不同於市區的日本海風景，適合已經去過京都很多次的人。" }
         ]
       },
-      winter: {
-        label: "冬・粉雪樹冰點燈",
-        hitLabel: "積雪達標機率",
-        riskLabel: "暴雪交通停駛風險",
-        chartTitle: "近 15 年積雪最穩時期變化",
-        scenA: "萬一暖冬沒積雪",
-        scenB: "萬一暴雪封路",
-        defaultCity: "niseko",
-        presets: [
-          { label: "一月下旬 1/20–1/25", start: "2027-01-20", end: "2027-01-25" },
-          { label: "二月初 2/04–2/09", start: "2027-02-04", end: "2027-02-09" },
-          { label: "跨年檔期 12/29–1/03", start: "2026-12-29", end: "2027-01-03" }
+      fukuoka: {
+        id: "fukuoka", name: "福岡", country: "JP", hub: "福岡機場 FUK",
+        coords: "33.5902° N, 130.4017° E", caption: "福岡・博多與屋台", photo: P.fukuoka,
+        airportPos: { x: 150, y: 155, label: "福岡機場 FUK" }, cityPos: { x: 255, y: 185, label: "博多／天神" },
+        months: [
+          [4, 10, 22, 1.05, "有海風偏冷，保暖外套必備", "機場進市區只要 5 分鐘！冬季吃牛腸鍋、拉麵超爽", 0, 10],
+          [5, 11, 24, 1.05, "偏冷偶有小雨，防風大衣", "太宰府梅花開、住宿便宜好訂", 15, 10],
+          [8, 15, 30, 1.45, "微涼舒適，長袖搭風衣", "3 月底全日本最早滿開的賞櫻大城之一", 90, 0],
+          [12, 20, 32, 1.50, "溫暖好走，薄長袖配薄外套", "4 月初櫻花尾聲、月中後氣候超棒人又少", 65, 0],
+          [16, 24, 28, 1.20, "微熱晴朗，短袖加薄襯衫", "博多咚打鼓祭典，避開黃金週 CP 值極高", 10, 0],
+          [20, 27, 46, 1.05, "九州梅雨雨勢偏大，雨衣雨傘必備", "淡季飯店便宜，主打天神地下街與博多運河城", 10, 0],
+          [25, 31, 40, 1.30, "濕熱多陣雨，輕便排汗衣物", "博多祇園山笠祭典、夏季百貨折扣", 0, 0],
+          [25, 32, 32, 1.35, "炎熱＋留意颱風動態", "海邊系島咖啡廳、室內商場吹冷氣", 0, 0],
+          [22, 28, 36, 1.20, "仍熱且有秋雨颱風機率", "避開連假價格親民，美食名店較不用排太久", 0, 0],
+          [16, 23, 24, 1.25, "乾爽超舒服，薄長袖即可", "全年最推福岡美食快閃月份！天氣穩、人潮剛好", 20, 0],
+          [11, 18, 22, 1.45, "微涼舒適，針織衫配外套", "太宰府與雷山千如寺賞楓、屋台氣氛極佳", 80, 0],
+          [6, 12, 20, 1.35, "偏冷有風，大衣圍巾", "博多車站超美聖誕市集，週末住宿較搶手", 45, 5]
+        ],
+        backups: [
+          { id: "tenjin", type: "rain", name: "天神地下街＆博多運河城", x: 215, y: 130, offset: "完全不淋雨", transit: "地鐵空港線 5 分鐘", photo: P.fukuoka, reason: "九州下雨直接躲進天神地下街與 Lalaport，看鋼彈逛藥妝吃明太子。" },
+          { id: "yufuin", type: "crowd", name: "大分・由布院溫泉小鎮", x: 430, y: 175, offset: "泡湯吃甜點", transit: "從博多搭由布院之森特急約 2 小時", photo: P.kyoto, reason: "想逃離市區逛街節奏，搭觀光列車去山裡泡溫泉看金鱗湖最享受。" },
+          { id: "itoshima", type: "crowd", name: "糸島・海岸咖啡廳巡禮", x: 115, y: 235, offset: "文青看海首選", transit: "從天神搭巴士或自駕約 45 分鐘", photo: P.okinawa, reason: "福岡人週末最愛的看海秘境，海景早午餐跟夫婦岩超好拍。" }
+        ]
+      },
+      hokkaido: {
+        id: "hokkaido", name: "北海道（札幌）", country: "JP", hub: "新千歲機場 CTS",
+        coords: "43.0618° N, 141.3545° E", caption: "北海道・札幌與雪國", photo: P.hokkaido,
+        airportPos: { x: 365, y: 295, label: "新千歲機場 CTS" }, cityPos: { x: 260, y: 195, label: "札幌市區" },
+        months: [
+          [-7, -1, 32, 1.65, "零下酷寒積雪，防滑雪靴＋羽絨衣＋毛帽手套", "粉雪最厚！二世谷滑雪、小樽雪景、破冰船開跑", 0, 95],
+          [-6, 0, 30, 2.05, "極寒下雪，保暖裝備全上", "2 月上旬札幌雪祭全年最貴，避開那週省超多", 0, 95],
+          [-2, 4, 26, 1.30, "融雪路面濕滑，務必穿防水防滑鞋", "春雪滑雪 CP 值高、海鮮帝王蟹依舊肥美", 0, 65],
+          [3, 12, 22, 1.15, "早晚冷，防風外套配毛衣", "4 月底櫻花開跑、飯店比雪祭和暑假便宜超多", 75, 15],
+          [8, 17, 22, 1.25, "乾爽涼快超舒服，長袖配薄外套", "5 月初櫻花＋芝櫻滿開，避開黃金週超讚", 70, 0],
+          [13, 22, 20, 1.25, "全日本唯一沒有梅雨季！短袖配薄外套", "6 月避雨避暑神選！晴天率高、房價又還沒飆", 20, 0],
+          [17, 26, 22, 1.95, "白天微熱晚上涼，短袖加薄開襟衫", "7 月中富良野薰衣草最高峰，暑假住宿偏貴", 30, 0],
+          [19, 27, 26, 1.90, "比東京大阪涼快很多，短袖配薄外套", "台灣避暑天堂，吃夕張哈密瓜與大通啤酒節", 10, 0],
+          [14, 22, 26, 1.35, "秋意漸濃非常舒爽，長袖配薄外套", "9 月札幌秋季豐收節美食祭、大雪山最早楓葉", 45, 0],
+          [8, 16, 26, 1.40, "早晚冷，毛衣搭防風外套", "10 月底札幌北大銀杏＋定山溪紅葉，CP 值勝京都", 90, 10],
+          [1, 8, 28, 1.15, "初雪濕冷，羽絨衣提前準備", "換季淡季房價超甜、11 月底大通公園白色燈樹節", 30, 55],
+          [-4, 2, 32, 1.75, "正式進入冰凍雪國，防滑靴＋全套保暖", "聖誕慕尼黑市集、滑雪場陸續開放、跨年偏貴", 0, 85]
+        ],
+        backups: [
+          { id: "sapporo_ug", type: "rain", name: "札幌地下步行空間＆狸小路", x: 290, y: 155, offset: "暴雪大雨都不怕", transit: "札幌站直結", photo: P.hokkaido, reason: "從札幌站一路走到薄野全室內有暖氣，吃湯咖哩、買六花亭完全免吹風。" },
+          { id: "otaru", type: "crowd", name: "小樽運河＆甜點玻璃老街", x: 165, y: 170, offset: "半日散步首選", transit: "從札幌搭 JR 快速只要 35 分鐘", photo: P.snow, reason: "搭海景火車 35 分鐘就到，逛北一硝子、吃 LeTAO 起司蛋糕超chill。" },
+          { id: "jozankei", type: "crowd", name: "定山溪溫泉一日泡湯", x: 180, y: 265, offset: "山谷溫泉放空", transit: "從札幌搭直達巴士 60 分鐘", photo: P.autumn, reason: "不想在市區逛街？一小時進山裡泡露天溫泉吃溫泉饅頭。" }
+        ]
+      },
+      okinawa: {
+        id: "okinawa", name: "沖繩", country: "JP", hub: "那霸機場 OKA",
+        coords: "26.2124° N, 127.6809° E", caption: "沖繩・碧海與那霸", photo: P.okinawa,
+        airportPos: { x: 165, y: 270, label: "那霸機場 OKA" }, cityPos: { x: 245, y: 225, label: "那霸市區" },
+        months: [
+          [15, 20, 26, 1.05, "像台灣暖冬，薄長袖配防風外套", "1 月底最早櫻花開＋出海賞鯨季，飯店超便宜", 45, 0],
+          [15, 20, 28, 1.10, "微涼海風大，長袖搭防風外套", "賞鯨黃金期、日本職棒春訓、自駕放空超划算", 50, 0],
+          [17, 22, 30, 1.25, "白天溫暖，短袖加薄外套", "3 月底陸續開放海灘下水、氣候溫和", 10, 0],
+          [19, 24, 30, 1.40, "溫暖偏熱，短袖＋防曬", "4 月中下旬海水變暖、還沒進入梅雨季最推薦", 0, 0],
+          [22, 27, 46, 1.25, "沖繩最早入梅！雨天偏多且潮濕", "避開黃金週房價親民，但要有遇到大雨的心理準備", 0, 0],
+          [25, 30, 44, 1.35, "6 月中下旬出梅後轉大晴天，短袖防曬", "6 月底出梅搶先玩海，比 7–8 月暑假便宜不少", 0, 0],
+          [27, 32, 28, 1.95, "烈日酷暑，物理防曬＋泳衣", "海水最藍最清澈，但暑假飯店貴、偶有颱風", 0, 0],
+          [27, 32, 36, 2.00, "全年颱風風險最高月份！必買旅遊不便險", "海灘氛圍滿分，但最怕遇到颱風班機取消", 0, 0],
+          [26, 31, 36, 1.55, "仍熱且有秋颱機率", "暑假結束人潮少很多，運氣好沒颱風超好玩", 0, 0],
+          [23, 28, 26, 1.35, "乾爽不悶熱！短袖即可下水", "10 月是內行人最愛的沖繩神月：少颱風、不暴曬", 0, 0],
+          [20, 25, 24, 1.15, "像台灣秋天超舒服，短袖配薄外套", "雖然不太適合下水，但開車看海吃阿古豬超爽", 0, 0],
+          [16, 21, 24, 1.15, "微涼舒適，薄長袖配防風外套", "1.5 小時就到！週末快閃吃海鮮逛 Parco City", 0, 0]
+        ],
+        backups: [
+          { id: "churaumi", type: "rain", name: "美麗海水族館＆古宇利室內咖啡", x: 370, y: 85, offset: "雨天必去神點", transit: "從那霸自駕約 90 分鐘", photo: P.okinawa, reason: "沖繩下雨不能玩沙？直接開去北部看黑潮之海大鯨鯊，大人小孩都滿足。" },
+          { id: "parco", type: "rain", name: "浦添 Parco City 海景大商場", x: 260, y: 170, offset: "吹冷氣逛爆", transit: "從那霸市區開車 15 分鐘", photo: P.tokyo, reason: "沖繩最新最大室內商場，美食街直接看海、免稅品牌超齊全。" },
+          { id: "nanjo", type: "crowd", name: "南城市・海景咖啡聚落", x: 355, y: 290, offset: "慢活看海不擠", transit: "從那霸開車 35 分鐘", photo: P.okinawa, reason: "美國村跟國際通逛膩了？往南部開半小時，找間懸崖海景咖啡廳放空整個下午。" }
+        ]
+      },
+      seoul: {
+        id: "seoul", name: "首爾", country: "KR", hub: "仁川機場 ICN",
+        coords: "37.5665° N, 126.9780° E", caption: "首爾・景福宮與都會", photo: P.seoul,
+        airportPos: { x: 105, y: 205, label: "仁川機場 ICN" }, cityPos: { x: 255, y: 185, label: "首爾市區" },
+        months: [
+          [-6, 2, 14, 1.10, "零下乾冷，長版羽絨衣＋發熱衣＋圍巾", "晴天率高、草莓季開跑、吃烤肉喝熱湯最爽", 0, 50],
+          [-3, 5, 16, 1.10, "依舊寒冷乾燥，保濕與防風外套要帶", "避開春節住宿便宜，東大門與聖水洞好逛不擠", 0, 40],
+          [2, 11, 20, 1.25, "早晚冷白天微暖，大衣配針織衫", "春裝上市、月底櫻花蠢蠢欲動", 40, 10],
+          [8, 18, 22, 1.65, "乾爽少雨超舒服，薄長袖配風衣", "4 月初石村湖/汝矣島櫻花滿開，清明連假首選", 95, 0],
+          [13, 24, 24, 1.35, "晴朗微熱，短袖配薄外套", "漢江公園野餐吃炸雞最完美的季節！", 10, 0],
+          [18, 27, 32, 1.20, "微熱偶有雷陣雨，帶折疊傘", "還沒進入7月暴雨期，逛街吃美食依然順暢", 0, 0],
+          [22, 29, 52, 1.25, "韓國梅雨暴雨期！雨量超大必帶雨具", "7 月降雨率全年最高，建議多排百貨與汗蒸幕", 0, 0],
+          [23, 30, 44, 1.30, "濕熱多陣雨，輕便透氣穿搭", "暑假人多＋偏悶熱，適合室內咖啡廳與購物行程", 0, 0],
+          [17, 26, 28, 1.35, "雨季結束超涼爽！薄長袖配薄外套", "避開韓國中秋連假後，9 月底天氣神舒服", 10, 0],
+          [10, 20, 16, 1.50, "全年最乾爽晴朗！毛衣或風衣", "10 月底銀杏楓葉開跑，氣候與質感滿分", 75, 0],
+          [3, 12, 18, 1.45, "偏冷乾爽，大衣圍巾要帶", "11 月初景福宮銀杏＋南山楓葉最美，房價比京都親民", 90, 15],
+          [-3, 4, 14, 1.35, "零下乾冷，羽絨衣與暖暖包必備", "現代百貨超浮誇聖誕布景、明洞聖誕點燈", 0, 45]
+        ],
+        backups: [
+          { id: "hyundai", type: "rain", name: "汝矣島・現代百貨 The Hyundai Seoul", x: 195, y: 235, offset: "全室內超好拍", transit: "地鐵 5/9 號線汝矣渡口站直結", photo: P.seoul, reason: "首爾下暴雨直接躲進最新空中花園百貨，韓牌潮服、網美甜點一次集齊。" },
+          { id: "coex", type: "rain", name: "江南・COEX 星空圖書館＆商場", x: 325, y: 245, offset: "逛街免撐傘", transit: "地鐵 2 號線三成站直結", photo: P.seoul, reason: "連通水族館、星空圖書館跟上百家餐廳，雨天安排半天完全不浪費。" },
+          { id: "suwon", type: "crowd", name: "京畿道・水原華城＆新星空圖書館", x: 235, y: 315, offset: "新興打卡熱點", transit: "搭地鐵 1 號線或火車約 50 分鐘", photo: P.seoul, reason: "明洞弘大逛膩了？往南 50 分鐘看世界遺產城牆配超大 Starfield 商場。" }
+        ]
+      },
+      busan: {
+        id: "busan", name: "釜山", country: "KR", hub: "金海機場 PUS",
+        coords: "35.1796° N, 129.0756° E", caption: "釜山・海雲台與海岸", photo: P.busan,
+        airportPos: { x: 145, y: 225, label: "金海機場 PUS" }, cityPos: { x: 285, y: 235, label: "釜山市區" },
+        months: [
+          [0, 8, 14, 1.05, "比首爾暖很多但海風大，防風大衣", "乾爽少雨、住宿超便宜，吃豬肉湯飯跟烤貝超讚", 0, 10],
+          [2, 10, 18, 1.05, "微冷晴朗，保暖外套", "2 月淡季高 CP 值，海雲台膠囊列車較好預約", 0, 10],
+          [6, 14, 24, 1.35, "早晚涼，長袖配風衣", "3 月底櫻花滿開、春季看海超舒服", 90, 0],
+          [11, 19, 26, 1.45, "溫暖乾爽，薄長袖配薄外套", "4 月初櫻花尾聲、大渚生態公園油菜花海", 75, 0],
+          [15, 23, 26, 1.25, "微暖海風超舒服，短袖配薄襯衫", "廣安里無人機秀＋海邊咖啡廳最佳月份", 0, 0],
+          [19, 25, 34, 1.20, "微悶有海霧，帶薄外套與雨傘", "比首爾晚入梅，6 月前半其實還不錯玩", 0, 0],
+          [23, 28, 48, 1.45, "梅雨暴雨期，記得備妥室內備案", "海灘開放，但降雨機率偏高", 0, 0],
+          [24, 30, 38, 1.65, "炎熱＋韓國本地海灘渡假潮", "海雲台人潮爆滿、海景飯店價格全年最高", 0, 0],
+          [20, 26, 32, 1.25, "暑氣漸消但留意秋颱", "避開韓國中秋後，海邊散步超級愜意", 0, 0],
+          [14, 22, 16, 1.45, "乾爽大晴天！薄長袖配薄外套", "釜山國際電影節、全年天氣最穩的黃金月", 30, 0],
+          [8, 17, 16, 1.30, "微涼少雨，毛衣搭外套", "11 月中下旬梵魚寺賞楓、房價超親民", 85, 0],
+          [2, 10, 12, 1.20, "全年最少雨！防風外套＋圍巾", "海雲台燈光慶典、吃帝王蟹與海鮮最肥美", 20, 5]
+        ],
+        backups: [
+          { id: "shinsegae", type: "rain", name: "Centum City・新世界百貨＆Spa Land", x: 355, y: 185, offset: "世界最大百貨", transit: "地鐵 2 號線 Centum City 站直結", photo: P.busan, reason: "釜山下大雨直接泡進五星級汗蒸幕 Spa Land，泡完直接逛百貨吃美食。" },
+          { id: "gyeongju", type: "crowd", name: "慶尚北道・慶州皇理團路", x: 365, y: 80, offset: "韓屋慢活古都", transit: "從釜山搭 KTX 或巴士 50 分鐘", photo: P.seoul, reason: "海邊逛完想換口味？搭 50 分鐘車去千年古都逛韓屋咖啡廳、看佛國寺。" }
         ]
       }
     };
 
-    function mkPeaks(arr) {
-      return arr.map((p, i) => ({ y: 2012 + i, p }));
-    }
-
-    const DATA = {
-      spring: {
-        kyoto: {
-          id: "kyoto", name: "京都", country: "JP", hub: "關西機場 KIX",
-          coords: "35.0116° N, 135.7681° E", caption: "京都・哲學之道", photo: P.kyoto_sp,
-          shiftText: "近 5 年因為暖冬，京都櫻花平均提早了 4 天開。以前清明連假去最穩，現在這週其實超過三成機率只剩綠葉。",
-          windowRadius: 4,
-          airportPos: { x: 110, y: 292, label: "關西機場 KIX" }, cityPos: { x: 245, y: 192, label: "京都市區" },
-          peaks: mkPeaks(["04-09","03-30","04-02","04-02","04-02","04-07","03-28","04-04","03-30","03-26","03-30","03-25","04-04","03-31","03-29"]),
-          weeks: [
-            { label: "3/18 – 3/24", start: "2027-03-18", end: "2027-03-24", risk: 24, price: 1.7 },
-            { label: "3/25 – 3/31", start: "2027-03-25", end: "2027-03-31", risk: 28, price: 2.2 },
-            { label: "4/01 – 4/07", start: "2027-04-01", end: "2027-04-07", risk: 34, price: 3.1 },
-            { label: "4/08 – 4/14", start: "2027-04-08", end: "2027-04-14", risk: 31, price: 2.1 },
-            { label: "4/15 – 4/21", start: "2027-04-15", end: "2027-04-21", risk: 29, price: 1.5 }
-          ],
-          backups: [
-            { id: "kaizu", type: "a", name: "滋賀・海津大崎", x: 395, y: 74, offset: "晚開約 7 天", transit: "從京都搭 JR 湖西線新快速 70 分鐘直達", photo: P.gyeongju_sp, reason: "琵琶湖北岸氣溫低，京都市區謝光的時候，這裡湖邊 800 棵櫻花剛好滿開，人潮也少很多。" },
-            { id: "yoshino", type: "a", name: "奈良・吉野山", x: 355, y: 295, offset: "晚開約 6 天", transit: "從京都搭近鐵特急約 95 分鐘", photo: P.kyoto_sp, reason: "整座山由下往上開，山下謝了就搭接駁車去中千本、上千本，怎麼去都看得到。" },
-            { id: "kimii", type: "b", name: "和歌山・紀三井寺", x: 168, y: 330, offset: "早開約 5 天", transit: "從大阪搭 JR 約 60 分鐘", photo: P.fukuoka_sp, reason: "關西最早開花的地方。如果三月寒流導致京都都還是花苞，直接往南跑最保險。" }
-          ]
-        },
-        tokyo: {
-          id: "tokyo", name: "東京", country: "JP", hub: "成田／羽田機場",
-          coords: "35.6762° N, 139.6503° E", caption: "東京・千鳥之淵", photo: P.tokyo_sp,
-          shiftText: "東京這 5 年常在 3 月下旬就衝到滿開，平均比十年前早了 5 天。4 月初才飛很容易只剩櫻吹雪。",
-          windowRadius: 4,
-          airportPos: { x: 465, y: 270, label: "成田／羽田" }, cityPos: { x: 310, y: 210, label: "東京市區" },
-          peaks: mkPeaks(["04-06","03-22","03-30","03-29","03-31","04-02","03-24","03-27","03-22","03-22","03-27","03-22","04-04","03-27","03-26"]),
-          weeks: [
-            { label: "3/16 – 3/22", start: "2027-03-16", end: "2027-03-22", risk: 26, price: 1.8 },
-            { label: "3/23 – 3/29", start: "2027-03-23", end: "2027-03-29", risk: 30, price: 2.3 },
-            { label: "3/30 – 4/05", start: "2027-03-30", end: "2027-04-05", risk: 35, price: 3.0 },
-            { label: "4/06 – 4/12", start: "2027-04-06", end: "2027-04-12", risk: 32, price: 2.0 }
-          ],
-          backups: [
-            { id: "kawaguchi", type: "a", name: "山梨・河口湖", x: 145, y: 230, offset: "晚開約 10 天", transit: "從新宿搭富士回遊特急 110 分鐘", photo: P.tokyo_sp, reason: "東京市區滿開結束後 10 天剛好輪到河口湖，還能順便拍富士山配櫻花。" },
-            { id: "karuizawa", type: "a", name: "長野・輕井澤", x: 120, y: 105, offset: "晚開約 18 天", transit: "從東京搭北陸新幹線 70 分鐘直達", photo: P.hokkaido_sp, reason: "海拔高、氣溫低，四月中下旬才開花，搭新幹線轉點救行程最快。" },
-            { id: "izu", type: "b", name: "靜岡・伊豆高原", x: 185, y: 322, offset: "早開約 10 天", transit: "從東京搭踴子號特急約 2 小時", photo: P.fukuoka_sp, reason: "靠海天氣暖，遇上寒流延後開花往南邊走就對了。" }
-          ]
-        },
-        osaka: {
-          id: "osaka", name: "大阪", country: "JP", hub: "關西機場 KIX",
-          coords: "34.6937° N, 135.5023° E", caption: "大阪・大阪城公園", photo: P.osaka_sp,
-          shiftText: "大阪花期跟京都幾乎同步，近 5 年平均落在 3 月底滿開。飯店比京都稍微便宜一點，但清明連假一樣貴。",
-          windowRadius: 4,
-          airportPos: { x: 120, y: 305, label: "關西機場 KIX" }, cityPos: { x: 255, y: 200, label: "大阪市區" },
-          peaks: mkPeaks(["04-08","03-29","04-02","04-02","04-01","04-06","03-27","04-03","03-31","03-27","03-30","03-26","04-05","03-31","03-29"]),
-          weeks: [
-            { label: "3/18 – 3/24", start: "2027-03-18", end: "2027-03-24", risk: 25, price: 1.6 },
-            { label: "3/25 – 3/31", start: "2027-03-25", end: "2027-03-31", risk: 27, price: 2.1 },
-            { label: "4/01 – 4/07", start: "2027-04-01", end: "2027-04-07", risk: 33, price: 2.9 },
-            { label: "4/08 – 4/14", start: "2027-04-08", end: "2027-04-14", risk: 30, price: 1.9 }
-          ],
-          backups: [
-            { id: "mint", type: "a", name: "大阪造幣局", x: 380, y: 140, offset: "晚開約 10 天", transit: "大阪市區搭地鐵 10 分鐘", photo: P.osaka_sp, reason: "這裡種的是晚開八重櫻，四月中旬開放一週，市區謝光時來這剛好。" },
-            { id: "wakayama", type: "b", name: "和歌山・紀三井寺", x: 200, y: 325, offset: "早開約 5 天", transit: "從天王寺搭 JR 約 55 分鐘", photo: P.fukuoka_sp, reason: "遇到寒流大阪還沒開時，往南搭不到一小時車就看得到。" }
-          ]
-        },
-        fukuoka: {
-          id: "fukuoka", name: "福岡", country: "JP", hub: "福岡機場 FUK",
-          coords: "33.5902° N, 130.4017° E", caption: "福岡・舞鶴公園", photo: P.fukuoka_sp,
-          shiftText: "福岡是日本最早開花的大城市之一，近 5 年多半在 3/25–3/28 就滿開，清明連假去很容易錯過最美時刻。",
-          windowRadius: 4,
-          airportPos: { x: 145, y: 140, label: "福岡機場 FUK" }, cityPos: { x: 240, y: 175, label: "福岡市區" },
-          peaks: mkPeaks(["04-03","03-22","03-27","03-29","03-29","04-03","03-26","03-29","03-30","03-22","03-26","03-26","04-03","03-28","03-25"]),
-          weeks: [
-            { label: "3/15 – 3/21", start: "2027-03-15", end: "2027-03-21", risk: 28, price: 1.6 },
-            { label: "3/22 – 3/28", start: "2027-03-22", end: "2027-03-28", risk: 31, price: 2.2 },
-            { label: "3/29 – 4/04", start: "2027-03-29", end: "2027-04-04", risk: 34, price: 2.8 },
-            { label: "4/05 – 4/11", start: "2027-04-05", end: "2027-04-11", risk: 32, price: 1.9 }
-          ],
-          backups: [
-            { id: "yufuin", type: "a", name: "大分・由布院", x: 425, y: 170, offset: "晚開約 7 天", transit: "從博多搭由布院之森約 2 小時", photo: P.fukuoka_sp, reason: "盆地比較冷，比福岡晚開一週，剛好可以順便泡溫泉。" },
-            { id: "kagoshima", type: "b", name: "鹿兒島・仙巖園", x: 250, y: 325, offset: "早開約 3 天", transit: "從博多搭九州新幹線 80 分鐘", photo: P.kyoto_sp, reason: "新幹線南下很快，天氣暖和，遇到寒流時優先改去這裡。" }
-          ]
-        },
-        hokkaido: {
-          id: "hokkaido", name: "北海道", country: "JP", hub: "新千歲機場 CTS",
-          coords: "43.0618° N, 141.3545° E", caption: "札幌・圓山公園", photo: P.hokkaido_sp,
-          shiftText: "北海道以前要 5 月初才開，但近 5 年暖冬已經提前到 4 月底。挑 4 月最後一週去，還能避開日本黃金週的天價飯店。",
-          windowRadius: 4,
-          airportPos: { x: 355, y: 295, label: "新千歲機場 CTS" }, cityPos: { x: 265, y: 195, label: "札幌市區" },
-          peaks: mkPeaks(["05-06","05-18","05-04","04-27","05-01","05-03","05-01","04-29","05-04","04-27","04-28","04-21","04-24","04-27","04-26"]),
-          weeks: [
-            { label: "4/18 – 4/24", start: "2027-04-18", end: "2027-04-24", risk: 20, price: 1.5 },
-            { label: "4/25 – 5/01", start: "2027-04-25", end: "2027-05-01", risk: 22, price: 2.2 },
-            { label: "5/02 – 5/08", start: "2027-05-02", end: "2027-05-08", risk: 24, price: 2.9 },
-            { label: "5/09 – 5/15", start: "2027-05-09", end: "2027-05-15", risk: 21, price: 1.4 }
-          ],
-          backups: [
-            { id: "asahikawa", type: "a", name: "旭川・神樂岡公園", x: 395, y: 95, offset: "晚開約 5 天", transit: "從札幌搭 JR 特急 85 分鐘", photo: P.hokkaido_sp, reason: "內陸比較冷，札幌開完之後往北去旭川剛好接上。" },
-            { id: "hakodate", type: "b", name: "函館・五稜郭", x: 135, y: 310, offset: "早開約 5 天", transit: "從札幌搭 JR 特急北斗號", photo: P.tokyo_sp, reason: "北海道最早開花的地方，比札幌早 5 天左右。" }
-          ]
-        },
-        seoul: {
-          id: "seoul", name: "首爾", country: "KR", hub: "仁川機場 ICN",
-          coords: "37.5665° N, 126.9780° E", caption: "首爾・石村湖", photo: P.seoul_sp,
-          shiftText: "首爾剛好接在東京、京都之後，近 5 年多半在 4 月第一週滿開，對台灣人來說是清明連假最穩、住宿又比日本親民的選擇。",
-          windowRadius: 4,
-          airportPos: { x: 105, y: 205, label: "仁川機場 ICN" }, cityPos: { x: 255, y: 185, label: "首爾市區" },
-          peaks: mkPeaks(["04-17","04-16","04-03","04-08","04-07","04-11","04-07","04-08","04-03","03-31","04-09","04-01","04-06","04-04","04-02"]),
-          weeks: [
-            { label: "3/25 – 3/31", start: "2027-03-25", end: "2027-03-31", risk: 18, price: 1.5 },
-            { label: "4/01 – 4/07", start: "2027-04-01", end: "2027-04-07", risk: 22, price: 2.2 },
-            { label: "4/08 – 4/14", start: "2027-04-08", end: "2027-04-14", risk: 25, price: 1.9 },
-            { label: "4/15 – 4/21", start: "2027-04-15", end: "2027-04-21", risk: 24, price: 1.4 }
-          ],
-          backups: [
-            { id: "gangneung", type: "a", name: "江原道・江陵鏡浦臺", x: 455, y: 155, offset: "晚開約 5 天", transit: "從首爾搭 KTX 高鐵 110 分鐘", photo: P.seoul_sp, reason: "靠東海海風大，花期比首爾晚 5 天，湖邊櫻花配海景很值得。" },
-            { id: "gyeongju_s", type: "b", name: "慶州・普門湖", x: 410, y: 305, offset: "早開約 5 天", transit: "從首爾搭 KTX 約 2 小時", photo: P.gyeongju_sp, reason: "如果遇上寒流首爾都沒開，搭 KTX 往南去慶州最穩。" }
-          ]
-        },
-        busan: {
-          id: "busan", name: "釜山", country: "KR", hub: "金海機場 PUS",
-          coords: "35.1796° N, 129.0756° E", caption: "釜山・海雲台迎月路", photo: P.busan_sp,
-          shiftText: "釜山緯度跟京都差不多，近 5 年都在 3 月底滿開，而且春季降雨機率比日本低不少，拍照成功率很高。",
-          windowRadius: 4,
-          airportPos: { x: 145, y: 225, label: "金海機場 PUS" }, cityPos: { x: 285, y: 235, label: "釜山市區" },
-          peaks: mkPeaks(["04-08","03-28","03-31","04-02","04-01","04-04","03-31","03-29","03-28","03-25","03-30","03-25","04-01","03-28","03-27"]),
-          weeks: [
-            { label: "3/18 – 3/24", start: "2027-03-18", end: "2027-03-24", risk: 20, price: 1.5 },
-            { label: "3/25 – 3/31", start: "2027-03-25", end: "2027-03-31", risk: 23, price: 2.1 },
-            { label: "4/01 – 4/07", start: "2027-04-01", end: "2027-04-07", risk: 24, price: 2.5 },
-            { label: "4/08 – 4/14", start: "2027-04-08", end: "2027-04-14", risk: 22, price: 1.5 }
-          ],
-          backups: [
-            { id: "gyeongju_b", type: "a", name: "慶尚北道・慶州", x: 355, y: 85, offset: "晚開約 5 天", transit: "從釜山搭巴士或 KTX 50 分鐘", photo: P.gyeongju_sp, reason: "釜山剛謝完的時候，往北搭不到一小時車去慶州剛好最美。" },
-            { id: "jinhae", type: "b", name: "昌原・鎮海", x: 115, y: 295, offset: "早開約 2 天", transit: "從沙上站搭長途巴士 55 分鐘", photo: P.busan_sp, reason: "全韓國最大規模的櫻花季，余佐川跟鐵道櫻花必看。" }
-          ]
-        },
-        gyeongju: {
-          id: "gyeongju", name: "慶州", country: "KR", hub: "金海機場 PUS",
-          coords: "35.8562° N, 129.2247° E", caption: "慶州・普門湖櫻花道", photo: P.gyeongju_sp,
-          shiftText: "慶州比釜山晚開約 4–5 天，剛好落在 3 月底到 4 月初，是清明連假少數勝率極高、又不用跟京都擠人潮的秘境。",
-          windowRadius: 4,
-          airportPos: { x: 165, y: 315, label: "金海機場 PUS" }, cityPos: { x: 280, y: 195, label: "慶州市區" },
-          peaks: mkPeaks(["04-12","04-02","04-04","04-06","04-05","04-08","04-04","04-02","04-01","03-29","04-03","03-29","04-05","04-01","03-31"]),
-          weeks: [
-            { label: "3/25 – 3/31", start: "2027-03-25", end: "2027-03-31", risk: 19, price: 1.8 },
-            { label: "4/01 – 4/07", start: "2027-04-01", end: "2027-04-07", risk: 22, price: 2.5 },
-            { label: "4/08 – 4/14", start: "2027-04-08", end: "2027-04-14", risk: 21, price: 1.7 }
-          ],
-          backups: [
-            { id: "bulguksa_s", type: "a", name: "慶州・佛國寺八重櫻", x: 425, y: 185, offset: "晚開約 10 天", transit: "從慶州市區搭公車 35 分鐘", photo: P.gyeongju_sp, reason: "普門湖染井吉野櫻謝光後，佛國寺門口的粉紅八重櫻才正要盛開。" },
-            { id: "busan_g", type: "b", name: "釜山・大渚生態公園", x: 235, y: 310, offset: "早開約 4 天", transit: "搭巴士或 KTX 南下 50 分鐘", photo: P.busan_sp, reason: "如果慶州還沒開，直接回釜山看油菜花配櫻花最穩。" }
-          ]
-        }
-      },
-
-      summer: {
-        furano: {
-          id: "furano", name: "富良野薰衣草", country: "JP", hub: "新千歲／旭川機場",
-          coords: "43.3421° N, 142.3832° E", caption: "北海道・富田農場", photo: P.furano_su,
-          shiftText: "富良野薰衣草最紫最美只有 7 月中旬這兩週。8 月才去的話，大部分花田已經收割完只剩綠草。",
-          windowRadius: 7,
-          airportPos: { x: 160, y: 300, label: "新千歲機場 CTS" }, cityPos: { x: 290, y: 175, label: "富良野" },
-          peaks: mkPeaks(["07-18","07-16","07-17","07-15","07-19","07-14","07-17","07-15","07-16","07-13","07-14","07-12","07-15","07-14","07-13"]),
-          weeks: [
-            { label: "7/01 – 7/07", start: "2027-07-01", end: "2027-07-07", risk: 22, price: 1.8 },
-            { label: "7/08 – 7/14", start: "2027-07-08", end: "2027-07-14", risk: 24, price: 2.2 },
-            { label: "7/15 – 7/21", start: "2027-07-15", end: "2027-07-21", risk: 26, price: 2.9 },
-            { label: "7/22 – 7/28", start: "2027-07-22", end: "2027-07-28", risk: 28, price: 2.5 },
-            { label: "7/29 – 8/04", start: "2027-07-29", end: "2027-08-04", risk: 30, price: 2.1 }
-          ],
-          backups: [
-            { id: "asahiyama", type: "a", name: "旭川・上野農場與美術館", x: 340, y: 80, offset: "雨天備案首選", transit: "從富良野開車或搭 JR 約 60 分鐘", photo: P.hokkaido_sp, reason: "遇到大雨沒辦法在花田拍照，轉去旭川逛室內美術館、吃拉麵村最不會浪費一天。" },
-            { id: "biei", type: "b", name: "美瑛・四季彩之丘", x: 375, y: 130, offset: "園區寬敞比較不擠", transit: "從富良野開車 35 分鐘", photo: P.furano_su, reason: "富田農場週末人擠到爆，改去美瑛丘陵看七彩花田，視野開闊很多。" }
-          ]
-        },
-        kamakura: {
-          id: "kamakura", name: "鎌倉紫陽花", country: "JP", hub: "羽田／成田機場",
-          coords: "35.3192° N, 139.5467° E", caption: "鎌倉・明月院", photo: P.kamakura_su,
-          shiftText: "紫陽花開在梅雨季，6 月中旬最滿，但下雨機率超過四成。好處是雨天拍紫陽花反而更有味道，只是明月院週末要排隊一小時。",
-          windowRadius: 7,
-          airportPos: { x: 430, y: 120, label: "羽田／成田" }, cityPos: { x: 260, y: 215, label: "鎌倉" },
-          peaks: mkPeaks(["06-18","06-15","06-16","06-14","06-17","06-16","06-12","06-15","06-13","06-11","06-14","06-12","06-15","06-13","06-12"]),
-          weeks: [
-            { label: "6/01 – 6/07", start: "2027-06-01", end: "2027-06-07", risk: 35, price: 1.4 },
-            { label: "6/08 – 6/14", start: "2027-06-08", end: "2027-06-14", risk: 42, price: 1.7 },
-            { label: "6/15 – 6/21", start: "2027-06-15", end: "2027-06-21", risk: 46, price: 2.0 },
-            { label: "6/22 – 6/28", start: "2027-06-22", end: "2027-06-28", risk: 44, price: 1.6 }
-          ],
-          backups: [
-            { id: "yokohama", type: "a", name: "橫濱・紅磚倉庫與港未來", x: 345, y: 145, offset: "全室內不怕雨", transit: "從鎌倉搭 JR 橫須賀線 25 分鐘", photo: P.tokyo_au, reason: "下豪雨撐傘走不動寺廟階梯時，25 分鐘進橫濱逛室內商場跟看夜景最舒服。" },
-            { id: "hakone_su", type: "b", name: "箱根・登山電車紫陽花", x: 115, y: 235, offset: "晚開約 10 天", transit: "從鎌倉往西搭車約 80 分鐘", photo: P.kamakura_su, reason: "鎌倉人太多或 6 月底花謝了，箱根山上的紫陽花列車剛好接棒。" }
-          ]
-        },
-        sumida: {
-          id: "sumida", name: "東京隅田川花火", country: "JP", hub: "羽田／成田機場",
-          coords: "35.7101° N, 139.8107° E", caption: "東京・隅田川煙火", photo: P.fireworks_su,
-          shiftText: "固定在 7 月最後一個週六舉辦。近 15 年曾因颱風延後或冒雨施放，當天淺草周邊飯店會飆到 3 倍價，建議提早半年鎖房。",
-          windowRadius: 2,
-          airportPos: { x: 455, y: 280, label: "羽田／成田" }, cityPos: { x: 295, y: 185, label: "淺草・隅田川" },
-          peaks: mkPeaks(["07-28","07-27","07-26","07-25","07-30","07-29","07-29","07-27","07-25","07-31","07-30","07-29","07-27","07-26","07-25"]),
-          weeks: [
-            { label: "7/18 – 7/24", start: "2027-07-18", end: "2027-07-24", risk: 24, price: 1.8 },
-            { label: "7/25 – 7/31", start: "2027-07-25", end: "2027-07-31", risk: 29, price: 3.1 },
-            { label: "8/01 – 8/07", start: "2027-08-01", end: "2027-08-07", risk: 26, price: 2.2 }
-          ],
-          backups: [
-            { id: "odaiba", type: "a", name: "台場・室內購物與美術館", x: 335, y: 270, offset: "颱風雨天救星", transit: "搭百合海鷗線 30 分鐘", photo: P.tokyo_au, reason: "萬一遇上颱風宣布取消，改去台場逛 teamLab 跟室內商場，整天行程才不會泡湯。" },
-            { id: "edogawa", type: "b", name: "江戶川區花火大會", x: 425, y: 175, offset: "視野更開闊", transit: "從淺草搭地鐵約 30 分鐘", photo: P.fireworks_su, reason: "隅田川高樓多容易被擋住，江戶川河岸沒有遮蔽物，坐草皮看舒服很多。" }
-          ]
-        },
-        nagaoka: {
-          id: "nagaoka", name: "新潟長岡花火", country: "JP", hub: "東京成田／羽田（轉新幹線）",
-          coords: "37.4462° N, 138.8513° E", caption: "新潟・長岡大花火", photo: P.fireworks_su,
-          shiftText: "日本三大花火之首，固定每年 8/2、8/3 連放兩天。幾乎不輕易取消，但長岡市區飯店半年前就會全滿，通常得住新潟市或高崎。",
-          windowRadius: 2,
-          airportPos: { x: 430, y: 315, label: "東京進出" }, cityPos: { x: 265, y: 175, label: "長岡市" },
-          peaks: mkPeaks(["08-02","08-02","08-02","08-02","08-02","08-02","08-02","08-02","08-02","08-02","08-02","08-02","08-02","08-02","08-02"]),
-          weeks: [
-            { label: "7/25 – 7/31", start: "2027-07-25", end: "2027-07-31", risk: 25, price: 1.6 },
-            { label: "8/01 – 8/07", start: "2027-08-01", end: "2027-08-07", risk: 22, price: 3.2 },
-            { label: "8/08 – 8/14", start: "2027-08-08", end: "2027-08-14", risk: 24, price: 2.3 }
-          ],
-          backups: [
-            { id: "echigo", type: "a", name: "越後湯澤・清酒博物館與溫泉", x: 310, y: 265, offset: "下雨照樣好玩", transit: "搭上越新幹線 25 分鐘", photo: P.zao_wi, reason: "遇到大雨或散場太累，往南搭一站新幹線住越後湯澤泡溫泉最省事。" },
-            { id: "niigata", type: "b", name: "新潟市區住宿往返", x: 225, y: 85, offset: "住宿便宜一半", transit: "搭上越新幹線 22 分鐘", photo: P.oirase_au, reason: "長岡當地飯店貴到離譜，住新潟車站旁搭新幹線來回只要 22 分鐘。" }
-          ]
-        }
-      },
-
-      autumn: {
-        kyoto: {
-          id: "kyoto", name: "京都", country: "JP", hub: "關西機場 KIX",
-          coords: "35.0116° N, 135.7681° E", caption: "京都・嵐山渡月橋", photo: P.kyoto_au,
-          shiftText: "近 5 年因為暖秋，京都楓葉越紅越晚，平均延後了 5 天。11 月中旬去常看到一半還是綠葉，11 月底到 12 月初反而最穩又便宜。",
-          windowRadius: 5,
-          airportPos: { x: 110, y: 292, label: "關西機場 KIX" }, cityPos: { x: 245, y: 192, label: "京都市區" },
-          peaks: mkPeaks(["11-26","11-27","11-25","11-30","11-27","11-26","11-30","12-02","12-01","11-29","11-30","12-04","12-06","12-03","12-04"]),
-          weeks: [
-            { label: "11/10 – 11/16", start: "2027-11-10", end: "2027-11-16", risk: 18, price: 2.1 },
-            { label: "11/17 – 11/23", start: "2027-11-17", end: "2027-11-23", risk: 20, price: 3.0 },
-            { label: "11/24 – 11/30", start: "2027-11-24", end: "2027-11-30", risk: 22, price: 2.7 },
-            { label: "12/01 – 12/07", start: "2027-12-01", end: "2027-12-07", risk: 19, price: 1.9 }
-          ],
-          backups: [
-            { id: "shimogamo", type: "a", name: "京都・下鴨神社", x: 380, y: 120, offset: "晚紅約 7 天", transit: "京都市區搭京阪電車 15 分鐘", photo: P.kyoto_au, reason: "京都市區最晚變紅的地方，其他寺廟掉光了，這裡 12 月初還是紅通通。" },
-            { id: "takao", type: "b", name: "京都・高雄神護寺", x: 170, y: 95, offset: "早紅約 10 天", transit: "從京都車站搭 JR 巴士 50 分鐘", photo: P.oirase_au, reason: "如果暖秋導致 11 月中旬市區都還是綠葉，往西北邊山裡跑就紅透了。" }
-          ]
-        },
-        tokyo: {
-          id: "tokyo", name: "東京", country: "JP", hub: "成田／羽田機場",
-          coords: "35.6762° N, 139.6503° E", caption: "東京・神宮外苑銀杏", photo: P.tokyo_au,
-          shiftText: "東京市區的銀杏跟紅葉近年都拖到 12 月初才最美。11 月底去剛剛好，而且天氣乾爽很少下雨。",
-          windowRadius: 5,
-          airportPos: { x: 465, y: 270, label: "成田／羽田" }, cityPos: { x: 310, y: 210, label: "東京市區" },
-          peaks: mkPeaks(["11-29","11-30","11-29","12-02","11-28","11-29","12-03","12-04","12-02","12-01","12-02","12-05","12-07","12-04","12-05"]),
-          weeks: [
-            { label: "11/12 – 11/18", start: "2027-11-12", end: "2027-11-18", risk: 19, price: 1.9 },
-            { label: "11/19 – 11/25", start: "2027-11-19", end: "2027-11-25", risk: 21, price: 2.5 },
-            { label: "11/26 – 12/02", start: "2027-11-26", end: "2027-12-02", risk: 18, price: 2.2 },
-            { label: "12/03 – 12/09", start: "2027-12-03", end: "2027-12-09", risk: 15, price: 1.7 }
-          ],
-          backups: [
-            { id: "kamakura_au", type: "a", name: "神奈川・鎌倉", x: 255, y: 315, offset: "晚紅約 6 天", transit: "從東京搭 JR 橫須賀線 60 分鐘", photo: P.tokyo_au, reason: "靠海比較溫暖，12 月中旬前都還看得到寺廟裡的紅葉。" },
-            { id: "kawaguchi_au", type: "b", name: "山梨・河口湖紅葉迴廊", x: 145, y: 225, offset: "早紅約 12 天", transit: "從新宿搭富士回遊特急 110 分鐘", photo: P.kyoto_au, reason: "11 月上中旬東京還是一片綠的時候，河口湖畔的紅葉已經全紅了。" }
-          ]
-        },
-        oirase: {
-          id: "oirase", name: "東北奧入瀨", country: "JP", hub: "仙台／青森機場",
-          coords: "40.5315° N, 140.9605° E", caption: "青森・奧入瀨溪流", photo: P.oirase_au,
-          shiftText: "日本最頂級的溪谷紅葉，最美時間集中在 10 月最後一週。比京都早整整一個月，11 月才去就只剩枯枝了。",
-          windowRadius: 5,
-          airportPos: { x: 260, y: 315, label: "仙台／青森" }, cityPos: { x: 295, y: 170, label: "奧入瀨溪流" },
-          peaks: mkPeaks(["10-26","10-28","10-25","10-27","10-26","10-28","10-29","10-30","10-28","10-29","10-30","11-01","11-02","10-30","10-31"]),
-          weeks: [
-            { label: "10/14 – 10/20", start: "2027-10-14", end: "2027-10-20", risk: 24, price: 1.8 },
-            { label: "10/21 – 10/27", start: "2027-10-21", end: "2027-10-27", risk: 26, price: 2.6 },
-            { label: "10/28 – 11/03", start: "2027-10-28", end: "2027-11-03", risk: 25, price: 2.3 },
-            { label: "11/04 – 11/10", start: "2027-11-04", end: "2027-11-10", risk: 28, price: 1.6 }
-          ],
-          backups: [
-            { id: "hirosaki", type: "a", name: "青森・弘前公園", x: 145, y: 145, offset: "晚紅約 7 天", transit: "從青森搭 JR 約 40 分鐘", photo: P.hokkaido_au, reason: "平地比較暖，奧入瀨掉葉後往弘前城走剛好接上紅葉祭。" },
-            { id: "hakkoda", type: "b", name: "青森・八甲田山纜車", x: 225, y: 105, offset: "早紅約 10 天", transit: "從青森站搭 JR 巴士 60 分鐘", photo: P.oirase_au, reason: "海拔高，10 月中旬暖秋溪流還沒紅時，搭纜車上山直接看滿山紅毯。" }
-          ]
-        },
-        hokkaido: {
-          id: "hokkaido", name: "北海道", country: "JP", hub: "新千歲機場 CTS",
-          coords: "43.0618° N, 141.3545° E", caption: "札幌・北海道大學銀杏", photo: P.hokkaido_au,
-          shiftText: "札幌市區與北大銀杏近年最穩在 10 月底到 11 月初，飯店比京都賞楓季親民非常多。",
-          windowRadius: 5,
-          airportPos: { x: 355, y: 295, label: "新千歲機場 CTS" }, cityPos: { x: 265, y: 195, label: "札幌市區" },
-          peaks: mkPeaks(["10-29","10-31","10-27","10-28","10-27","10-30","11-01","11-02","10-31","11-01","11-02","11-04","11-05","11-03","11-03"]),
-          weeks: [
-            { label: "10/18 – 10/24", start: "2027-10-18", end: "2027-10-24", risk: 26, price: 1.8 },
-            { label: "10/25 – 10/31", start: "2027-10-25", end: "2027-10-31", risk: 28, price: 2.1 },
-            { label: "11/01 – 11/07", start: "2027-11-01", end: "2027-11-07", risk: 25, price: 1.8 },
-            { label: "11/08 – 11/14", start: "2027-11-08", end: "2027-11-14", risk: 24, price: 1.4 }
-          ],
-          backups: [
-            { id: "onuma", type: "a", name: "道南・大沼公園", x: 145, y: 305, offset: "晚紅約 5 天", transit: "搭 JR 特急北斗號往南", photo: P.hokkaido_au, reason: "11 月初湖邊的紅葉還很漂亮，適合札幌落葉後收尾。" },
-            { id: "jozankei", type: "b", name: "札幌近郊・定山溪", x: 170, y: 170, offset: "早紅約 10 天", transit: "從札幌搭直達巴士 60 分鐘", photo: P.kyoto_au, reason: "10 月中旬市區還沒紅的時候，這裡滿山楓葉已經最美了。" }
-          ]
-        },
-        seoul: {
-          id: "seoul", name: "首爾", country: "KR", hub: "仁川機場 ICN",
-          coords: "37.5665° N, 126.9780° E", caption: "首爾・景福宮銀杏", photo: P.seoul_au,
-          shiftText: "首爾秋天非常乾爽少雨，近 5 年最美時間落在 11 月第一、二週，古宮配銀杏的 CP 值極高。",
-          windowRadius: 5,
-          airportPos: { x: 105, y: 205, label: "仁川機場 ICN" }, cityPos: { x: 255, y: 185, label: "首爾市區" },
-          peaks: mkPeaks(["11-02","11-04","11-03","11-02","11-04","11-03","11-05","11-06","11-05","11-06","11-07","11-09","11-10","11-08","11-09"]),
-          weeks: [
-            { label: "10/22 – 10/28", start: "2027-10-22", end: "2027-10-28", risk: 15, price: 1.7 },
-            { label: "10/29 – 11/04", start: "2027-10-29", end: "2027-11-04", risk: 17, price: 2.1 },
-            { label: "11/05 – 11/11", start: "2027-11-05", end: "2027-11-11", risk: 18, price: 2.0 },
-            { label: "11/12 – 11/18", start: "2027-11-12", end: "2027-11-18", risk: 16, price: 1.5 }
-          ],
-          backups: [
-            { id: "naejangsan", type: "a", name: "全羅北道・內藏山", x: 245, y: 320, offset: "晚紅約 6 天", transit: "從龍山搭 KTX 到井邑 100 分鐘", photo: P.seoul_au, reason: "韓國最有名的賞楓山，11 月中旬首爾掉葉後這裡還是一片火紅。" },
-            { id: "seoraksan", type: "b", name: "江原道・雪嶽山", x: 455, y: 95, offset: "早紅約 10 天", transit: "從首爾搭高速巴士約 2.5 小時", photo: P.kyoto_au, reason: "韓國最早變紅的地方，10 月底遇暖秋直接往雪嶽山跑。" }
-          ]
-        },
-        busan: {
-          id: "busan", name: "釜山", country: "KR", hub: "金海機場 PUS",
-          coords: "35.1796° N, 129.0756° E", caption: "釜山・梵魚寺", photo: P.busan_au,
-          shiftText: "釜山比首爾晚兩週變紅，近 5 年集中在 11 月下旬。降雨率不到兩成，飯店也完全沒像京都那樣翻三倍。",
-          windowRadius: 5,
-          airportPos: { x: 145, y: 225, label: "金海機場 PUS" }, cityPos: { x: 285, y: 235, label: "釜山市區" },
-          peaks: mkPeaks(["11-16","11-17","11-15","11-19","11-17","11-16","11-20","11-21","11-20","11-19","11-21","11-24","11-26","11-23","11-24"]),
-          weeks: [
-            { label: "11/04 – 11/10", start: "2027-11-04", end: "2027-11-10", risk: 16, price: 1.6 },
-            { label: "11/11 – 11/17", start: "2027-11-11", end: "2027-11-17", risk: 17, price: 1.9 },
-            { label: "11/18 – 11/24", start: "2027-11-18", end: "2027-11-24", risk: 18, price: 2.0 },
-            { label: "11/25 – 12/01", start: "2027-11-25", end: "2027-12-01", risk: 15, price: 1.5 }
-          ],
-          backups: [
-            { id: "beomeosa", type: "a", name: "釜山・梵魚寺", x: 310, y: 120, offset: "晚紅約 3 天", transit: "搭地鐵 1 號線轉巴士 40 分鐘", photo: P.busan_au, reason: "山腳下的千年古寺，11 月下旬楓葉還是很飽滿。" },
-            { id: "bulguksa_au", type: "b", name: "慶州・佛國寺", x: 380, y: 80, offset: "早紅約 6 天", transit: "搭 KTX 轉巴士約 70 分鐘", photo: P.gyeongju_sp, reason: "比釜山市區早一週變紅，古建築配紅葉怎麼拍都好看。" }
-          ]
-        }
-      },
-
-      winter: {
-        niseko: {
-          id: "niseko", name: "北海道二世谷", country: "JP", hub: "新千歲機場 CTS",
-          coords: "42.8048° N, 140.6874° E", caption: "北海道・二世谷粉雪", photo: P.niseko_wi,
-          shiftText: "近 5 年 12 月中旬雪況越來越不穩，但只要進到 1 月中旬到 2 月中旬，粉雪積雪達標率幾乎十拿九穩。",
-          windowRadius: 18,
-          airportPos: { x: 430, y: 245, label: "新千歲機場 CTS" }, cityPos: { x: 215, y: 215, label: "二世谷" },
-          peaks: mkPeaks(["01-22","01-19","01-25","01-20","01-24","01-18","01-22","01-26","01-24","01-20","01-23","01-25","01-27","01-24","01-25"]),
-          weeks: [
-            { label: "12/25 – 12/31", start: "2026-12-25", end: "2026-12-31", risk: 22, price: 3.2 },
-            { label: "1/08 – 1/14", start: "2027-01-08", end: "2027-01-14", risk: 24, price: 2.4 },
-            { label: "1/15 – 1/21", start: "2027-01-15", end: "2027-01-21", risk: 26, price: 2.2 },
-            { label: "1/29 – 2/04", start: "2027-01-29", end: "2027-02-04", risk: 28, price: 2.8 },
-            { label: "2/12 – 2/18", start: "2027-02-12", end: "2027-02-18", risk: 25, price: 2.5 }
-          ],
-          backups: [
-            { id: "kiroro", type: "a", name: "余市・Kiroro 滑雪場", x: 270, y: 120, offset: "降雪量更穩", transit: "從二世谷或小樽開車約 60 分鐘", photo: P.niseko_wi, reason: "地形容易攔截日本海雲氣，暖冬年份二世谷山下融雪時，這裡雪質還是很棒。" },
-            { id: "sapporo_wi", type: "b", name: "札幌市區與地下街", x: 350, y: 155, offset: "暴雪不停擺", transit: "搭 JR 或巴士往札幌市區", photo: P.zao_wi, reason: "遇到暴風雪纜車全停或公路封閉，提前撤回札幌逛地下街吃湯咖哩最安全。" }
-          ]
-        },
-        zao: {
-          id: "zao", name: "山形藏王樹冰", country: "JP", hub: "仙台機場 SDJ",
-          coords: "38.1683° N, 140.3982° E", caption: "山形・藏王樹冰原", photo: P.zao_wi,
-          shiftText: "樹冰要靠夠冷跟夠強的西風才結得出來。1 月底到 2 月中旬最壯觀，但山頂暴雪停駛纜車的機率也有三成，建議多留一天緩衝。",
-          windowRadius: 14,
-          airportPos: { x: 430, y: 215, label: "仙台機場 SDJ" }, cityPos: { x: 245, y: 195, label: "藏王溫泉" },
-          peaks: mkPeaks(["02-05","02-03","02-06","02-04","02-08","02-02","02-05","02-09","02-07","02-04","02-06","02-08","02-10","02-07","02-08"]),
-          weeks: [
-            { label: "1/15 – 1/21", start: "2027-01-15", end: "2027-01-21", risk: 28, price: 2.0 },
-            { label: "1/22 – 1/28", start: "2027-01-22", end: "2027-01-28", risk: 31, price: 2.2 },
-            { label: "1/29 – 2/04", start: "2027-01-29", end: "2027-02-04", risk: 34, price: 2.6 },
-            { label: "2/05 – 2/11", start: "2027-02-05", end: "2027-02-11", risk: 33, price: 2.8 }
-          ],
-          backups: [
-            { id: "ginzan", type: "a", name: "山形・銀山溫泉", x: 280, y: 85, offset: "雪景氣氛滿分", transit: "從山形搭新幹線轉巴士約 90 分鐘", photo: P.shirakawa_wi, reason: "就算遇到暖冬、樹冰還沒長大成形，銀山溫泉的木造雪景一樣值回票價。" },
-            { id: "sendai_wi", type: "b", name: "仙台市區與松島", x: 410, y: 165, offset: "幾乎不封路", transit: "從山形搭仙山線或高速巴士 65 分鐘", photo: P.zao_wi, reason: "藏王暴雪纜車停開時，退回太平洋側的仙台通常都是大晴天。" }
-          ]
-        },
-        shirakawa: {
-          id: "shirakawa", name: "白川鄉合掌村", country: "JP", hub: "名古屋中部機場 NGO",
-          coords: "36.2578° N, 136.9061° E", caption: "岐阜・白川鄉合掌造", photo: P.shirakawa_wi,
-          shiftText: "想看屋頂積滿厚雪的薑餅屋，1 月中下旬到 2 月中旬最穩。點燈日必須提前抽籤預約，沒抽到改白天去一樣美、住宿還省一半。",
-          windowRadius: 16,
-          airportPos: { x: 300, y: 325, label: "名古屋 NGO" }, cityPos: { x: 235, y: 165, label: "白川鄉" },
-          peaks: mkPeaks(["01-28","01-25","01-30","01-26","01-29","01-24","01-27","02-01","01-31","01-26","01-29","02-02","02-03","01-30","01-31"]),
-          weeks: [
-            { label: "1/08 – 1/14", start: "2027-01-08", end: "2027-01-14", risk: 21, price: 2.0 },
-            { label: "1/15 – 1/21", start: "2027-01-15", end: "2027-01-21", risk: 24, price: 2.7 },
-            { label: "1/22 – 1/28", start: "2027-01-22", end: "2027-01-28", risk: 26, price: 2.2 },
-            { label: "2/05 – 2/11", start: "2027-02-05", end: "2027-02-11", risk: 25, price: 2.5 }
-          ],
-          backups: [
-            { id: "shinhotaka", type: "a", name: "岐阜・新穗高纜車", x: 385, y: 185, offset: "海拔兩千公尺必有雪", transit: "從高山搭濃飛巴士 90 分鐘", photo: P.niseko_wi, reason: "萬一暖冬平地雪不夠厚，直接搭雙層纜車上山頂看北阿爾卑斯雪壁。" },
-            { id: "kanazawa_wi", type: "b", name: "石川・金澤兼六園", x: 130, y: 125, offset: "交通穩定好逛", transit: "搭高速巴士約 75 分鐘", photo: P.shirakawa_wi, reason: "山區暴雪封路時，轉去金澤看雪吊跟吃近江町市場海鮮最穩。" }
-          ]
-        }
-      }
-    };
-
     // =========================================================================
-    // 4. STATE, IMAGE HELPER & DATE MATH (SUPPORTS WINTER DEC–FEB YEAR CROSSING)
+    // 4. STATE & HELPER ENGINE
     // =========================================================================
-    let currentSeason = "spring";
-    let currentCityId = "kyoto";
+    let currentMode = "general"; // 'general' | 'foliage' | 'snow'
+    let currentCityId = "tokyo";
     let currentPath = "unbooked";
-    let currentScenario = "a";
+    let currentScenario = "rain";
     let activeBackupId = null;
     let chartInst = null;
     let latestState = null;
@@ -1587,75 +1067,157 @@
       imgEl.onerror = () => { imgEl.style.opacity = "0"; };
       imgEl.style.opacity = "0.35";
       imgEl.src = src;
-      if (imgEl.complete && imgEl.naturalWidth > 0) {
-        imgEl.style.opacity = "1";
-      }
+      if (imgEl.complete && imgEl.naturalWidth > 0) imgEl.style.opacity = "1";
     }
 
-    function toSeasonDay(str, season) {
-      const parts = str.split("-");
-      const m = parseInt(parts.length === 3 ? parts[1] : parts[0], 10);
-      const d = parseInt(parts.length === 3 ? parts[2] : parts[1], 10);
-      if (season === "winter") {
-        const year = m >= 10 ? 2026 : 2027;
-        const dt = new Date(year, m - 1, d);
-        const dec31 = new Date(2026, 11, 31);
-        return Math.round((dt - dec31) / 86400000);
-      }
-      const dt = new Date(2027, m - 1, d);
-      const jan1 = new Date(2027, 0, 1);
-      return Math.round((dt - jan1) / 86400000) + 1;
+    function parseDate(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
     }
 
-    function seasonDayToMD(day, season) {
-      const base = season === "winter" ? new Date(2026, 11, 31) : new Date(2027, 0, 1);
-      const offset = season === "winter" ? Math.round(day) : Math.round(day) - 1;
-      base.setDate(base.getDate() + offset);
-      return `${base.getMonth() + 1}/${base.getDate()}`;
+    function fmtDate(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
 
-    function calcHitRate(dest, startStr, endStr, season) {
-      const uS = toSeasonDay(startStr, season);
-      const uE = Math.max(uS, toSeasonDay(endStr, season));
-      const rad = dest.windowRadius || 4;
-      const minOverlap = rad <= 2 ? 1 : 2;
-      let hitW = 0;
-      let totalW = 0;
+    function fmtMD(dt) {
+      return `${dt.getMonth() + 1}/${dt.getDate()}`;
+    }
 
-      dest.peaks.forEach(item => {
-        const w = item.y >= 2022 ? 10 : (item.y >= 2017 ? 6 : 4);
-        const pDay = toSeasonDay(item.p, season);
-        const overlap = Math.min(uE, pDay + rad) - Math.max(uS, pDay - rad) + 1;
-        if (overlap >= minOverlap) hitW += w;
-        totalW += w;
+    function addDays(dt, n) {
+      const copy = new Date(dt.getTime());
+      copy.setDate(copy.getDate() + n);
+      return copy;
+    }
+
+    // Check holiday collisions for a date range and destination country
+    function findHolidayCollisions(country, startStr, endStr) {
+      const sDt = parseDate(startStr);
+      const eDt = parseDate(endStr);
+      const years = [sDt.getFullYear() - 1, sDt.getFullYear(), eDt.getFullYear() + 1];
+      const hits = [];
+
+      HOLIDAYS.forEach(h => {
+        if (h.country !== country && h.country !== "TW") return;
+        if (!h.recurring) {
+          const hs = parseDate(h.start);
+          const he = parseDate(h.end);
+          if (sDt <= he && eDt >= hs) hits.push(h);
+        } else {
+          const [sm, sd] = h.start.split("-").map(Number);
+          const [em, ed] = h.end.split("-").map(Number);
+          for (const yr of years) {
+            const hs = new Date(yr, sm - 1, sd);
+            const he = new Date(em < sm ? yr + 1 : yr, em - 1, ed);
+            if (sDt <= he && eDt >= hs) {
+              hits.push(h);
+              break;
+            }
+          }
+        }
       });
-      return Math.round((hitW / totalW) * 100);
+      return hits;
     }
 
-    function getClosestWeek(dest, startStr, endStr, season) {
-      const mid = (toSeasonDay(startStr, season) + toSeasonDay(endStr, season)) / 2;
-      let best = dest.weeks[0];
-      let minDiff = Infinity;
-      dest.weeks.forEach(w => {
-        const wMid = (toSeasonDay(w.start, season) + toSeasonDay(w.end, season)) / 2;
-        const diff = Math.abs(mid - wMid);
-        if (diff < minDiff) { minDiff = diff; best = w; }
+    // Core 365-Day Evaluation Engine
+    function evaluateTrip(city, startStr, endStr, mode) {
+      const sDt = parseDate(startStr);
+      const eDt = parseDate(endStr);
+      const midDt = new Date((sDt.getTime() + eDt.getTime()) / 2);
+      const mIdx = midDt.getMonth(); // 0..11
+      const [low, high, rainPct, basePrice, wearTip, bonusText, foliageScore, snowScore] = city.months[mIdx];
+
+      const collisions = findHolidayCollisions(city.country, startStr, endStr);
+      const localHits = collisions.filter(c => c.country === city.country);
+      const twHits = collisions.filter(c => c.country === "TW");
+
+      // Weekend check (Fri/Sat nights increase price slightly)
+      let weekendNights = 0;
+      const nights = Math.max(1, Math.round((eDt - sDt) / 86400000));
+      for (let i = 0; i < nights; i++) {
+        const dow = addDays(sDt, i).getDay();
+        if (dow === 5 || dow === 6) weekendNights++;
+      }
+      const weekendBoost = (weekendNights / nights) * 0.15;
+
+      let holidayBoost = 0;
+      let crowdPenalty = 0;
+      localHits.forEach(h => {
+        holidayBoost = Math.max(holidayBoost, h.priceBoost);
+        crowdPenalty += h.severity === "high" ? 28 : 14;
       });
-      return best;
-    }
+      twHits.forEach(h => {
+        holidayBoost += h.priceBoost * 0.4;
+        crowdPenalty += 8;
+      });
 
-    function getVerdict(hitRate, price) {
-      if (hitRate >= 75 && price <= 2.3) return { label: "穩了，直接訂", accent: false, tone: "good" };
-      if (hitRate >= 70 && price > 2.3)  return { label: "花況穩，但你買貴了", accent: true, tone: "expensive" };
-      if (hitRate >= 55)                 return { label: "機率五五波，務必留備案", accent: false, tone: "mid" };
-      return { label: "強烈建議改期，容易撲空", accent: true, tone: "bad" };
+      const priceMult = Math.min(3.4, +(basePrice + holidayBoost + weekendBoost).toFixed(1));
+
+      // Comfort / Weather Penalty
+      let weatherPenalty = Math.max(0, (rainPct - 20) * 0.7);
+      if (high >= 32) weatherPenalty += 12; // 酷暑扣分
+      if (low <= -3 && mode !== "snow") weatherPenalty += 8; // 非滑雪族極寒扣分
+
+      // Price Penalty
+      const pricePenalty = Math.max(0, (priceMult - 1.2) * 20);
+
+      // Base General Score (0..100)
+      let score = Math.round(100 - crowdPenalty - weatherPenalty - pricePenalty);
+
+      // Mode-specific weighting
+      if (mode === "foliage") {
+        score = Math.round(score * 0.45 + foliageScore * 0.55);
+      } else if (mode === "snow") {
+        score = Math.round(score * 0.40 + snowScore * 0.60);
+      }
+
+      score = Math.max(15, Math.min(96, score));
+
+      // Blunt Verdict
+      let verdict;
+      if (localHits.some(h => h.severity === "high")) {
+        verdict = { label: `亮紅燈！撞到${localHits[0].name}`, accent: true, tone: "bad" };
+      } else if (mode === "foliage" && foliageScore < 40) {
+        verdict = { label: "這月份沒花也沒楓，純逛街才推", accent: true, tone: "bad" };
+      } else if (mode === "snow" && snowScore < 40) {
+        verdict = { label: "這月份沒雪可滑，建議改 1–2 月", accent: true, tone: "bad" };
+      } else if (score >= 76 && priceMult <= 1.6) {
+        verdict = { label: "這檔期超讚，可以直接訂", accent: false, tone: "good" };
+      } else if (score >= 65 && priceMult > 1.8) {
+        verdict = { label: "好玩，但這週飯店偏貴", accent: true, tone: "expensive" };
+      } else if (rainPct >= 42) {
+        verdict = { label: "撞到雨季／梅雨，要有淋雨準備", accent: true, tone: "mid" };
+      } else if (score >= 60) {
+        verdict = { label: "整體不錯，注意天氣或人潮", accent: false, tone: "mid" };
+      } else {
+        verdict = { label: "建議挪一下日期，CP 值會高很多", accent: true, tone: "bad" };
+      }
+
+      // Summary copy
+      let summary = `${city.name} ${mIdx + 1} 月平均 ${low}–${high}°C，`;
+      if (localHits.length > 0) {
+        summary += `你選的日期剛好撞上「${localHits[0].name}」，住宿約平常 ${priceMult.toFixed(1)} 倍，景點排隊時間會拉長。`;
+      } else if (rainPct >= 42) {
+        summary += `屬於當地降雨偏多時期（下雨機率 ${rainPct}%），優點是飯店相對便宜（約 ${priceMult.toFixed(1)} 倍），適合排室內逛街美食。`;
+      } else if (priceMult >= 1.8) {
+        summary += `正值熱門旺季，氣氛很棒但飯店約比平常貴 ${priceMult.toFixed(1)} 倍，建議提早鎖房或前後微調一週省旅費。`;
+      } else {
+        summary += `沒有撞到當地大型連假，飯店約平常 ${priceMult.toFixed(1)} 倍，逛街吃美食節奏非常舒服。`;
+      }
+
+      return {
+        mIdx, low, high, rainPct, priceMult, score, wearTip, bonusText,
+        collisions, localHits, twHits, verdict, summary
+      };
     }
 
     function buildAgodaUrl(baseUrl, startStr, endStr) {
       try {
         const url = new URL(baseUrl);
-        const s = new Date(startStr);
-        const e = new Date(endStr);
+        const s = parseDate(startStr);
+        const e = parseDate(endStr);
         const los = Math.max(1, Math.min(14, Math.round((e - s) / 86400000)));
         url.searchParams.set("checkIn", startStr);
         url.searchParams.set("los", String(los));
@@ -1666,61 +1228,66 @@
     }
 
     // =========================================================================
-    // 5. NAVIGATION & REACTIVE CONTROLS
+    // 5. NAVIGATION & CONTROLS
     // =========================================================================
-    function switchSeason(season, preserveDates = false) {
-      if (!DATA[season]) season = "spring";
-      currentSeason = season;
+    const MODE_PRESETS = {
+      general: [
+        { label: "下個月快閃", offsetDays: 35, nights: 4 },
+        { label: "避雷測試：日本黃金週 5/1–5/5", start: "2027-05-01", end: "2027-05-05" },
+        { label: "高 CP 值：10 月中 10/14–10/18", start: "2027-10-14", end: "2027-10-18" }
+      ],
+      foliage: [
+        { label: "賞櫻清明 4/2–4/6", start: "2027-04-02", end: "2027-04-06" },
+        { label: "三月底賞櫻 3/25–3/29", start: "2027-03-25", end: "2027-03-29" },
+        { label: "十一月賞楓 11/20–11/24", start: "2027-11-20", end: "2027-11-24" }
+      ],
+      snow: [
+        { label: "一月下旬粉雪 1/20–1/25", start: "2027-01-20", end: "2027-01-25" },
+        { label: "二月初雪祭 2/04–2/08", start: "2027-02-04", end: "2027-02-08" },
+        { label: "跨年玩雪 12/29–1/02", start: "2026-12-29", end: "2027-01-02" }
+      ]
+    };
 
-      document.querySelectorAll(".season-tab").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.season === season);
+    function switchMode(mode, preserveDates = false) {
+      if (!MODE_PRESETS[mode]) mode = "general";
+      currentMode = mode;
+
+      document.querySelectorAll(".mode-tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === mode);
       });
 
-      const meta = SEASON_META[season];
-      document.getElementById("statHitLabel").textContent = meta.hitLabel;
-      document.getElementById("statRiskLabel").textContent = meta.riskLabel;
-      document.getElementById("chartTitle").textContent = meta.chartTitle;
-      document.getElementById("thHit").textContent = meta.hitLabel.replace("的機率", "機率");
-      document.getElementById("thRisk").textContent = meta.riskLabel.replace("機率", "風險");
-      document.getElementById("scenBtnA").textContent = meta.scenA;
-      document.getElementById("scenBtnB").textContent = meta.scenB;
-
-      const sel = document.getElementById("citySelect");
-      sel.innerHTML = "";
-      Object.values(DATA[season]).forEach(c => {
-        const opt = document.createElement("option");
-        opt.value = c.id;
-        opt.textContent = c.name;
-        sel.appendChild(opt);
-      });
-
-      if (!DATA[season][currentCityId]) {
-        currentCityId = meta.defaultCity;
-      }
-      sel.value = currentCityId;
+      const scoreLabel = mode === "foliage"
+        ? "賞花／賞楓推薦度"
+        : (mode === "snow" ? "玩雪／粉雪推薦度" : "綜合好去指數");
+      document.getElementById("statScoreLabel").textContent = scoreLabel;
 
       const presetBox = document.getElementById("quickPresets");
-      presetBox.innerHTML = '<span class="preset-label">常用日期：</span>';
-      meta.presets.forEach(p => {
+      presetBox.innerHTML = '<span class="preset-label">快速試算：</span>';
+      MODE_PRESETS[mode].forEach((p, idx) => {
+        let sStr = p.start;
+        let eStr = p.end;
+        if (!sStr) {
+          const base = addDays(new Date(), p.offsetDays || 30);
+          sStr = fmtDate(base);
+          eStr = fmtDate(addDays(base, p.nights || 4));
+        }
         const b = document.createElement("button");
         b.type = "button";
         b.className = "preset-btn";
         b.textContent = p.label;
         b.onclick = () => {
-          document.getElementById("startDate").value = p.start;
-          document.getElementById("endDate").value = p.end;
+          document.getElementById("startDate").value = sStr;
+          document.getElementById("endDate").value = eStr;
           handleInputChange();
         };
         presetBox.appendChild(b);
+
+        if (!preserveDates && idx === 0) {
+          document.getElementById("startDate").value = sStr;
+          document.getElementById("endDate").value = eStr;
+        }
       });
 
-      if (!preserveDates) {
-        document.getElementById("startDate").value = meta.presets[0].start;
-        document.getElementById("endDate").value = meta.presets[0].end;
-      }
-
-      currentScenario = "a";
-      updateScenarioTabs();
       renderAll();
     }
 
@@ -1744,16 +1311,12 @@
 
     function switchScenario(scen) {
       currentScenario = scen;
-      updateScenarioTabs();
-      const dest = DATA[currentSeason][currentCityId];
-      const matched = dest.backups.filter(b => b.type === scen);
-      activeBackupId = matched.length ? matched[0].id : dest.backups[0].id;
-      renderRouteMap(dest);
-    }
-
-    function updateScenarioTabs() {
-      document.getElementById("scenBtnA").classList.toggle("active", currentScenario === "a");
-      document.getElementById("scenBtnB").classList.toggle("active", currentScenario === "b");
+      document.getElementById("scenBtnA").classList.toggle("active", scen === "rain");
+      document.getElementById("scenBtnB").classList.toggle("active", scen === "crowd");
+      const city = CITIES[currentCityId];
+      const matched = city.backups.filter(b => b.type === scen);
+      activeBackupId = matched.length ? matched[0].id : city.backups[0].id;
+      renderRouteMap(city);
     }
 
     // =========================================================================
@@ -1764,86 +1327,94 @@
       const endStr = document.getElementById("endDate").value;
       if (!startStr || !endStr) return;
 
-      const dest = DATA[currentSeason][currentCityId];
-      const hitRate = calcHitRate(dest, startStr, endStr, currentSeason);
-      const week = getClosestWeek(dest, startStr, endStr, currentSeason);
-      const verdict = getVerdict(hitRate, week.price);
-
+      const city = CITIES[currentCityId];
+      const res = evaluateTrip(city, startStr, endStr, currentMode);
       const sMD = startStr.slice(5).replace("-", "/");
       const eMD = endStr.slice(5).replace("-", "/");
 
-      document.getElementById("verdictKicker").textContent = `${dest.name}・${startStr.slice(0,4)}/${sMD} – ${eMD} 即時診斷`;
-      const badgeEl = document.getElementById("verdictBadge");
-      badgeEl.textContent = verdict.label;
-      badgeEl.classList.toggle("is-accent", verdict.accent);
-      document.getElementById("verdictCopy").textContent = dest.shiftText;
+      // Verdict
+      document.getElementById("verdictKicker").textContent = `${city.name}・${startStr.slice(0,4)}/${sMD} – ${eMD} 防踩雷診斷`;
+      const badge = document.getElementById("verdictBadge");
+      badge.textContent = res.verdict.label;
+      badge.classList.toggle("is-accent", res.verdict.accent);
+      document.getElementById("verdictCopy").textContent = res.summary;
 
-      const hitEl = document.getElementById("statHit");
-      hitEl.innerHTML = `${hitRate}<span class="stat-unit">%</span>`;
-      hitEl.classList.toggle("is-accent", hitRate < 65);
+      // Holiday Alert Strip
+      const alertBox = document.getElementById("holidayAlert");
+      const alertTitle = document.getElementById("holidayAlertTitle");
+      const alertDesc = document.getElementById("holidayAlertDesc");
+      if (res.localHits.length > 0) {
+        alertBox.className = "alert-strip";
+        alertTitle.textContent = `撞假警報：${res.localHits.map(h => h.name).join("、")}`;
+        alertDesc.textContent = res.localHits[0].desc;
+      } else if (res.twHits.length > 0) {
+        alertBox.className = "alert-strip";
+        alertTitle.textContent = `台灣出發提醒：${res.twHits[0].name}`;
+        alertDesc.textContent = res.twHits[0].desc;
+      } else {
+        alertBox.className = "alert-strip is-safe";
+        alertTitle.textContent = "連假安全：沒有撞到當地大型國定連假";
+        alertDesc.textContent = "這段期間當地沒有全國大移動連假，排隊與飯店溢價風險低。";
+      }
 
-      document.getElementById("statRisk").innerHTML = `${week.risk}<span class="stat-unit">%</span>`;
+      // 3 Big Stats
+      const scoreEl = document.getElementById("statScore");
+      scoreEl.innerHTML = `${res.score}<span class="stat-unit">分</span>`;
+      scoreEl.classList.toggle("is-accent", res.score < 60);
+
       const priceEl = document.getElementById("statPrice");
-      priceEl.innerHTML = `${week.price.toFixed(1)}<span class="stat-unit">倍</span>`;
-      priceEl.classList.toggle("is-accent", week.price > 2.3);
+      priceEl.innerHTML = `${res.priceMult.toFixed(1)}<span class="stat-unit">倍</span>`;
+      priceEl.classList.toggle("is-accent", res.priceMult >= 1.8);
 
-      setEditorialImage(document.getElementById("heroPhoto"), dest.photo);
-      document.getElementById("heroCaption").textContent = dest.caption;
-      document.getElementById("heroCoords").textContent = dest.coords;
+      const rainEl = document.getElementById("statRain");
+      rainEl.innerHTML = `${res.rainPct}<span class="stat-unit">%</span>`;
+      rainEl.classList.toggle("is-accent", res.rainPct >= 42);
 
-      renderChart(dest, startStr, endStr);
+      // Weather & Seasonal Bonus
+      document.getElementById("weatherAdvice").textContent = `${res.low}–${res.high}°C｜${res.wearTip}`;
+      document.getElementById("seasonBonus").textContent = res.bonusText;
 
-      const bestWeek = renderWeeklyTable(dest);
+      // Photo
+      setEditorialImage(document.getElementById("heroPhoto"), city.photo);
+      document.getElementById("heroCaption").textContent = city.caption;
+      document.getElementById("heroCoords").textContent = city.coords;
+
+      // 12-Month Chart
+      renderYearChart(city, res.mIdx);
+
+      // Path A: Shift Weeks & 8-City Ranking
+      const bestShift = renderShiftTable(city, startStr, endStr);
       renderCityRanking(startStr, endStr);
 
-      const matched = dest.backups.filter(b => b.type === currentScenario);
-      activeBackupId = matched.length ? matched[0].id : dest.backups[0].id;
-      renderRouteMap(dest);
+      // Path B: SVG Escape Map
+      const matched = city.backups.filter(b => b.type === currentScenario);
+      activeBackupId = matched.length ? matched[0].id : city.backups[0].id;
+      renderRouteMap(city);
 
-      document.getElementById("affEsimLink").href = dest.country === "KR" ? AFFILIATE_LINKS.esim_kr : AFFILIATE_LINKS.esim_jp;
+      // eSIM
+      document.getElementById("affEsimLink").href = city.country === "KR" ? AFFILIATE_LINKS.esim_kr : AFFILIATE_LINKS.esim_jp;
 
-      latestState = { dest, startStr, endStr, sMD, eMD, hitRate, week, verdict, bestWeek };
+      latestState = { city, startStr, endStr, sMD, eMD, res, bestShift };
 
       try {
-        const params = new URLSearchParams({
-          season: currentSeason,
-          city: currentCityId,
-          start: startStr,
-          end: endStr
-        });
+        const params = new URLSearchParams({ mode: currentMode, city: currentCityId, start: startStr, end: endStr });
         window.history.replaceState(null, "", `?${params.toString()}`);
       } catch {}
     }
 
     // =========================================================================
-    // 7. CHART.JS — 15-YEAR HISTORICAL TREND
+    // 7. CHART.JS — 12-MONTH ALL-YEAR VALUE CURVE
     // =========================================================================
-    function renderChart(dest, startStr, endStr) {
+    function renderYearChart(city, selectedMonthIdx) {
       const ctx = document.getElementById("trendChart").getContext("2d");
-      const uS = toSeasonDay(startStr, currentSeason);
-      const uE = toSeasonDay(endStr, currentSeason);
-
-      const labels = dest.peaks.map(x => String(x.y));
-      const vals = dest.peaks.map(x => toSeasonDay(x.p, currentSeason));
-      const all = [uS, uE, ...vals];
-      const minY = Math.min(...all) - 4;
-      const maxY = Math.max(...all) + 4;
-
-      const tripBandPlugin = {
-        id: "tripBandPlugin",
-        beforeDatasetsDraw(chart) {
-          const { ctx, chartArea: { left, right, top, bottom }, scales: { y } } = chart;
-          const yTop = y.getPixelForValue(uE);
-          const yBot = y.getPixelForValue(uS);
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(left, top, right - left, bottom - top);
-          ctx.clip();
-          ctx.fillStyle = "rgba(184, 74, 57, 0.12)";
-          ctx.fillRect(left, Math.min(yTop, yBot), right - left, Math.max(4, Math.abs(yBot - yTop)));
-          ctx.restore();
-        }
-      };
+      const labels = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+      const scores = city.months.map((m, idx) => {
+        const yr = new Date().getFullYear() + 1;
+        const sampleS = `${yr}-${String(idx + 1).padStart(2, "0")}-12`;
+        const sampleE = `${yr}-${String(idx + 1).padStart(2, "0")}-16`;
+        return evaluateTrip(city, sampleS, sampleE, currentMode).score;
+      });
+      const prices = city.months.map(m => m[3]);
 
       if (chartInst) chartInst.destroy();
 
@@ -1852,14 +1423,14 @@
         data: {
           labels,
           datasets: [{
-            data: vals,
+            data: scores,
             borderColor: "#1A1A18",
-            borderWidth: 1.5,
-            tension: 0.2,
-            pointRadius: dest.peaks.map(x => x.y >= 2022 ? 4.5 : 2.8),
-            pointBackgroundColor: dest.peaks.map(x => x.y >= 2022 ? "#B84A39" : "#1A1A18"),
+            borderWidth: 1.6,
+            tension: 0.25,
+            pointRadius: labels.map((_, i) => i === selectedMonthIdx ? 6.5 : 3),
+            pointBackgroundColor: labels.map((_, i) => i === selectedMonthIdx ? "#B84A39" : "#1A1A18"),
             pointBorderColor: "#F5F2EB",
-            pointBorderWidth: 1.2
+            pointBorderWidth: 1.5
           }]
         },
         options: {
@@ -1874,7 +1445,7 @@
               cornerRadius: 0,
               padding: 10,
               callbacks: {
-                label: c => ` 紀錄日期：${seasonDayToMD(c.raw, currentSeason)}`
+                label: c => ` 好去指數：${c.raw} 分｜基準飯店：約 ${prices[c.dataIndex].toFixed(1)} 倍`
               }
             }
           },
@@ -1882,64 +1453,82 @@
             x: {
               border: { color: "rgba(26, 26, 24, 0.14)" },
               grid: { display: false },
-              ticks: { color: "rgba(26, 26, 24, 0.45)", font: { family: "DM Mono", size: 10 }, maxRotation: 0 }
+              ticks: { color: "rgba(26, 26, 24, 0.55)", font: { family: "Noto Sans TC", size: 11 } }
             },
             y: {
-              min: minY,
-              max: maxY,
+              min: 0,
+              max: 100,
               border: { display: false },
               grid: { color: "rgba(26, 26, 24, 0.14)" },
-              ticks: {
-                color: "rgba(26, 26, 24, 0.45)",
-                font: { family: "DM Mono", size: 10 },
-                stepSize: 6,
-                callback: v => seasonDayToMD(v, currentSeason)
-              }
+              ticks: { color: "rgba(26, 26, 24, 0.45)", font: { family: "DM Mono", size: 10 }, stepSize: 25 }
             }
           }
-        },
-        plugins: [tripBandPlugin]
+        }
       });
     }
 
     // =========================================================================
-    // 8. PATH A: WEEKLY VALUE TABLE & CROSS-CITY RANKING
+    // 8. PATH A: DATE SHIFT COMPARISON & 8-CITY RANKING
     // =========================================================================
-    function renderWeeklyTable(dest) {
-      const rows = dest.weeks.map(w => {
-        const hr = calcHitRate(dest, w.start, w.end, currentSeason);
-        const score = (hr >= 60 ? hr * 1.2 : hr) / w.price;
-        return { ...w, hr, score };
+    function renderShiftTable(city, startStr, endStr) {
+      const sDt = parseDate(startStr);
+      const eDt = parseDate(endStr);
+      const offsets = [-14, -7, 0, 7, 14];
+
+      const rows = offsets.map(off => {
+        const ns = addDays(sDt, off);
+        const ne = addDays(eDt, off);
+        const nsStr = fmtDate(ns);
+        const neStr = fmtDate(ne);
+        const ev = evaluateTrip(city, nsStr, neStr, currentMode);
+        const label = `${fmtMD(ns)} – ${fmtMD(ne)}`;
+        return { off, nsStr, neStr, label, ev };
       });
 
       let bestIdx = 0;
-      rows.forEach((r, i) => { if (r.score > rows[bestIdx].score) bestIdx = i; });
+      rows.forEach((r, i) => {
+        if (r.ev.score > rows[bestIdx].ev.score) bestIdx = i;
+      });
       const best = rows[bestIdx];
 
-      document.getElementById("bestWeekTitle").textContent = `${best.label}（勝率 ${best.hr}%・飯店 ${best.price.toFixed(1)} 倍）`;
-      document.getElementById("bestWeekDesc").textContent = `這週是${dest.name}最聰明的檔期：看得到美景的機率夠高，飯店也還沒飆到連假 3 倍的天價。`;
+      document.getElementById("bestWeekTitle").textContent = `${best.label}（${best.ev.score} 分・飯店約 ${best.ev.priceMult.toFixed(1)} 倍）`;
+      document.getElementById("bestWeekDesc").textContent = best.off === 0
+        ? `你目前挑的這週就是前後一個月內最划算的檔期，可以直接開始看飯店！`
+        : `只要往${best.off > 0 ? "後" : "前"}挪 ${Math.abs(best.off)} 天，就能避開高價或人潮，整體更舒服也更省錢。`;
 
-      const aff = AFFILIATE_LINKS[dest.id] || AFFILIATE_LINKS.kyoto;
+      const aff = AFFILIATE_LINKS[city.id] || AFFILIATE_LINKS.tokyo;
       const hotelBtn = document.getElementById("affHotelLink");
-      hotelBtn.href = buildAgodaUrl(aff.hotel, best.start, best.end);
-      hotelBtn.textContent = `查 ${best.label} ${dest.name} 還有沒有平價空房 →`;
+      hotelBtn.href = buildAgodaUrl(aff.hotel, best.nsStr, best.neStr);
+      hotelBtn.textContent = `查 ${best.label} ${city.name} 還有沒有平價空房 →`;
 
       const tbody = document.getElementById("weeklyTableBody");
       tbody.innerHTML = "";
       rows.forEach((r, i) => {
         const isBest = i === bestIdx;
+        const isCurrent = r.off === 0;
+        const holidayText = r.ev.localHits.length
+          ? `撞${r.ev.localHits[0].name.replace("日本","").replace("韓國","")}`
+          : (r.ev.twHits.length ? "台灣連假" : "無大型連假");
+
         const tr = document.createElement("tr");
+        tr.style.cursor = "pointer";
+        tr.title = "點一下套用這組日期";
+        tr.onclick = () => {
+          document.getElementById("startDate").value = r.nsStr;
+          document.getElementById("endDate").value = r.neStr;
+          handleInputChange();
+        };
         tr.innerHTML = `
-          <td class="font-mono" style="color:${isBest ? "var(--accent)" : "var(--ink)"};font-weight:${isBest ? 500 : 400};">${r.label}</td>
+          <td class="font-mono" style="color:${isBest ? "var(--accent)" : "var(--ink)"};font-weight:${isBest || isCurrent ? 500 : 400};">
+            ${r.label}${isCurrent ? "（你選的）" : (isBest ? " ★最推" : "")}
+          </td>
           <td class="font-mono" style="color:${isBest ? "var(--accent)" : "var(--ink)"};">
-            ${r.hr}%
-            <span class="bar-track"><span class="bar-fill ${isBest ? "is-accent" : ""}" style="display:block;width:${r.hr}%;"></span></span>
+            ${r.ev.score}分
+            <span class="bar-track"><span class="bar-fill ${isBest ? "is-accent" : ""}" style="display:block;width:${r.ev.score}%;"></span></span>
           </td>
-          <td class="font-mono" style="color:var(--ink-72);">${r.risk}%</td>
-          <td class="font-mono" style="color:var(--ink-72);">${r.price.toFixed(1)}x</td>
-          <td style="font-size:0.82rem;color:${isBest ? "var(--accent)" : "var(--ink-45)"};font-weight:${isBest ? 500 : 400};">
-            ${isBest ? "最划算" : (r.price >= 2.8 ? "飯店偏貴" : "一般")}
-          </td>
+          <td style="font-size:0.82rem;color:${r.ev.localHits.length ? "var(--accent)" : "var(--ink-72)"};">${holidayText}</td>
+          <td class="font-mono" style="color:var(--ink-72);">${r.ev.rainPct}%</td>
+          <td class="font-mono" style="color:${r.ev.priceMult >= 1.8 ? "var(--accent)" : "var(--ink)"};">${r.ev.priceMult.toFixed(1)}x</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1955,58 +1544,61 @@
       const list = document.getElementById("cityRankList");
       list.innerHTML = "";
 
-      const ranked = Object.values(DATA[currentSeason]).map(c => {
-        const hr = calcHitRate(c, startStr, endStr, currentSeason);
-        return { dest: c, hr };
-      }).sort((a, b) => b.hr - a.hr);
+      const ranked = Object.values(CITIES).map(c => ({
+        city: c,
+        ev: evaluateTrip(c, startStr, endStr, currentMode)
+      })).sort((a, b) => b.ev.score - a.ev.score);
 
       ranked.forEach((item, idx) => {
-        const isCur = item.dest.id === currentCityId;
+        const isCur = item.city.id === currentCityId;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "rank-row";
         btn.onclick = () => {
-          document.getElementById("citySelect").value = item.dest.id;
+          document.getElementById("citySelect").value = item.city.id;
           handleInputChange();
           window.scrollTo({ top: 0, behavior: "smooth" });
         };
-        const statusText = item.hr >= 75 ? "很穩" : (item.hr >= 55 ? "看運氣" : "容易撲空");
+        const tag = item.ev.localHits.length
+          ? "撞當地連假"
+          : (item.ev.rainPct >= 42 ? "易下雨" : `飯店 ${item.ev.priceMult.toFixed(1)} 倍`);
         btn.innerHTML = `
           <div class="rank-left">
             <span class="font-mono" style="font-size:0.78rem;color:var(--ink-45);">0${idx + 1}</span>
-            <span class="font-serif" style="font-weight:700;font-size:1rem;color:${isCur ? "var(--accent)" : "var(--ink)"};">${item.dest.name}</span>
+            <span class="font-serif" style="font-weight:700;font-size:1rem;color:${isCur ? "var(--accent)" : "var(--ink)"};">${item.city.name}</span>
           </div>
           <div class="rank-mid">
-            <div class="rank-bar"><div class="bar-fill ${item.hr >= 75 ? "is-accent" : ""}" style="width:${item.hr}%;"></div></div>
-            <span class="font-mono" style="font-size:0.88rem;min-width:36px;text-align:right;color:${item.hr >= 75 ? "var(--accent)" : "var(--ink)"};">${item.hr}%</span>
+            <div class="rank-bar"><div class="bar-fill ${item.ev.score >= 75 ? "is-accent" : ""}" style="width:${item.ev.score}%;"></div></div>
+            <span class="font-mono" style="font-size:0.88rem;min-width:44px;text-align:right;color:${item.ev.score >= 75 ? "var(--accent)" : "var(--ink)"};">${item.ev.score}分</span>
           </div>
-          <span class="rank-note">${statusText}</span>
+          <span class="rank-note">${tag}</span>
         `;
         list.appendChild(btn);
       });
     }
 
     // =========================================================================
-    // 9. PATH B: ANIMATED SVG TOPOGRAPHIC ESCAPE ROUTE MAP
+    // 9. PATH B: SVG ESCAPE ROUTE MAP (RAIN / CROWD)
     // =========================================================================
     function selectBackup(id) {
-      const dest = DATA[currentSeason][currentCityId];
-      const target = dest.backups.find(b => b.id === id);
+      const city = CITIES[currentCityId];
+      const target = city.backups.find(b => b.id === id);
       if (!target) return;
       if (target.type !== currentScenario) {
         currentScenario = target.type;
-        updateScenarioTabs();
+        document.getElementById("scenBtnA").classList.toggle("active", currentScenario === "rain");
+        document.getElementById("scenBtnB").classList.toggle("active", currentScenario === "crowd");
       }
       activeBackupId = id;
-      renderRouteMap(dest);
+      renderRouteMap(city);
     }
 
-    function renderRouteMap(dest) {
+    function renderRouteMap(city) {
       const svg = document.getElementById("routeSvg");
-      document.getElementById("mapAirportLabel").textContent = `台灣直飛機場：${dest.hub}`;
+      document.getElementById("mapAirportLabel").textContent = `台灣直飛機場：${city.hub}`;
 
-      const ap = dest.airportPos;
-      const ct = dest.cityPos;
+      const ap = city.airportPos;
+      const ct = city.cityPos;
 
       let out = `
         <g fill="none" stroke="rgba(26,26,24,0.12)" stroke-width="1">
@@ -2021,7 +1613,7 @@
       const apPath = `M ${ap.x} ${ap.y} Q ${(ap.x + ct.x) / 2 - 14} ${(ap.y + ct.y) / 2 - 16} ${ct.x} ${ct.y}`;
       out += `<path d="${apPath}" fill="none" stroke="rgba(26,26,24,0.45)" stroke-width="1.2" stroke-dasharray="2 4" />`;
 
-      dest.backups.forEach(b => {
+      city.backups.forEach(b => {
         const isMatch = b.type === currentScenario;
         const isAct = b.id === activeBackupId;
         const mx = (ct.x + b.x) / 2;
@@ -2032,13 +1624,7 @@
         if (isMatch) {
           out += `<path id="${pid}" d="${d}" fill="none" stroke="#B84A39" stroke-opacity="${isAct ? "1" : "0.45"}" stroke-width="${isAct ? "1.8" : "1.2"}" class="route-flow" />`;
           if (isAct) {
-            out += `
-              <circle r="3.5" fill="#B84A39">
-                <animateMotion dur="2.2s" repeatCount="indefinite">
-                  <mpath href="#${pid}" />
-                </animateMotion>
-              </circle>
-            `;
+            out += `<circle r="3.5" fill="#B84A39"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#${pid}" /></animateMotion></circle>`;
           }
         } else {
           out += `<path d="${d}" fill="none" stroke="rgba(26,26,24,0.14)" stroke-width="1" stroke-dasharray="2 4" />`;
@@ -2050,16 +1636,13 @@
           <rect x="-3.5" y="-3.5" width="7" height="7" fill="#F5F2EB" stroke="#1A1A18" stroke-width="1.2" />
           <text x="0" y="18" text-anchor="middle" fill="rgba(26,26,24,0.72)" font-family="Noto Sans TC" font-size="10.5">${ap.label}</text>
         </g>
-      `;
-
-      out += `
         <g transform="translate(${ct.x}, ${ct.y})">
           <circle r="5.5" fill="#1A1A18" />
           <text x="0" y="-13" text-anchor="middle" fill="#1A1A18" font-family="Noto Serif TC" font-size="12" font-weight="700">${ct.label}</text>
         </g>
       `;
 
-      dest.backups.forEach(b => {
+      city.backups.forEach(b => {
         const isMatch = b.type === currentScenario;
         const isAct = b.id === activeBackupId;
         const fill = isMatch ? "#B84A39" : "rgba(26,26,24,0.45)";
@@ -2067,12 +1650,9 @@
         const ly = b.y < 60 ? 22 : -14;
 
         out += `
-          <g transform="translate(${b.x}, ${b.y})" role="button" tabindex="0" aria-label="切換備案景點：${b.name}" onclick="selectBackup('${b.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectBackup('${b.id}');}" style="cursor:pointer;">
+          <g transform="translate(${b.x}, ${b.y})" role="button" tabindex="0" aria-label="切換備案：${b.name}" onclick="selectBackup('${b.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectBackup('${b.id}');}" style="cursor:pointer;">
             <circle r="20" fill="transparent" />
-            ${isAct ? `
-              <circle r="6" fill="none" stroke="#B84A39" stroke-width="1.2" class="radar-ring" />
-              <circle r="6" fill="none" stroke="#B84A39" stroke-width="1" class="radar-ring-2" />
-            ` : ""}
+            ${isAct ? `<circle r="6" fill="none" stroke="#B84A39" stroke-width="1.2" class="radar-ring" /><circle r="6" fill="none" stroke="#B84A39" stroke-width="1" class="radar-ring-2" />` : ""}
             <circle r="${isAct ? 6 : 4.5}" fill="${fill}" stroke="#F5F2EB" stroke-width="1.5" />
             <text x="0" y="${ly}" text-anchor="middle" fill="${labelColor}" font-family="Noto Sans TC" font-size="${isAct ? "12" : "11"}" font-weight="${isAct ? "600" : "400"}">${b.name}</text>
           </g>
@@ -2081,26 +1661,22 @@
 
       svg.innerHTML = out;
 
-      const cur = dest.backups.find(b => b.id === activeBackupId) || dest.backups[0];
-      const aff = AFFILIATE_LINKS[dest.id] || AFFILIATE_LINKS.kyoto;
-
+      const cur = city.backups.find(b => b.id === activeBackupId) || city.backups[0];
+      const aff = AFFILIATE_LINKS[city.id] || AFFILIATE_LINKS.tokyo;
       if (cur) {
         setEditorialImage(document.getElementById("backupPhoto"), cur.photo);
-
         document.getElementById("backupName").textContent = cur.name;
         document.getElementById("backupOffset").textContent = cur.offset;
         document.getElementById("backupReason").textContent = cur.reason;
         document.getElementById("backupTransit").textContent = cur.transit;
-
         document.getElementById("affPassLink").href = aff.pass;
-        document.getElementById("affPassText").textContent = `跨區救行程必備：查當地交通 Pass 票價 →`;
         document.getElementById("affTourLink").href = aff.tour;
-        document.getElementById("affTourText").textContent = `懶得轉車？看 ${cur.name} 一日遊 →`;
+        document.getElementById("affTourText").textContent = `懶得研究轉車？看 ${cur.name} 一日遊／門票 →`;
       }
 
       const listEl = document.getElementById("backupList");
       listEl.innerHTML = "";
-      dest.backups.filter(b => b.type === currentScenario).forEach(b => {
+      city.backups.filter(b => b.type === currentScenario).forEach(b => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "preset-btn";
@@ -2113,14 +1689,14 @@
     }
 
     // =========================================================================
-    // 10. VIRAL SHARE HOOK (LINE MESSAGE & DEEP LINK — MODERN CLIPBOARD API)
+    // 10. VIRAL SHARE HOOK (LINE GROUP MESSAGE)
     // =========================================================================
     function buildDeepLink() {
       const base = window.location.origin && window.location.origin !== "null"
         ? `${window.location.origin}${window.location.pathname}`
-        : "https://hanamiradar.tw/";
+        : "https://twgojk.pages.dev/";
       const params = new URLSearchParams({
-        season: currentSeason,
+        mode: currentMode,
         city: currentCityId,
         start: document.getElementById("startDate").value,
         end: document.getElementById("endDate").value
@@ -2155,55 +1731,57 @@
 
     function copyLineMessage() {
       if (!latestState) return;
-      const { dest, sMD, eMD, hitRate, week, verdict, bestWeek } = latestState;
+      const { city, sMD, eMD, res, bestShift } = latestState;
       const url = buildDeepLink();
-      try { window.history.replaceState(null, "", `?${url.split("?")[1]}`); } catch {}
 
-      const msg = verdict.tone === "good"
+      const msg = res.verdict.tone === "good"
         ? [
-            `剛幫我們查了 ${dest.name}（${sMD}–${eMD}），結果是「${verdict.label}」！`,
-            `近 15 年歷史勝率高達 ${hitRate}%，那週飯店大概比平常貴 ${week.price.toFixed(1)} 倍，還在合理範圍內。`,
-            `圖表跟備案路線我放這邊，沒問題我們就來訂了：${url}`
+            `剛幫我們查了 ${city.name}（${sMD}–${eMD}），結果是「${res.verdict.label}」！`,
+            `好去指數 ${res.score} 分，飯店大概平常 ${res.priceMult.toFixed(1)} 倍、氣溫 ${res.low}–${res.high}°C。`,
+            `點進來看詳細連假跟備案，沒問題我們就準備訂了：${url}`
           ].join("\n")
         : [
-            `先等一下！剛幫我們查了 ${dest.name}（${sMD}–${eMD}），結果直接寫「${verdict.label}」⋯`,
-            `近 15 年歷史勝率${hitRate >= 75 ? "高達" : "只有"} ${hitRate}%，而且那週飯店比平常貴了 ${week.price.toFixed(1)} 倍。`,
-            `如果還沒訂，改選 ${bestWeek.label} 划算很多（勝率 ${bestWeek.hr}%・飯店 ${bestWeek.price.toFixed(1)} 倍）。`,
-            `你們自己點進來看趨勢圖跟備案：${url}`
+            `先等一下！剛查了 ${city.name}（${sMD}–${eMD}），系統直接亮燈：「${res.verdict.label}」⋯`,
+            `好去指數只有 ${res.score} 分，飯店比平常貴 ${res.priceMult.toFixed(1)} 倍、下雨機率 ${res.rainPct}%。`,
+            `如果還沒訂機票，改選 ${bestShift.label} 會好很多（${bestShift.ev.score} 分・飯店 ${bestShift.ev.priceMult.toFixed(1)} 倍）。`,
+            `你們自己點進來看圖表跟備案：${url}`
           ].join("\n");
 
-      copyTextSafe(msg, "已複製 LINE 群組文案與專屬網址，直接貼上就好。");
+      copyTextSafe(msg, "已複製 LINE 群組防踩雷報告，直接貼上就好。");
     }
 
     function copyDeepLink() {
       const url = buildDeepLink();
-      try { window.history.replaceState(null, "", `?${url.split("?")[1]}`); } catch {}
-      copyTextSafe(url, "已複製專屬網址，旅伴點開會直接看到一樣的診斷結果。");
+      copyTextSafe(url, "已複製專屬網址，旅伴點開會直接看到一樣的報告。");
     }
 
     // =========================================================================
-    // 11. BOOTSTRAP (URL QUERY PARAMS FIRST, THEN SEO DEFAULT HOOKS)
+    // 11. BOOTSTRAP
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
+      const sel = document.getElementById("citySelect");
+      Object.values(CITIES).forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.name}（${c.country === "JP" ? "日本" : "韓國"}）`;
+        sel.appendChild(opt);
+      });
+
       const params = new URLSearchParams(window.location.search);
-      const reqSeason = params.get("season") || window.__DEFAULT_SEASON__ || "spring";
-      const reqCity = params.get("city") || window.__DEFAULT_CITY__;
+      const reqMode = params.get("mode") || "general";
+      const reqCity = params.get("city");
       const reqStart = params.get("start");
       const reqEnd = params.get("end");
 
-      const validSeason = DATA[reqSeason] ? reqSeason : "spring";
-      if (reqCity && DATA[validSeason][reqCity]) {
-        currentCityId = reqCity;
-      } else {
-        currentCityId = SEASON_META[validSeason].defaultCity;
-      }
+      currentCityId = (reqCity && CITIES[reqCity]) ? reqCity : "tokyo";
+      sel.value = currentCityId;
 
       const hasCustomDates = Boolean(reqStart && reqEnd);
       if (hasCustomDates) {
         document.getElementById("startDate").value = reqStart;
         document.getElementById("endDate").value = reqEnd;
       }
-      switchSeason(validSeason, hasCustomDates);
+      switchMode(reqMode, hasCustomDates);
     });
   </script>
 
