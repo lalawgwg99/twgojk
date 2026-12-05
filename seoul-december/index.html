@@ -133,16 +133,43 @@
 
     .leave-bar {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
-      gap: 8px 12px;
+      gap: 10px;
       padding: 0 0 26px;
       font-size: 0.76rem;
     }
-    .leave-label {
+    .sub-switch {
+      display: inline-flex;
+      border: 1px solid var(--ink-12);
+      border-radius: 999px;
+      padding: 3px;
+      background: var(--surface);
+      gap: 2px;
+    }
+    .sub-sw-btn {
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
       color: var(--ink-48);
-      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .sub-sw-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+      font-weight: 500;
+    }
+    .sub-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px 10px;
     }
     .leave-btn {
       background: var(--surface);
@@ -154,9 +181,130 @@
       letter-spacing: 0.04em;
       color: var(--ink-72);
       cursor: pointer;
-      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+      transition: all 0.16s ease;
     }
-    .leave-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .leave-btn:hover, .leave-btn.active { border-color: var(--ink); color: var(--ink); background: var(--ink-06); }
+
+    /* Theme Finder Results Strip */
+    .theme-results {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 2px;
+      max-width: 780px;
+    }
+    .theme-results.show { display: flex; }
+    .theme-hit {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--ink-12);
+      border-radius: 6px;
+      padding: 7px 13px;
+      font-size: 0.78rem;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      font-family: inherit;
+    }
+    .theme-hit:hover { transform: translateY(-1px); border-color: var(--ink); }
+    .theme-hit-sub { font-size: 0.7rem; color: var(--ink-48); }
+
+    /* Live FX Tag */
+    .fx-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--ink-48);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--ink-12);
+    }
+
+    /* Plan A vs B PK Comparison Card */
+    .pk-section {
+      display: none;
+      margin: 0 0 40px;
+    }
+    .pk-section.show { display: block; }
+    .pk-card {
+      background: var(--surface);
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: var(--shadow-card);
+      padding: 22px 24px;
+    }
+    .pk-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--ink-12);
+    }
+    .pk-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin: 0;
+    }
+    .pk-diff-pill {
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--opt-bg);
+      color: var(--opt-ink);
+    }
+    .pk-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 680px) { .pk-grid { grid-template-columns: 1fr 1fr; gap: 18px; } }
+    .pk-col {
+      background: var(--paper);
+      border: 1px solid var(--ink-12);
+      border-radius: 6px;
+      padding: 15px 16px;
+    }
+    .pk-col.is-winner { border-color: var(--opt-dot); box-shadow: inset 0 0 0 1px var(--opt-dot); }
+    .pk-col-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.74rem;
+      color: var(--ink-48);
+    }
+    .pk-col-city {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .pk-col-price {
+      font-family: 'DM Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 500;
+      margin: 6px 0 4px;
+    }
+    .pk-col-meta { font-size: 0.76rem; color: var(--ink-72); }
+    .pk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
 
     /* =========================================================================
        MAIN WORKSPACE
@@ -529,9 +677,26 @@
 
     .share-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
     }
+    .btn-pk {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px dashed var(--ink-48);
+      border-radius: 4px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-pk:hover { border-style: solid; border-color: var(--ink); }
     .btn-share {
       display: block;
       width: 100%;
@@ -736,8 +901,16 @@
     <!-- DESTINATION SELECTOR -->
     <nav class="city-bar" id="cityBar" aria-label="選擇目的地"></nav>
 
-    <!-- 2027 TW HOLIDAY WINDOWS -->
-    <div class="leave-bar" id="leaveBar" aria-label="2027 台灣連假窗口"></div>
+    <!-- 2027 TW HOLIDAYS / THEME FINDER SWITCH -->
+    <div class="leave-bar" aria-label="快捷挑選與主題反查">
+      <div class="sub-switch" role="tablist">
+        <button type="button" id="swHoliday" class="sub-sw-btn active" onclick="switchTopStrip('holiday')">2027 台灣連假窗口</button>
+        <button type="button" id="swTheme" class="sub-sw-btn" onclick="switchTopStrip('theme')">我想追什麼？（主題反查）</button>
+      </div>
+      <div id="holidayRow" class="sub-row"></div>
+      <div id="themeRow" class="sub-row" style="display:none;"></div>
+      <div id="themeResults" class="theme-results"></div>
+    </div>
 
     <!-- MAIN CALENDAR + DOSSIER CARD -->
     <main class="main-grid">
@@ -825,6 +998,10 @@
             </div>
             <div id="budgetNum" class="budget-num">NT$ --</div>
             <div id="budgetSub" class="budget-sub">--</div>
+            <div class="fx-line">
+              <span id="fxLocal">--</span>
+              <span id="fxRate">即時匯率更新中…</span>
+            </div>
           </div>
 
           <div class="bonus-box">
@@ -837,13 +1014,33 @@
             <a id="flightBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline">查詢航班票價 →</a>
           </div>
           <div class="share-grid">
-            <button type="button" class="btn-share" onclick="downloadCardPng()">下載評估圖卡 (PNG)</button>
-            <button type="button" class="btn-share" onclick="copyShare()">複製文字給旅伴</button>
+            <button type="button" class="btn-share" onclick="downloadCardPng()">下載圖卡</button>
+            <button type="button" class="btn-share" onclick="downloadIcs()">行事曆提醒</button>
+            <button type="button" class="btn-share" onclick="copyShare()">複製文字</button>
           </div>
+          <button type="button" id="pkPinBtn" class="btn-pk" onclick="pinAsPlanA()">鎖定為方案 A，與其他日期 PK 價差</button>
           <div id="copyMsg" class="copy-msg" aria-live="polite"></div>
         </div>
       </aside>
     </main>
+
+    <!-- PLAN A vs B PK COMPARISON CARD (SHOWN WHEN PLAN A IS PINNED) -->
+    <section id="pkSection" class="pk-section" aria-label="方案 A 與 B 旅伴決策 PK">
+      <div class="pk-card">
+        <div class="pk-top">
+          <h2 class="pk-title">方案 A vs 方案 B 旅伴決策 PK</h2>
+          <span id="pkDiffPill" class="pk-diff-pill">--</span>
+        </div>
+        <div class="pk-grid">
+          <div id="pkColA" class="pk-col"></div>
+          <div id="pkColB" class="pk-col"></div>
+        </div>
+        <div class="pk-actions">
+          <button type="button" class="btn-outline" style="padding:8px 14px;font-size:0.78rem;" onclick="copyPkShare()">複製 PK 投票連結到 LINE</button>
+          <button type="button" class="btn-share" style="width:auto;padding:8px 14px;" onclick="clearPlanA()">關閉 PK</button>
+        </div>
+      </div>
+    </section>
 
     <!-- CURATED MONTH GUIDE (THEMES / SPOTS / 3-DAY ITINERARY) -->
     <section id="monthGuide" class="guide-section" aria-label="當月精選提案">
@@ -942,6 +1139,129 @@
       { label: "中秋 連休 4日", start: "2027-09-15", end: "2027-09-19" },
       { label: "雙十 連休 4日", start: "2027-10-08", end: "2027-10-12" }
     ];
+
+    // =========================================================================
+    // 2B. THEME REVERSE-FINDER ("我想追什麼？")
+    // =========================================================================
+    const THEME_FINDER = [
+      { id: "sakura", label: "追櫻賞花", picks: [
+        { city: "fukuoka", month: 2, note: "3月底最早滿開" },
+        { city: "tokyo",   month: 2, note: "3月底目黑川夜櫻" },
+        { city: "seoul",   month: 3, note: "4月初石村湖高CP" },
+        { city: "hokkaido",month: 3, note: "4月底避開黃金週" }
+      ]},
+      { id: "maple", label: "秋楓銀杏", picks: [
+        { city: "hokkaido",month: 9, note: "10月底北大銀杏" },
+        { city: "seoul",   month: 10, note: "11月初古宮楓葉" },
+        { city: "tokyo",   month: 10, note: "11月底外苑銀杏" },
+        { city: "kyoto",   month: 11, note: "12月初晚楓半價" }
+      ]},
+      { id: "snow", label: "頂級粉雪", picks: [
+        { city: "hokkaido",month: 0, note: "1月最厚乾爽粉雪" },
+        { city: "hokkaido",month: 2, note: "3月春雪房價大降" },
+        { city: "seoul",   month: 0, note: "1月近郊滑雪＋草莓" },
+        { city: "kyoto",   month: 0, note: "1月碰運氣看雪金閣" }
+      ]},
+      { id: "kpop", label: "追星巡演", picks: [
+        { city: "seoul",   month: 0, note: "1月頒獎季＋聖水洞" },
+        { city: "seoul",   month: 6, note: "7月水彈節＋夏巡" },
+        { city: "tokyo",   month: 0, note: "1月巨蛋巡演＋折扣" },
+        { city: "osaka",   month: 9, note: "10月萬聖節＋巨蛋" }
+      ]},
+      { id: "budget", label: "2萬內高CP", picks: [
+        { city: "busan",   month: 0, note: "1月晴朗住宿最低" },
+        { city: "okinawa", month: 0, note: "1月賞鯨渡假村半價" },
+        { city: "fukuoka", month: 1, note: "2月美食快閃超省" },
+        { city: "osaka",   month: 1, note: "2月全年最低房價" }
+      ]},
+      { id: "dry", label: "晴朗無雨", picks: [
+        { city: "hokkaido",month: 5, note: "6月唯一無梅雨季" },
+        { city: "seoul",   month: 9, note: "10月晴天率最高" },
+        { city: "busan",   month: 11, note: "12月全年最少雨" },
+        { city: "tokyo",   month: 0, note: "1月乾爽看富士山" }
+      ]}
+    ];
+
+    // Live FX rates (TWD per 1 foreign unit; auto-refreshed via open.er-api.com)
+    let fxRates = { JPY: 0.212, KRW: 0.0235, live: false };
+
+    async function loadLiveFx() {
+      const CACHE_KEY = "twgojk_fx_v1";
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+        if (cached && Date.now() - cached.ts < 6 * 3600 * 1000) {
+          fxRates = { JPY: cached.JPY, KRW: cached.KRW, live: true };
+          renderDetail();
+          return;
+        }
+      } catch {}
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/TWD");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.rates?.JPY && data?.rates?.KRW) {
+          fxRates = {
+            JPY: +(1 / data.rates.JPY).toFixed(4),
+            KRW: +(1 / data.rates.KRW).toFixed(5),
+            live: true
+          };
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ...fxRates, ts: Date.now() })); } catch {}
+          renderDetail();
+        }
+      } catch {}
+    }
+
+    let activeThemeId = null;
+    let planA = null; // { cityId, startStr, endStr }
+
+    function switchTopStrip(tab) {
+      document.getElementById("swHoliday").classList.toggle("active", tab === "holiday");
+      document.getElementById("swTheme").classList.toggle("active", tab === "theme");
+      document.getElementById("holidayRow").style.display = tab === "holiday" ? "flex" : "none";
+      document.getElementById("themeRow").style.display = tab === "theme" ? "flex" : "none";
+      if (tab === "holiday") {
+        document.getElementById("themeResults").classList.remove("show");
+      } else if (activeThemeId) {
+        document.getElementById("themeResults").classList.add("show");
+      }
+    }
+
+    function renderThemeBar() {
+      const row = document.getElementById("themeRow");
+      row.innerHTML = "";
+      THEME_FINDER.forEach(t => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `leave-btn ${t.id === activeThemeId ? "active" : ""}`;
+        b.textContent = `# ${t.label}`;
+        b.onclick = () => selectTheme(t.id);
+        row.appendChild(b);
+      });
+    }
+
+    function selectTheme(themeId) {
+      activeThemeId = themeId;
+      renderThemeBar();
+      const theme = THEME_FINDER.find(t => t.id === themeId);
+      const box = document.getElementById("themeResults");
+      box.innerHTML = "";
+      if (!theme) return;
+      theme.picks.forEach(p => {
+        const c = CITIES[p.city];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "theme-hit";
+        btn.innerHTML = `<span class="dot dot-g"></span><strong>${c.name} ${p.month + 1}月</strong><span class="theme-hit-sub">${p.note}</span>`;
+        btn.onclick = () => {
+          state.cityId = p.city;
+          state.year = 2027;
+          state.month = p.month;
+          selectBestWeekInMonth();
+        };
+        box.appendChild(btn);
+      });
+      box.classList.add("show");
+    }
 
     // =========================================================================
     // 3. HOLIDAY DATABASE (JP / KR / TW)
@@ -1892,8 +2212,8 @@
     }
 
     function renderLeaveBar() {
-      const bar = document.getElementById("leaveBar");
-      bar.innerHTML = '<span class="leave-label">2027 台灣連假窗口：</span>';
+      const bar = document.getElementById("holidayRow");
+      bar.innerHTML = "";
       LEAVE_HACKS.forEach(h => {
         const b = document.createElement("button");
         b.type = "button";
@@ -1909,6 +2229,7 @@
         };
         bar.appendChild(b);
       });
+      renderThemeBar();
     }
 
     function renderMonthStrip() {
@@ -1939,6 +2260,7 @@
         b.classList.toggle("active", b.textContent === `${n}人`);
       });
       renderDetail();
+      renderPk();
     }
 
     function renderCalendar() {
@@ -1984,6 +2306,7 @@
       }
       renderCalendar();
       renderDetail();
+      renderPk();
       renderCompare();
       syncUrl();
     }
@@ -2067,6 +2390,15 @@
       document.getElementById("budgetNum").textContent = `${fmtTWD(total)} ${state.pax > 1 ? `／ ${state.pax}人` : "／ 單人"}`;
       document.getElementById("budgetSub").textContent = `往返機票約 ${fmtTWD(r.estFlight)} ＋ ${r.nights} 晚旅宿約 ${fmtTWD(r.estHotel)}（每人）`;
 
+      // Live FX local currency equivalent
+      const isJP = city.country === "JP";
+      const rate = isJP ? fxRates.JPY : fxRates.KRW;
+      const localAmt = Math.round((total / rate) / 100) * 100;
+      const sym = isJP ? "¥" : "₩";
+      const curCode = isJP ? "JPY" : "KRW";
+      document.getElementById("fxLocal").textContent = `約 ${sym}${localAmt.toLocaleString("en-US")}`;
+      document.getElementById("fxRate").textContent = `${fxRates.live ? "即時" : "參考"} 1 ${curCode} ≈ ${rate} TWD`;
+
       document.getElementById("valBonus").textContent = r.mid.bonus;
 
       const baseAgoda = LINKS[city.id] || LINKS.tokyo;
@@ -2117,9 +2449,163 @@
         });
     }
 
+    function pinAsPlanA() {
+      planA = { cityId: state.cityId, startStr: state.startStr, endStr: state.endStr };
+      renderPk();
+      syncUrl();
+      const el = document.getElementById("copyMsg");
+      el.textContent = "已鎖定為方案 A！現在去月曆點另一組日期就能直接 PK。";
+      setTimeout(() => { el.textContent = ""; }, 3200);
+    }
+
+    function clearPlanA() {
+      planA = null;
+      document.getElementById("pkSection").classList.remove("show");
+      document.getElementById("pkPinBtn").textContent = "鎖定為方案 A，與其他日期 PK 價差";
+      syncUrl();
+    }
+
+    function renderPk() {
+      const sec = document.getElementById("pkSection");
+      const pinBtn = document.getElementById("pkPinBtn");
+      if (!planA) {
+        sec.classList.remove("show");
+        pinBtn.textContent = "鎖定為方案 A，與其他日期 PK 價差";
+        return;
+      }
+
+      const cityA = CITIES[planA.cityId];
+      const cityB = CITIES[state.cityId];
+      const rA = evalRange(cityA, planA.startStr, planA.endStr);
+      const rB = evalRange(cityB, state.startStr, state.endStr);
+
+      const totA = Math.round(rA.perPerson * state.pax / 100) * 100;
+      const totB = Math.round(rB.perPerson * state.pax / 100) * 100;
+      const diff = totA - totB;
+      const sameSelection = planA.cityId === state.cityId && planA.startStr === state.startStr && planA.endStr === state.endStr;
+
+      pinBtn.textContent = `已鎖定方案 A（${cityA.name} ${fmtMD(planA.startStr)}–${fmtMD(planA.endStr)}）｜點此重新鎖定`;
+
+      const lblMap = { green: "最佳窗口", yellow: "季節常態", red: "高峰警戒" };
+      const dotMap = { green: "dot-g", yellow: "dot-y", red: "dot-r" };
+
+      const colA = document.getElementById("pkColA");
+      const colB = document.getElementById("pkColB");
+      colA.className = `pk-col ${!sameSelection && diff < 0 ? "is-winner" : ""}`;
+      colB.className = `pk-col ${!sameSelection && diff > 0 ? "is-winner" : ""}`;
+
+      colA.innerHTML = `
+        <div class="pk-col-head"><span>方案 A（已鎖定）</span><span class="lg"><span class="dot ${dotMap[rA.level]}"></span>${lblMap[rA.level]}</span></div>
+        <div class="pk-col-city">${cityA.name}・${fmtMD(planA.startStr)} – ${fmtMD(planA.endStr)}</div>
+        <div class="pk-col-price">${fmtTWD(totA)} ${state.pax > 1 ? `／ ${state.pax}人` : "／ 單人"}</div>
+        <div class="pk-col-meta">飯店約 ${rA.avgPrice}x・降雨 ${rA.mid.rainPct}%・${rA.allHits.length ? rA.allHits[0].tag : "無當地連假"}</div>
+      `;
+
+      colB.innerHTML = `
+        <div class="pk-col-head"><span>方案 B（目前點選）</span><span class="lg"><span class="dot ${dotMap[rB.level]}"></span>${lblMap[rB.level]}</span></div>
+        <div class="pk-col-city">${cityB.name}・${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}</div>
+        <div class="pk-col-price">${fmtTWD(totB)} ${state.pax > 1 ? `／ ${state.pax}人` : "／ 單人"}</div>
+        <div class="pk-col-meta">飯店約 ${rB.avgPrice}x・降雨 ${rB.mid.rainPct}%・${rB.allHits.length ? rB.allHits[0].tag : "無當地連假"}</div>
+      `;
+
+      const pill = document.getElementById("pkDiffPill");
+      if (sameSelection) {
+        pill.textContent = "請點月曆另一組日期進行比價";
+      } else if (diff > 0) {
+        pill.textContent = `選方案 B 現省 ${fmtTWD(diff)}`;
+      } else if (diff < 0) {
+        pill.textContent = `方案 A 較省 ${fmtTWD(Math.abs(diff))}`;
+      } else {
+        pill.textContent = "兩方案預估預算相近";
+      }
+
+      sec.classList.add("show");
+    }
+
+    async function copyPkShare() {
+      if (!planA) return;
+      const cityA = CITIES[planA.cityId], cityB = CITIES[state.cityId];
+      const rA = evalRange(cityA, planA.startStr, planA.endStr);
+      const rB = evalRange(cityB, state.startStr, state.endStr);
+      const totA = fmtTWD(rA.perPerson * state.pax), totB = fmtTWD(rB.perPerson * state.pax);
+      const diffTxt = document.getElementById("pkDiffPill").textContent;
+      const msg = [
+        `【旅伴投票 PK】哪組日期比較好？`,
+        `🅰️ ${cityA.name}（${fmtMD(planA.startStr)}–${fmtMD(planA.endStr)}）約 ${totA}`,
+        `🅱️ ${cityB.name}（${fmtMD(state.startStr)}–${fmtMD(state.endStr)}）約 ${totB}`,
+        `👉 ${diffTxt}`,
+        `點開看完整比較：${window.location.href}`
+      ].join("\n");
+      const el = document.getElementById("copyMsg");
+      try {
+        await navigator.clipboard.writeText(msg);
+        el.textContent = "已複製 PK 投票文案與連結，直接貼進 LINE 群組。";
+      } catch {
+        el.textContent = "複製失敗，請直接複製網址。";
+      }
+      setTimeout(() => { el.textContent = ""; }, 3000);
+    }
+
+    function downloadIcs() {
+      const city = CITIES[state.cityId];
+      const r = evalRange(city, state.startStr, state.endStr);
+      const sDt = parseDate(state.startStr);
+      const eDt = parseDate(state.endStr);
+      const endExclusive = new Date(eDt.getTime() + 86400000);
+      const fmtIcsDate = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+
+      // Early-bird booking reminder: 90 days before departure (or tomorrow if < 90 days)
+      const remDt = new Date(sDt.getTime() - 90 * 86400000);
+      const tomorrow = new Date(Date.now() + 86400000);
+      const finalRem = remDt > tomorrow ? remDt : tomorrow;
+      const remEnd = new Date(finalRem.getTime() + 86400000);
+      const shareUrl = window.location.href;
+      const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//TWGoJK//Travel Timing Index//ZH-TW",
+        "BEGIN:VEVENT",
+        `UID:twgojk-trip-${city.id}-${state.startStr}@twgojk.pages.dev`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${fmtIcsDate(sDt)}`,
+        `DTEND;VALUE=DATE:${fmtIcsDate(endExclusive)}`,
+        `SUMMARY:${city.name}之旅（TWGoJK 旅期評估：${document.getElementById("verdictText").textContent}）`,
+        `DESCRIPTION:預估機酒：${fmtTWD(r.perPerson)}／人\\n當季亮點：${r.mid.bonus}\\n查看即時房價與月曆：${shareUrl}`,
+        "END:VEVENT",
+        "BEGIN:VEVENT",
+        `UID:twgojk-remind-${city.id}-${state.startStr}@twgojk.pages.dev`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${fmtIcsDate(finalRem)}`,
+        `DTEND;VALUE=DATE:${fmtIcsDate(remEnd)}`,
+        `SUMMARY:【搶票提醒】準備訂 ${city.name}（${fmtMD(state.startStr)}–${fmtMD(state.endStr)}）早鳥機票與飯店`,
+        `DESCRIPTION:距離出發約 90 天，早鳥房價與機票最甜！\\n點此直接查詢最新房價與航班：${shareUrl}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `TWGoJK-${city.id}-${state.startStr}.ics`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+
+      const el = document.getElementById("copyMsg");
+      el.textContent = "已下載行事曆檔（含出發前 90 天搶票提醒），點開即可匯入。";
+      setTimeout(() => { el.textContent = ""; }, 3500);
+    }
+
     function syncUrl() {
       try {
-        const q = new URLSearchParams({ city: state.cityId, start: state.startStr, end: state.endStr });
+        const params = { city: state.cityId, start: state.startStr, end: state.endStr };
+        if (planA) {
+          params.pkCity = planA.cityId;
+          params.pkStart = planA.startStr;
+          params.pkEnd = planA.endStr;
+        }
+        const q = new URLSearchParams(params);
         window.history.replaceState(null, "", `?${q.toString()}`);
       } catch {}
     }
@@ -2129,6 +2615,7 @@
       renderMonthStrip();
       renderCalendar();
       renderDetail();
+      renderPk();
       renderGuide(CITIES[state.cityId], state.month);
       renderCompare();
       syncUrl();
@@ -2288,9 +2775,16 @@
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
       renderLeaveBar();
+      loadLiveFx();
       const q = new URLSearchParams(window.location.search);
       const reqCity = q.get("city") || window.__DEFAULT_CITY__;
       if (reqCity && CITIES[reqCity]) state.cityId = reqCity;
+
+      // Restore PK Plan A from shared URL if present
+      const pkC = q.get("pkCity"), pkS = q.get("pkStart"), pkE = q.get("pkEnd");
+      if (pkC && CITIES[pkC] && pkS && pkE && /^\d{4}-\d{2}-\d{2}$/.test(pkS) && /^\d{4}-\d{2}-\d{2}$/.test(pkE)) {
+        planA = { cityId: pkC, startStr: pkS, endStr: pkE >= pkS ? pkE : pkS };
+      }
 
       const qs = q.get("start"), qe = q.get("end");
       if (qs && qe && /^\d{4}-\d{2}-\d{2}$/.test(qs) && /^\d{4}-\d{2}-\d{2}$/.test(qe)) {
