@@ -1095,6 +1095,7 @@
 
     <footer class="footer">
       <div>TWGOJK · EAST ASIA TRAVEL TIMING INDEX｜<a href="/2027-holidays/">2027 台日韓連假總表</a>｜<a id="esimLink" href="#" target="_blank" rel="noopener noreferrer sponsored" onclick="trackEvent('click_esim',{city:state.cityId})">日韓高速 eSIM 方案參考 →</a></div>
+      <div style="margin-top:10px;font-size:0.72rem;opacity:0.78;">本站部分連結為分潤連結，透過連結訂房或購票，本站可能獲得佣金，不影響你的價格。價格與匯率為估算參考，實際以訂購平台當下顯示為準。</div>
       <div style="margin-top:10px;font-size:0.72rem;opacity:0.78;">
         熱門月曆直達：
         <a href="/tokyo-may/">東京5月</a> ·
@@ -1182,10 +1183,10 @@
     // =========================================================================
     const THEME_FINDER = [
       { id: "sakura", label: "追櫻賞花", picks: [
-        { city: "fukuoka", month: 2, note: "3月底最早滿開" },
-        { city: "tokyo",   month: 2, note: "3月底目黑川夜櫻" },
-        { city: "seoul",   month: 3, note: "4月初石村湖高CP" },
-        { city: "hokkaido",month: 3, note: "4月底避開黃金週" }
+        { city: "fukuoka", month: 2, note: "3月底最早滿開", start: "2027-03-25", end: "2027-03-29" },
+        { city: "tokyo",   month: 2, note: "3月底目黑川夜櫻", start: "2027-03-26", end: "2027-03-30" },
+        { city: "seoul",   month: 3, note: "4月初石村湖高CP", start: "2027-04-03", end: "2027-04-07" },
+        { city: "hokkaido",month: 3, note: "4月底避開黃金週", start: "2027-04-24", end: "2027-04-28" }
       ]},
       { id: "maple", label: "秋楓銀杏", picks: [
         { city: "hokkaido",month: 9, note: "10月底北大銀杏" },
@@ -1293,7 +1294,14 @@
           state.cityId = p.city;
           state.year = 2027;
           state.month = p.month;
-          selectBestWeekInMonth();
+          if (p.start && p.end) {
+            state.startStr = p.start;
+            state.endStr = p.end;
+            state.month = parseDate(p.start).getMonth();
+            renderAll();
+          } else {
+            selectBestWeekInMonth();
+          }
         };
         box.appendChild(btn);
       });
@@ -2456,7 +2464,7 @@
       document.getElementById("agodaBtn").href = agodaUrl;
 
       const retStr = state.startStr === state.endStr
-        ? fmtDate(new Date(parseDate(state.startStr).getTime() + 4 * 86400000))
+        ? fmtDate(new Date(parseDate(state.startStr).getTime() + r.nights * 86400000))
         : state.endStr;
       if (SITE_CONFIG.tripAllianceId) {
         const tripUrl = new URL("https://tw.trip.com/flights/taipei-to-" + city.id + "/tickets-tpe-" + city.iata.toLowerCase());
