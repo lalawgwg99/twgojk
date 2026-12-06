@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 釜山 7 月旅遊避雷日曆｜連假、住宿水位與穿衣指南｜TWGoJK</title>
-  <meta name="description" content="2027 年 7 月去釜山會踩雷嗎？平均氣溫 23–28°C、降雨率 48%、基準住宿約平季 1.4 倍。立即看月曆避開韓國連假高峰。" />
-  
+  <title>2027 釜山 7 月旅遊避雷日曆｜連假、房價水位、必遊景點與 3 日行程｜TWGoJK</title>
+  <meta name="description" content="2027 年 7 月去釜山會撞連假或買貴嗎？平均氣溫 23–28°C、降雨率 48%、基準住宿約平季 1.4 倍。附當季必遊景點、3 日行程與機酒預算試算。" />
   <link rel="canonical" href="https://twgojk.pages.dev/busan-july/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="2027 釜山 7 月旅遊避雷日曆｜連假、住宿水位與穿衣指南｜TWGoJK" />
-  <meta property="og:description" content="2027 年 7 月去釜山會踩雷嗎？平均氣溫 23–28°C、降雨率 48%、基準住宿約平季 1.4 倍。立即看月曆避開韓國連假高峰。" />
-  <meta property="og:url" content="https://twgojk.pages.dev/busan-july/" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"2027 年 7 月去釜山旅遊適合嗎？","acceptedAnswer":{"@type":"Answer","text":"釜山 7 月基準旅宿約平季 1.4 倍，當季看點為「梅雨季降雨偏多」。建議透過上方月曆挑選綠色「最佳窗口」日期，避開當地連假與週末溢價。"}},{"@type":"Question","name":"釜山 7 月天氣與穿衣怎麼準備？","acceptedAnswer":{"@type":"Answer","text":"釜山 7 月歷史平均氣溫約 23–28°C，降雨機率約 48%，建議準備「雨具必備」。"}}]}</script>
+  <meta property="og:title" content="2027 釜山 7 月旅遊避雷日曆｜連假、房價水位、必遊景點與 3 日行程｜TWGoJK" />
+  <meta property="og:description" content="2027 年 7 月去釜山會撞連假或買貴嗎？平均氣溫 23–28°C、降雨率 48%、基準住宿約平季 1.4 倍。附當季必遊景點、3 日行程與機酒預算試算。" />
+  <meta property="og:image" content="https://twgojk.pages.dev/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"2027 年 7 月去釜山會撞到連假嗎？","acceptedAnswer":{"@type":"Answer","text":"本月份沒有重疊大型韓國或台灣國定連假，旅遊步調與房價相對平穩。"}},{"@type":"Question","name":"釜山 7 月天氣與穿衣怎麼準備？","acceptedAnswer":{"@type":"Answer","text":"釜山 7 月平均氣溫 23–28°C，降雨機率約 48%，建議準備「雨具必備」。"}},{"@type":"Question","name":"釜山 7 月有哪些必遊景點與限定看點？","acceptedAnswer":{"@type":"Answer","text":"當季看點包含：梅雨季降雨偏多。推薦必訪：白淺灘文化村、BUSAN X the SKY、松島海上纜車。"}}]}</script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1010,15 +1010,15 @@
           </div>
 
           <div class="cta-grid">
-            <a id="agodaBtn" href="#" target="_blank" rel="noopener noreferrer sponsored" class="btn-primary">查詢即時房價 →</a>
-            <a id="flightBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline">查詢航班票價 →</a>
+            <a id="agodaBtn" href="#" target="_blank" rel="noopener noreferrer sponsored" class="btn-primary" onclick="trackEvent('click_hotel', {city: state.cityId})">查詢即時房價 →</a>
+            <a id="flightBtn" href="#" target="_blank" rel="noopener noreferrer sponsored" class="btn-outline" onclick="trackEvent('click_flight', {city: state.cityId})">查詢航班票價 →</a>
           </div>
           <div class="share-grid">
-            <button type="button" class="btn-share" onclick="downloadCardPng()">下載圖卡</button>
-            <button type="button" class="btn-share" onclick="downloadIcs()">行事曆提醒</button>
-            <button type="button" class="btn-share" onclick="copyShare()">複製文字</button>
+            <button type="button" class="btn-share" onclick="trackEvent('download_png',{city:state.cityId});downloadCardPng()">下載圖卡</button>
+            <button type="button" class="btn-share" onclick="trackEvent('download_ics',{city:state.cityId});downloadIcs()">行事曆提醒</button>
+            <button type="button" class="btn-share" onclick="trackEvent('copy_share',{city:state.cityId});copyShare()">複製文字</button>
           </div>
-          <button type="button" id="pkPinBtn" class="btn-pk" onclick="pinAsPlanA()">鎖定為方案 A，與其他日期 PK 價差</button>
+          <button type="button" id="pkPinBtn" class="btn-pk" onclick="trackEvent('pk_pin',{city:state.cityId});pinAsPlanA()">鎖定為方案 A，與其他日期 PK 價差</button>
           <div id="copyMsg" class="copy-msg" aria-live="polite"></div>
         </div>
       </aside>
@@ -1094,7 +1094,7 @@
     </section>
 
     <footer class="footer">
-      <div>TWGOJK · EAST ASIA TRAVEL TIMING INDEX｜<a id="esimLink" href="#" target="_blank" rel="noopener noreferrer sponsored">日韓高速 eSIM 方案參考 →</a></div>
+      <div>TWGOJK · EAST ASIA TRAVEL TIMING INDEX｜<a href="/2027-holidays/">2027 台日韓連假總表</a>｜<a id="esimLink" href="#" target="_blank" rel="noopener noreferrer sponsored" onclick="trackEvent('click_esim',{city:state.cityId})">日韓高速 eSIM 方案參考 →</a></div>
       <div style="margin-top:10px;font-size:0.72rem;opacity:0.78;">
         熱門月曆直達：
         <a href="/tokyo-may/">東京5月</a> ·
@@ -1111,33 +1111,70 @@
 
   <script>
     // =========================================================================
-    // 1. AFFILIATE LINKS (替換你的 Agoda cid / Klook aid)
+    // 1. SINGLE MONETIZATION & ANALYTICS CONFIG (申請好帳號後只要改這裡，再跑 npm run build)
     // =========================================================================
+    const SITE_CONFIG = {
+      agodaCid: "",       // 填入 Agoda Partners CID，例如 "1923456"
+      klookAid: "",       // 填入 Klook Affiliate AID，例如 "56789"
+      tripAllianceId: "", // 填入 Trip.com Alliance ID（填入後「查詢航班」自動切為分潤連結）
+      tripSid: "",        // 填入 Trip.com SID
+      ga4Id: ""           // 填入 Google Analytics 4 評估 ID，例如 "G-XXXXXXXXXX"
+    };
+
+    // Auto-inject GA4 if ga4Id is provided
+    (function initAnalytics() {
+      if (!SITE_CONFIG.ga4Id) return;
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(SITE_CONFIG.ga4Id)}`;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", SITE_CONFIG.ga4Id);
+    })();
+
+    function trackEvent(eventName, params = {}) {
+      try {
+        if (typeof window.gtag === "function") {
+          window.gtag("event", eventName, params);
+        }
+      } catch {}
+    }
+
+    function withParam(base, key, val) {
+      if (!val) return base;
+      const u = new URL(base);
+      u.searchParams.set(key, val);
+      return u.toString();
+    }
+
     const LINKS = {
-      esim_jp: "https://www.klook.com/zh-TW/activity/109393-japan-esim-high-speed-internet-qr-code-voucher/?aid=YOUR_KLOOK_ID",
-      esim_kr: "https://www.klook.com/zh-TW/activity/109398-south-korea-esim-high-speed-internet-qr-code-voucher/?aid=YOUR_KLOOK_ID",
-      tokyo:    "https://www.agoda.com/zh-tw/city/tokyo-jp.html?cid=YOUR_AGODA_ID",
-      osaka:    "https://www.agoda.com/zh-tw/city/osaka-jp.html?cid=YOUR_AGODA_ID",
-      kyoto:    "https://www.agoda.com/zh-tw/city/kyoto-jp.html?cid=YOUR_AGODA_ID",
-      fukuoka:  "https://www.agoda.com/zh-tw/city/fukuoka-jp.html?cid=YOUR_AGODA_ID",
-      hokkaido: "https://www.agoda.com/zh-tw/city/sapporo-jp.html?cid=YOUR_AGODA_ID",
-      okinawa:  "https://www.agoda.com/zh-tw/city/okinawa-main-island-jp.html?cid=YOUR_AGODA_ID",
-      seoul:    "https://www.agoda.com/zh-tw/city/seoul-kr.html?cid=YOUR_AGODA_ID",
-      busan:    "https://www.agoda.com/zh-tw/city/busan-kr.html?cid=YOUR_AGODA_ID"
+      esim_jp: withParam("https://www.klook.com/zh-TW/activity/109393-japan-esim-high-speed-internet-qr-code-voucher/", "aid", SITE_CONFIG.klookAid),
+      esim_kr: withParam("https://www.klook.com/zh-TW/activity/109398-south-korea-esim-high-speed-internet-qr-code-voucher/", "aid", SITE_CONFIG.klookAid),
+      tokyo:    withParam("https://www.agoda.com/zh-tw/city/tokyo-jp.html", "cid", SITE_CONFIG.agodaCid),
+      osaka:    withParam("https://www.agoda.com/zh-tw/city/osaka-jp.html", "cid", SITE_CONFIG.agodaCid),
+      kyoto:    withParam("https://www.agoda.com/zh-tw/city/kyoto-jp.html", "cid", SITE_CONFIG.agodaCid),
+      fukuoka:  withParam("https://www.agoda.com/zh-tw/city/fukuoka-jp.html", "cid", SITE_CONFIG.agodaCid),
+      hokkaido: withParam("https://www.agoda.com/zh-tw/city/sapporo-jp.html", "cid", SITE_CONFIG.agodaCid),
+      okinawa:  withParam("https://www.agoda.com/zh-tw/city/okinawa-main-island-jp.html", "cid", SITE_CONFIG.agodaCid),
+      seoul:    withParam("https://www.agoda.com/zh-tw/city/seoul-kr.html", "cid", SITE_CONFIG.agodaCid),
+      busan:    withParam("https://www.agoda.com/zh-tw/city/busan-kr.html", "cid", SITE_CONFIG.agodaCid)
     };
 
     const MONTH_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
     // =========================================================================
-    // 2. 2027 TAIWAN HOLIDAY WINDOWS
+    // 2. 2027 TAIWAN OFFICIAL HOLIDAY WINDOWS (依行政院人事行政總處 116 年行事曆核對)
     // =========================================================================
     const LEAVE_HACKS = [
-      { label: "228 連休 4日",  start: "2027-02-26", end: "2027-03-01" },
-      { label: "清明 連休 9日", start: "2027-04-02", end: "2027-04-07" },
-      { label: "勞動 連休 5日", start: "2027-04-30", end: "2027-05-04" },
-      { label: "端午 連休 4日", start: "2027-06-09", end: "2027-06-13" },
-      { label: "中秋 連休 4日", start: "2027-09-15", end: "2027-09-19" },
-      { label: "雙十 連休 4日", start: "2027-10-08", end: "2027-10-12" }
+      { label: "春節 連休 7日", start: "2027-02-04", end: "2027-02-10" },
+      { label: "228 連休 3日",  start: "2027-02-27", end: "2027-03-01" },
+      { label: "清明 請3休9",   start: "2027-04-03", end: "2027-04-11" },
+      { label: "勞動 連休 3日", start: "2027-04-30", end: "2027-05-02" },
+      { label: "端午 請2休5",   start: "2027-06-05", end: "2027-06-09" },
+      { label: "中秋 請2休5",   start: "2027-09-11", end: "2027-09-15" },
+      { label: "雙十 連休 3日", start: "2027-10-09", end: "2027-10-11" }
     ];
 
     // =========================================================================
@@ -1264,29 +1301,36 @@
     }
 
     // =========================================================================
-    // 3. HOLIDAY DATABASE (JP / KR / TW)
+    // 3. VERIFIED HOLIDAY DATABASE (2027 JP / KR / TW 官方行事曆核對版)
     // =========================================================================
     const HOLIDAYS = [
+      // 日本 2027 官方祝日與大型連假
       { country: "JP", rec: true,  s: "12-29", e: "01-03", tag: "跨年",   name: "日本新年假期（多數個人店公休、房價高峰）", lvl: "red", boost: 0.9 },
-      { country: "JP", rec: true,  s: "04-29", e: "05-05", tag: "黃金週", name: "日本黃金週（全年人潮與旅宿最高峰）",       lvl: "red", boost: 1.1 },
-      { country: "JP", rec: true,  s: "08-13", e: "08-16", tag: "盂蘭盆", name: "日本盂蘭盆節（境內返鄉與旅遊高峰）",       lvl: "red", boost: 0.7 },
-      { country: "JP", rec: true,  s: "11-21", e: "11-24", tag: "三連休", name: "日本賞楓連假（熱門旅宿溢價顯著）",         lvl: "red", boost: 0.7 },
-      { country: "JP", rec: true,  s: "09-19", e: "09-23", tag: "白銀週", name: "日本白銀週連假（觀光區人潮增加）",         lvl: "yellow", boost: 0.4 },
-      { country: "JP", rec: true,  s: "11-01", e: "11-03", tag: "三連休", name: "日本文化之日連假",                         lvl: "yellow", boost: 0.35 },
-      { country: "JP", rec: false, s: "2027-01-09", e: "2027-01-11", tag: "三連休", name: "日本成人之日三連休",             lvl: "yellow", boost: 0.3 },
-      { country: "JP", rec: false, s: "2027-07-17", e: "2027-07-19", tag: "三連休", name: "日本海之日三連休",               lvl: "yellow", boost: 0.35 },
+      { country: "JP", rec: false, s: "2027-01-09", e: "2027-01-11", tag: "三連休", name: "日本成人之日三連休（1/9–1/11）", lvl: "yellow", boost: 0.3 },
+      { country: "JP", rec: false, s: "2027-03-20", e: "2027-03-22", tag: "三連休", name: "日本春分三連休（3/20–3/22，遇櫻花前夕）", lvl: "yellow", boost: 0.4 },
+      { country: "JP", rec: true,  s: "04-29", e: "05-05", tag: "黃金週", name: "日本黃金週（4/29–5/5，全年人潮與旅宿最高峰）", lvl: "red", boost: 1.1 },
+      { country: "JP", rec: false, s: "2027-07-17", e: "2027-07-19", tag: "三連休", name: "日本海之日三連休（7/17–7/19）", lvl: "yellow", boost: 0.35 },
+      { country: "JP", rec: true,  s: "08-13", e: "08-16", tag: "盂蘭盆", name: "日本盂蘭盆節（8/13–8/16，境內返鄉旅遊高峰）", lvl: "red", boost: 0.7 },
+      { country: "JP", rec: false, s: "2027-09-18", e: "2027-09-20", tag: "三連休", name: "日本敬老之日三連休（9/18–9/20）", lvl: "yellow", boost: 0.4 },
+      { country: "JP", rec: false, s: "2027-10-09", e: "2027-10-11", tag: "三連休", name: "日本體育之日三連休（10/9–10/11，與台灣國慶撞期）", lvl: "red", boost: 0.55 },
+      { country: "JP", rec: true,  s: "11-21", e: "11-23", tag: "賞楓假", name: "日本勤勞感謝連假（撞賞楓最高峰，房價極貴）", lvl: "red", boost: 0.7 },
 
-      { country: "KR", rec: false, s: "2027-02-06", e: "2027-02-09", tag: "韓春節", name: "韓國農曆新年（多數在地商家公休）", lvl: "red", boost: 0.7 },
+      // 韓國 2027 官方連假
+      { country: "KR", rec: false, s: "2027-02-06", e: "2027-02-09", tag: "韓春節", name: "韓國農曆新年（2/6–2/9，多數在地商家公休）", lvl: "red", boost: 0.7 },
       { country: "KR", rec: false, s: "2028-01-26", e: "2028-01-29", tag: "韓春節", name: "韓國農曆新年（多數在地商家公休）", lvl: "red", boost: 0.7 },
       { country: "KR", rec: false, s: "2026-09-24", e: "2026-09-26", tag: "韓中秋", name: "韓國中秋連假（在地餐飲大量店休）", lvl: "red", boost: 0.75 },
-      { country: "KR", rec: false, s: "2027-09-14", e: "2027-09-16", tag: "韓中秋", name: "韓國中秋連假（在地餐飲大量店休）", lvl: "red", boost: 0.75 },
-      { country: "KR", rec: true,  s: "05-01", e: "05-05", tag: "韓連假", name: "韓國五月連假",                             lvl: "yellow", boost: 0.4 },
-      { country: "KR", rec: true,  s: "10-03", e: "10-09", tag: "韓連假", name: "韓國十月連假週",                           lvl: "yellow", boost: 0.45 },
+      { country: "KR", rec: false, s: "2027-09-14", e: "2027-09-16", tag: "韓中秋", name: "韓國中秋連假（9/14–9/16，在地餐飲大量店休）", lvl: "red", boost: 0.75 },
+      { country: "KR", rec: true,  s: "05-01", e: "05-05", tag: "韓連假", name: "韓國五月連假", lvl: "yellow", boost: 0.4 },
+      { country: "KR", rec: true,  s: "10-03", e: "10-09", tag: "韓連假", name: "韓國開天／韓文節連假週", lvl: "yellow", boost: 0.45 },
 
-      { country: "TW", rec: false, s: "2027-02-05", e: "2027-02-11", tag: "台春節", name: "台灣農曆春節（台北出發機票高峰）", lvl: "red", boost: 0.45 },
-      { country: "TW", rec: false, s: "2027-02-27", e: "2027-03-01", tag: "228假",  name: "台灣 228 連假（機票微幅上揚）",   lvl: "yellow", boost: 0.25 },
-      { country: "TW", rec: true,  s: "04-02", e: "04-06", tag: "清明假", name: "台灣清明連假（機票需求高峰）",             lvl: "red", boost: 0.45 },
-      { country: "TW", rec: true,  s: "10-09", e: "10-11", tag: "國慶假", name: "台灣國慶連假（機票微幅上揚）",             lvl: "yellow", boost: 0.2 }
+      // 台灣 2027（民國 116 年）官方連假
+      { country: "TW", rec: false, s: "2027-02-04", e: "2027-02-10", tag: "台春節", name: "台灣農曆春節 7 日連假（2/4–2/10，機票全年最貴）", lvl: "red", boost: 0.45 },
+      { country: "TW", rec: false, s: "2027-02-27", e: "2027-03-01", tag: "228假",  name: "台灣 228 連假（2/27–3/1，機票微幅上揚）", lvl: "yellow", boost: 0.25 },
+      { country: "TW", rec: false, s: "2027-04-03", e: "2027-04-06", tag: "清明假", name: "台灣兒童清明 4 日連假（4/3–4/6，機票需求高峰）", lvl: "red", boost: 0.45 },
+      { country: "TW", rec: false, s: "2027-04-30", e: "2027-05-02", tag: "勞動假", name: "台灣勞動節 3 日連假（4/30–5/2，緊鄰日本黃金週）", lvl: "yellow", boost: 0.3 },
+      { country: "TW", rec: false, s: "2027-10-09", e: "2027-10-11", tag: "國慶假", name: "台灣國慶 3 日連假（10/9–10/11，撞日本體育三連休）", lvl: "yellow", boost: 0.25 },
+      { country: "TW", rec: false, s: "2027-10-23", e: "2027-10-25", tag: "光復假", name: "台灣光復節 3 日連假（10/23–10/25）", lvl: "yellow", boost: 0.2 },
+      { country: "TW", rec: false, s: "2027-12-24", e: "2027-12-26", tag: "聖誕假", name: "台灣行憲紀念日 3 日連假（12/24–12/26）", lvl: "yellow", boost: 0.25 }
     ];
 
     // =========================================================================
@@ -2072,8 +2116,8 @@
 
       const qAct = encodeURIComponent(`${city.name} 門票 體驗`);
       const qTour = encodeURIComponent(`${city.name} 一日遊`);
-      document.getElementById("klookActivityLink").href = `https://www.klook.com/zh-TW/search/result/?query=${qAct}&aid=YOUR_KLOOK_ID`;
-      document.getElementById("klookTourLink").href = `https://www.klook.com/zh-TW/search/result/?query=${qTour}&aid=YOUR_KLOOK_ID`;
+      document.getElementById("klookActivityLink").href = withParam(`https://www.klook.com/zh-TW/search/result/?query=${qAct}`, "aid", SITE_CONFIG.klookAid);
+      document.getElementById("klookTourLink").href = withParam(`https://www.klook.com/zh-TW/search/result/?query=${qTour}`, "aid", SITE_CONFIG.klookAid);
     }
 
     // =========================================================================
@@ -2414,8 +2458,20 @@
       const retStr = state.startStr === state.endStr
         ? fmtDate(new Date(parseDate(state.startStr).getTime() + 4 * 86400000))
         : state.endStr;
-      document.getElementById("flightBtn").href =
-        `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from TPE to ${city.iata} on ${state.startStr} through ${retStr}`)}`;
+      if (SITE_CONFIG.tripAllianceId) {
+        const tripUrl = new URL("https://tw.trip.com/flights/taipei-to-" + city.id + "/tickets-tpe-" + city.iata.toLowerCase());
+        tripUrl.searchParams.set("dcity", "tpe");
+        tripUrl.searchParams.set("acity", city.iata.toLowerCase());
+        tripUrl.searchParams.set("ddate", state.startStr);
+        tripUrl.searchParams.set("rdate", retStr);
+        tripUrl.searchParams.set("flighttype", "rt");
+        tripUrl.searchParams.set("Allianceid", SITE_CONFIG.tripAllianceId);
+        if (SITE_CONFIG.tripSid) tripUrl.searchParams.set("SID", SITE_CONFIG.tripSid);
+        document.getElementById("flightBtn").href = tripUrl.toString();
+      } else {
+        document.getElementById("flightBtn").href =
+          `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from TPE to ${city.iata} on ${state.startStr} through ${retStr}`)}`;
+      }
 
       document.getElementById("esimLink").href = city.country === "KR" ? LINKS.esim_kr : LINKS.esim_jp;
     }
@@ -2805,14 +2861,33 @@
   </script>
 
   
-  <section class="wrap" style="padding:0 22px 48px;font-size:0.82rem;color:rgba(26,26,24,0.68);line-height:1.85;">
-    <div style="border-top:1px solid rgba(26,26,24,0.12);padding-top:28px;max-width:780px;margin:0 auto;">
-      <h2 class="font-serif" style="font-size:1.05rem;color:#1A1A18;margin:0 0 10px;">2027 年 7 月釜山旅期摘要</h2>
-      <p style="margin:0 0 14px;">釜山 7 月平均氣溫落於 <strong>23–28°C</strong>（建議雨具必備），降雨機率約 <strong>48%</strong>，基準住宿約為平季 <strong>1.4 倍</strong>。當季限定看點：梅雨季降雨偏多。</p>
-      <div style="margin-bottom:8px;"><strong>釜山各月指南：</strong><a href="/busan-january/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山1月</a> · <a href="/busan-february/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山2月</a> · <a href="/busan-march/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山3月</a> · <a href="/busan-april/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山4月</a> · <a href="/busan-may/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山5月</a> · <a href="/busan-june/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山6月</a> · <a href="/busan-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山7月</a> · <a href="/busan-august/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山8月</a> · <a href="/busan-september/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山9月</a> · <a href="/busan-october/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山10月</a> · <a href="/busan-november/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山11月</a> · <a href="/busan-december/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山12月</a></div>
-      <div><strong>同月份其他日韓城市：</strong><a href="/tokyo-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">東京7月</a> · <a href="/osaka-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">大阪7月</a> · <a href="/kyoto-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">京都7月</a> · <a href="/fukuoka-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">福岡7月</a> · <a href="/hokkaido-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道7月</a> · <a href="/okinawa-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">沖繩7月</a> · <a href="/seoul-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">首爾7月</a> · <a href="/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">返回首頁</a></div>
+  <article class="wrap" style="padding:0 22px 56px;font-size:0.84rem;color:rgba(26,26,24,0.72);line-height:1.85;">
+    <div style="border-top:1px solid rgba(26,26,24,0.12);padding-top:32px;max-width:860px;margin:0 auto;">
+      <h2 class="font-serif" style="font-size:1.15rem;color:#1A1A18;margin:0 0 12px;">2027 年 7 月釜山旅遊完整避雷與行程摘要</h2>
+      <p style="margin:0 0 14px;">計畫在 <strong>2027 年 7 月</strong>前往韓國釜山自由行？本月歷史平均氣溫為 <strong>23–28°C</strong>（著裝建議：雨具必備），降雨機率約 <strong>48%</strong>，基準住宿水位約為平季 <strong>1.4 倍</strong>。當季限定看點：<strong>梅雨季降雨偏多</strong>。</p>
+      <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">一、2027 年 7 月台／韓國連假提醒</h3>
+      <p style="margin:0 0 14px;">本月份沒有重疊大型韓國或台灣國定連假，旅遊步調與房價相對平穩。</p>
+      <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">二、釜山 7 月必追限定與必遊景點</h3>
+      <ul style="margin:0 0 14px;padding-left:20px;">
+        <li><strong>海島渡假感</strong>：海雲台與廣安里海灘開放，滿滿海景酒吧與水上活動</li>
+        <li><strong>夜生活亮點</strong>：每週六廣安里大型無人機燈光秀＋The Bay 101 夜景</li>
+        <li><strong>雨天備案</strong>：7 月梅雨直接躲進新世界百貨、樂天 Outlet 與汗蒸幕</li>
+        <li><strong>必遊地標｜白淺灘文化村</strong>：韓國版聖托里尼，挑間海景咖啡廳吹冷氣看海</li>
+        <li><strong>必遊地標｜BUSAN X the SKY</strong>：99 樓全球最高星巴克，俯瞰整個海雲台海岸線</li>
+        <li><strong>必遊地標｜松島海上纜車</strong>：搭透明水晶車廂橫跨碧藍海灣</li>
+      </ul>
+      <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">三、釜山 7 月建議 3 日行程節奏</h3>
+      <ul style="margin:0 0 20px;padding-left:20px;">
+        <li><strong>D1</strong>：海雲台海灘 → X the SKY 99樓星巴克 → 夜間遊艇看煙火</li>
+        <li><strong>D2</strong>：白淺灘海景咖啡 → 松島海上纜車 → 札嘎其海鮮</li>
+        <li><strong>D3</strong>：新世界百貨＆Spa Land 吹冷氣 → 西面採買</li>
+      </ul>
+      <div style="padding-top:16px;border-top:1px dashed rgba(26,26,24,0.14);font-size:0.8rem;">
+        <div style="margin-bottom:8px;"><strong>釜山全年指南：</strong><a href="/busan-january/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山1月</a> · <a href="/busan-february/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山2月</a> · <a href="/busan-march/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山3月</a> · <a href="/busan-april/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山4月</a> · <a href="/busan-may/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山5月</a> · <a href="/busan-june/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山6月</a> · <a href="/busan-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山7月</a> · <a href="/busan-august/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山8月</a> · <a href="/busan-september/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山9月</a> · <a href="/busan-october/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山10月</a> · <a href="/busan-november/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山11月</a> · <a href="/busan-december/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山12月</a></div>
+        <div><strong>7 月其他日韓城市：</strong><a href="/tokyo-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">東京7月</a> · <a href="/osaka-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">大阪7月</a> · <a href="/kyoto-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">京都7月</a> · <a href="/fukuoka-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">福岡7月</a> · <a href="/hokkaido-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道7月</a> · <a href="/okinawa-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">沖繩7月</a> · <a href="/seoul-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">首爾7月</a> · <a href="/2027-holidays/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">2027連假總表</a> · <a href="/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">返回首頁</a></div>
+      </div>
     </div>
-  </section>
+  </article>
   <script>window.__DEFAULT_CITY__="busan";window.__DEFAULT_YEAR__=2027;window.__DEFAULT_MONTH__=6;</script>
 </body>
 </html>
