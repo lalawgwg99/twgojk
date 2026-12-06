@@ -887,6 +887,16 @@
     }
     .footer a { color: var(--ink-72); text-underline-offset: 4px; }
   </style>
+  <!-- Travelpayouts Drive 追蹤碼（Project 612675） -->
+  <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
+    (function () {
+        var script = document.createElement("script");
+        script.async = 1;
+        script.setAttribute("data-cmp-ab","2");
+        script.src = 'https://emrldtp.com/NjEyNjc1.js?t=612675';
+        document.head.appendChild(script);
+    })();
+  </script>
 </head>
 <body>
 
@@ -1119,7 +1129,9 @@
       klookAid: "",       // 填入 Klook Affiliate AID，例如 "56789"
       tripAllianceId: "", // 填入 Trip.com Alliance ID（填入後「查詢航班」自動切為分潤連結）
       tripSid: "",        // 填入 Trip.com SID
-      ga4Id: ""           // 填入 Google Analytics 4 評估 ID，例如 "G-XXXXXXXXXX"
+      ga4Id: "",          // 填入 Google Analytics 4 評估 ID，例如 "G-XXXXXXXXXX"
+      tpMarker: "817861", // Travelpayouts 帳號 marker
+      tpTrs: "612675"     // Travelpayouts Project ID（TWGoJK）
     };
 
     // Auto-inject GA4 if ga4Id is provided
@@ -1150,9 +1162,15 @@
       return u.toString();
     }
 
+    // Travelpayouts 分潤包裝（Klook campaign_id=137, p=4110；後台範例連結實測格式）
+    function tpKlook(dest) {
+      if (!SITE_CONFIG.tpMarker || !SITE_CONFIG.tpTrs) return dest;
+      return "https://tp.media/r?campaign_id=137&marker=" + SITE_CONFIG.tpMarker + "&p=4110&trs=" + SITE_CONFIG.tpTrs + "&u=" + encodeURIComponent(dest);
+    }
+
     const LINKS = {
-      esim_jp: withParam("https://www.klook.com/zh-TW/activity/109393-japan-esim-high-speed-internet-qr-code-voucher/", "aid", SITE_CONFIG.klookAid),
-      esim_kr: withParam("https://www.klook.com/zh-TW/activity/109398-south-korea-esim-high-speed-internet-qr-code-voucher/", "aid", SITE_CONFIG.klookAid),
+      esim_jp: tpKlook("https://www.klook.com/zh-TW/activity/109393-japan-esim-high-speed-internet-qr-code-voucher/"),
+      esim_kr: tpKlook("https://www.klook.com/zh-TW/activity/109398-south-korea-esim-high-speed-internet-qr-code-voucher/"),
       tokyo:    withParam("https://www.agoda.com/zh-tw/city/tokyo-jp.html", "cid", SITE_CONFIG.agodaCid),
       osaka:    withParam("https://www.agoda.com/zh-tw/city/osaka-jp.html", "cid", SITE_CONFIG.agodaCid),
       kyoto:    withParam("https://www.agoda.com/zh-tw/city/kyoto-jp.html", "cid", SITE_CONFIG.agodaCid),
@@ -2124,8 +2142,8 @@
 
       const qAct = encodeURIComponent(`${city.name} 門票 體驗`);
       const qTour = encodeURIComponent(`${city.name} 一日遊`);
-      document.getElementById("klookActivityLink").href = withParam(`https://www.klook.com/zh-TW/search/result/?query=${qAct}`, "aid", SITE_CONFIG.klookAid);
-      document.getElementById("klookTourLink").href = withParam(`https://www.klook.com/zh-TW/search/result/?query=${qTour}`, "aid", SITE_CONFIG.klookAid);
+      document.getElementById("klookActivityLink").href = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${qAct}`);
+      document.getElementById("klookTourLink").href = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${qTour}`);
     }
 
     // =========================================================================
