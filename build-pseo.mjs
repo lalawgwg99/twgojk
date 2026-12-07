@@ -28,10 +28,10 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  scriptMatch[1] + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey };",
+  scriptMatch[1] + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey };",
   sandbox
 );
-const { CITIES, SEASON_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey } = sandbox.__EXPORTS__;
+const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey } = sandbox.__EXPORTS__;
 
 function getHolidaysForMonth(country, year, monthIdx) {
   const mStart = new Date(year, monthIdx, 1);
@@ -76,7 +76,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     const pageUrl = `${SITE_URL}/${dirSlug}/`;
     const [low, high, rainPct, basePrice, wear, bonus] = city.m[mIdx];
     const sk = getSeasonKey(mIdx);
-    const guide = SEASON_GUIDES[cityId][sk];
+    const guide = (MONTH_GUIDES[cityId] && MONTH_GUIDES[cityId][mIdx]) || SEASON_GUIDES[cityId][sk];
     const monthHolidays = getHolidaysForMonth(city.country, TARGET_YEAR, mIdx);
 
     const pageTitle = `${TARGET_YEAR} ${city.name} ${mNum} 月旅遊避雷日曆｜連假、房價水位、必遊景點與 3 日行程｜TWGoJK`;
@@ -103,7 +103,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
         {
           "@type": "Question",
           "name": `${city.name} ${mNum} 月有哪些必遊景點與限定看點？`,
-          "acceptedAnswer": { "@type": "Answer", "text": `當季看點包含：${bonus}。推薦必訪：${guide.spots.map(s => s[0]).join("、")}。` }
+          "acceptedAnswer": { "@type": "Answer", "text": `當季看點包含：${bonus}。推薦必訪：${guide.spots.map(s => s[0]).join("、")}。${guide.note ? ` ${guide.note}` : ""}` }
         }
       ]
     };
@@ -128,6 +128,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">一、${TARGET_YEAR} 年 ${mNum} 月台／${countryLabel}連假提醒</h3>
       <p style="margin:0 0 14px;">${holidaySummary}</p>
       <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">二、${city.name} ${mNum} 月必追限定與必遊景點</h3>
+      ${guide.note ? `<p style="margin:0 0 10px;"><strong>${mNum} 月提醒：</strong>${guide.note}</p>` : ""}
       <ul style="margin:0 0 14px;padding-left:20px;">
         ${guide.highlights.map(([k, v]) => `<li><strong>${k}</strong>：${v}</li>`).join("\n        ")}
         ${guide.spots.map(([k, v]) => `<li><strong>必遊地標｜${k}</strong>：${v}</li>`).join("\n        ")}
