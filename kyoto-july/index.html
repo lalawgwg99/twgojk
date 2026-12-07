@@ -1079,7 +1079,7 @@
           </div>
           <div class="guide-foot">
             <a id="klookActivityLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link">查詢當地門票與特色體驗 →</a>
-            <div style="margin-top:8px;"><a id="kkdayActivityLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link">KKday 門票與體驗 →</a></div>
+            <div id="kkdayWrap" style="margin-top:8px;display:none;"><a id="kkdayActivityLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link">KKday 門票與體驗 →</a></div>
           </div>
         </article>
 
@@ -3574,6 +3574,7 @@
       const qTour = encodeURIComponent(`${city.name} 一日遊`);
       document.getElementById("klookActivityLink").href = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${qAct}`);
       document.getElementById("klookTourLink").href = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${qTour}`);
+      // KKday 追蹤網域 tw.kkday.com 於 2026-12-07 實測 NXDOMAIN（雙網路確認），暫隱藏連結，待平台修復或換連結後移除 display:none
       document.getElementById("kkdayActivityLink").href = city.country === "KR" ? LINKS.kkday_kr : LINKS.kkday_jp;
       const tocooWrap = document.getElementById("tocooWrap");
       if (city.country === "KR") { tocooWrap.style.display = "none"; } else { tocooWrap.style.display = ""; document.getElementById("tocooLink").href = LINKS.tocoo; }
