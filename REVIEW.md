@@ -39,7 +39,18 @@
 ---
 
 ## 二、圖片授權來源註記（P0-2）
-（待 P0-2 下載轉檔完成後填入 8 張 Unsplash Photo ID 與產出檔案大小）
+所有 8 張城市橫幅均取自 Unsplash（Unsplash License：可商用、免標註），已自架轉為 16:9 WebP（1200×675 與 640×360 兩版）：
+
+| 城市 | Unsplash Photo ID | 1200w WebP | 640w WebP |
+| :--- | :--- | :---: | :---: |
+| 東京 (`tokyo`) | `photo-1503899036084-c55cdd92da26` | 196 KB | 68 KB |
+| 大阪 (`osaka`) | `photo-1590559899731-a382839e5549` | 191 KB | 68 KB |
+| 京都 (`kyoto`) | `photo-1493976040374-85c8e12f0c0e` | 143 KB | 50 KB |
+| 福岡 (`fukuoka`) | `photo-1528360983277-13d401cdc186` | 90 KB | 41 KB |
+| 北海道 (`hokkaido`) | `photo-1551641506-ee5bf4cb45f1` | 180 KB | 68 KB |
+| 沖繩 (`okinawa`) | `photo-1507525428034-b723cf961d3e` | 57 KB | 20 KB |
+| 首爾 (`seoul`) | `photo-1538485399081-7191377e8241` | 99 KB | 44 KB |
+| 釜山 (`busan`) | `photo-1578637387939-43c525550085` | 37 KB | 14 KB |
 
 ---
 
