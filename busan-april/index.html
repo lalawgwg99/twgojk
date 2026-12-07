@@ -1079,6 +1079,7 @@
           </div>
           <div class="guide-foot">
             <a id="klookActivityLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link">查詢當地門票與特色體驗 →</a>
+            <div style="margin-top:8px;"><a id="kkdayActivityLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link">KKday 門票與體驗 →</a></div>
           </div>
         </article>
 
@@ -1090,6 +1091,7 @@
           </div>
           <div class="guide-foot">
             <a id="klookTourLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link">懶得轉車？看近郊一日遊 →</a>
+            <div id="tocooWrap" style="margin-top:8px;"><a id="tocooLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link">日本自駕租車比價 →</a></div>
           </div>
         </article>
       </div>
@@ -1105,7 +1107,7 @@
     </section>
 
     <footer class="footer">
-      <div>FUNGO365 · EAST ASIA TRAVEL TIMING INDEX｜<a href="/2027-holidays/">2027 台日韓連假總表</a>｜<a id="esimLink" href="#" target="_blank" rel="noopener noreferrer sponsored" onclick="trackEvent('click_esim',{city:state.cityId})">日韓高速 eSIM 方案參考 →</a></div>
+      <div>FUNGO365 · EAST ASIA TRAVEL TIMING INDEX｜<a href="/2027-holidays/">2027 台日韓連假總表</a>｜<a id="esimLink" href="#" target="_blank" rel="noopener noreferrer sponsored" onclick="trackEvent('click_esim',{city:state.cityId})">日韓高速 eSIM 方案參考 →</a>｜<a id="simoptLink" href="#" target="_blank" rel="noopener noreferrer sponsored" onclick="trackEvent('click_simopt',{city:state.cityId})">eSIM 方案比價（SimOptions）→</a></div>
       <div style="margin-top:10px;font-size:0.72rem;opacity:0.78;">本站部分連結為分潤連結，透過連結訂房或購票，本站可能獲得佣金，不影響你的價格。價格與匯率為估算參考，實際以訂購平台當下顯示為準。</div>
       <div style="margin-top:10px;font-size:0.72rem;opacity:0.78;">
         熱門月曆直達：
@@ -1172,6 +1174,12 @@
     const LINKS = {
       esim_jp: tpKlook("https://www.klook.com/zh-TW/activity/109393-japan-esim-high-speed-internet-qr-code-voucher/"),
       esim_kr: tpKlook("https://www.klook.com/zh-TW/activity/109398-south-korea-esim-high-speed-internet-qr-code-voucher/"),
+      // Affiliates.One 聯盟網（2026-12-07 開通：KKday / TOCOO / SimOptions）
+      kkday_jp: "https://tw.kkday.com/track/clicks/1809/c627c2bc9b0727d9ff89ec23d62e9e44256645c863b2a0f90164b00071401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.kkday.com%252Fzh-tw%252Fdestination%252Fjp-tokyo",
+      kkday_kr: "https://tw.kkday.com/track/clicks/1809/c627c2bc9b0727d9ff89ec23d62e9e44256645c863b2a0f90164b00071401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.kkday.com%252Fzh-tw%252Fdestination%252Fkr-seoul",
+      simopt_jp: "https://afftck.com/track/clicks/6425/c627c2bc9b0727d9ff89ec23d62e9e44256645c863b2a0f90164b00071401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.simoptions.com%252Fzh%252Fesim-japan%252F",
+      simopt_kr: "https://afftck.com/track/clicks/6425/c627c2bc9b0727d9ff89ec23d62e9e44256645c863b2a0f90164b00071401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.simoptions.com%252Fzh%252Fesim-south-korea%252F",
+      tocoo: "https://affone.site/track/clicks/9197/c627c2bc9b0727d9ff89ec23d62e9e44256645c863b2a0f90164b00071401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww2.tocoo.jp%252Fcn%252F",
       tokyo:    withParam("https://www.agoda.com/zh-tw/city/tokyo-jp.html", "cid", SITE_CONFIG.agodaCid),
       osaka:    withParam("https://www.agoda.com/zh-tw/city/osaka-jp.html", "cid", SITE_CONFIG.agodaCid),
       kyoto:    withParam("https://www.agoda.com/zh-tw/city/kyoto-jp.html", "cid", SITE_CONFIG.agodaCid),
@@ -3566,6 +3574,9 @@
       const qTour = encodeURIComponent(`${city.name} 一日遊`);
       document.getElementById("klookActivityLink").href = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${qAct}`);
       document.getElementById("klookTourLink").href = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${qTour}`);
+      document.getElementById("kkdayActivityLink").href = city.country === "KR" ? LINKS.kkday_kr : LINKS.kkday_jp;
+      const tocooWrap = document.getElementById("tocooWrap");
+      if (city.country === "KR") { tocooWrap.style.display = "none"; } else { tocooWrap.style.display = ""; document.getElementById("tocooLink").href = LINKS.tocoo; }
     }
 
     // =========================================================================
@@ -3922,6 +3933,7 @@
       }
 
       document.getElementById("esimLink").href = city.country === "KR" ? LINKS.esim_kr : LINKS.esim_jp;
+      document.getElementById("simoptLink").href = city.country === "KR" ? LINKS.simopt_kr : LINKS.simopt_jp;
     }
 
     function renderCompare() {
