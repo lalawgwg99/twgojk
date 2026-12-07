@@ -214,6 +214,7 @@ const holidaysHtml = `<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="uzIEgHhX5gjLepmAdURqjD2dY5Izp80ZyjIs9dw4qco" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2027 台灣×日本×韓國 連假避雷總表與請假攻略（116年行事曆）｜TWGoJK</title>
   <meta name="description" content="完整核對 2027（民國 116 年）台灣、日本、韓國官方連假！一眼看穿哪些台灣連假會撞日本黃金週、韓國中秋與日本三連休，附請假攻略與月曆連結。" />
@@ -224,6 +225,14 @@ const holidaysHtml = `<!DOCTYPE html>
   <meta property="og:image" content="${SITE_URL}/og-cover.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">${JSON.stringify(holidaysFaq)}</script>
+  <script data-noptimize="1" data-cfasync="false" data-wpfc-render="false">
+    (function () {
+      var script = document.createElement("script");
+      script.async = 1;
+      script.src = 'https://emrldtp.com/NjEyNjc1.js?t=612675';
+      document.head.appendChild(script);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
