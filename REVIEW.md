@@ -55,4 +55,27 @@
 ---
 
 ## 三、驗收結果
-（待三項 commit 完成後逐項驗證並打勾）
+
+### P0-3｜補齊分潤點擊事件（commit `ef0fb82`）
+- [x] `klookActivityLink`（`click_klook`, `placement: 'activity'`）、`klookTourLink`（`click_klook`, `placement: 'tour'`）、`kkdayActivityLink`（`click_kkday`）、`tocooLink`（`click_tocoo`）均已補上 `onclick="trackEvent(...)"`。
+- [x] `grep` 驗證全站連結 `href` 與分潤碼未更動（`tpMarker 817861`、`tpTrs 612675`、`campaign_id=137`、`p=4110`、`affclk`、`afftkr`、`abzcoupon` 原封保留）。
+- [ ] **未驗證事項**：未於線上 GA4 DebugView 實點驗證（本機無 GA4 權限；已確認 `trackEvent` 呼叫 `window.gtag("event", ...)` 與既有 `click_hotel`／`click_flight` 完全一致，請 Muse 上線後以 DebugView 或 `dataLayer` 抽查）。
+
+### P0-2｜圖片自架＋響應式 WebP（commit `d65ecfb`）
+- [x] 8 城橫幅轉存 `/assets/cities/<city>-1200.webp` 與 `<city>-640.webp` 共 16 檔。
+- [x] `<img id="cityBannerImg">` 補上 `width="1200" height="675"`、`srcset`、`sizes="(max-width: 879px) 100vw, 420px"`、`fetchpriority="high"`、`decoding="async"`，96 子頁預載各自城市 WebP。
+- [x] `Select-String` 確認 `index.html` 與子頁 `images.unsplash.com` 引用數為 `0`。
+- [x] 本機 HTTP 200 驗證 `/assets/cities/tokyo-1200.webp`、`/assets/cities/kyoto-640.webp`。
+
+### P0-1｜資產外置（commit `cbb1c59`）
+- [x] 抽出 `/assets/app.css`（24 KB）與 `/assets/app.js`（136 KB），由 `build-pseo.mjs` 自動計算 SHA-256 前 8 碼產出 `/assets/app.56a52209.css` 與 `/assets/app.03f358a3.js`。
+- [x] 初始化時機：`<script src="/assets/app.<hash>.js" defer></script>` 置於 `</body>` 尾端、`<!-- DEFAULT_INIT -->` 之後，確保同步的 `window.__DEFAULT_CITY__`/`__DEFAULT_MONTH__` 先執行，再由 `defer` 腳本註冊 `DOMContentLoaded` 初始化。
+- [x] `npm run build` 成功產出 96 子頁＋`/2027-holidays/`＋`sitemap.xml`（98 URLs）＋`robots.txt`。
+- [x] `node --check assets/app.js` 語法檢查通過。
+- [x] HTML 體積驗收：`index.html` 降至 **14.3 KB**、`tokyo-may/index.html` 降至 **21.0 KB**（遠低於 60 KB 門檻）。
+- [ ] **未驗證事項**：
+  - 本機 Chrome headless 截圖指令未成功寫出 PNG，390px 手機版與 1280px 桌面版視覺截圖請由 Muse 於 Cloudflare Preview 預覽網址核實。
+  - 本機未跑 Lighthouse CLI 實測 LCP 分數（請合併後對 `fungo365.com` 跑 PageSpeed Insights 確認 LCP 為自架 WebP）。
+
+### 少框規格檢查
+- 本次 P0 未新增任何卡片外框，完全沿用 `982c737` 去框後的 CSS 規則。
