@@ -1,0 +1,16 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+
+/assets/app.*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/app.*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/cities/*
+  Cache-Control: public, max-age=2592000
+
+/og-cover.png
+  Cache-Control: public, max-age=2592000
