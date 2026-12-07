@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import crypto from "node:crypto";
 
 // ============================================================================
 // CONFIGURATION (換自訂網域時，只需改這一行或傳入環境變數 SITE_URL 再執行 npm run build)
@@ -13,12 +14,32 @@ const MONTH_SLUGS = [
   "july", "august", "september", "october", "november", "december"
 ];
 
-const template = fs.readFileSync(path.resolve("index.html"), "utf8");
+// ============================================================================
+// 0. HASHED EXTERNAL ASSETS (Single Source of Truth: assets/app.css & assets/app.js)
+// ============================================================================
+const assetsDir = path.resolve("assets");
+const cssSrc = fs.readFileSync(path.join(assetsDir, "app.css"), "utf8");
+const jsSrc = fs.readFileSync(path.join(assetsDir, "app.js"), "utf8");
+// 正規化換行後再 hash，避免 Windows(CRLF)/Linux(LF) 算出不同檔名造成全站 churn
+const cssHash = crypto.createHash("sha256").update(cssSrc.replace(/\r\n/g, "\n")).digest("hex").slice(0, 8);
+const jsHash = crypto.createHash("sha256").update(jsSrc.replace(/\r\n/g, "\n")).digest("hex").slice(0, 8);
+const cssFile = `app.${cssHash}.css`;
+const jsFile = `app.${jsHash}.js`;
 
-// Single Source of Truth: extract CITIES, SEASON_GUIDES, HOLIDAYS directly from index.html
-const scriptMatch = template.match(/<script>([\s\S]*?)<\/script>/);
-if (!scriptMatch) throw new Error("Cannot find main <script> in index.html");
+for (const f of fs.readdirSync(assetsDir)) {
+  if (/^app\.[0-9a-f]{8}\.(css|js)$/.test(f) && f !== cssFile && f !== jsFile) {
+    fs.unlinkSync(path.join(assetsDir, f));
+  }
+}
+fs.writeFileSync(path.join(assetsDir, cssFile), cssSrc, "utf8");
+fs.writeFileSync(path.join(assetsDir, jsFile), jsSrc, "utf8");
 
+let template = fs.readFileSync(path.resolve("index.html"), "utf8")
+  .replace(/\/assets\/app\.[0-9a-f]{8}\.css/g, `/assets/${cssFile}`)
+  .replace(/\/assets\/app\.[0-9a-f]{8}\.js/g, `/assets/${jsFile}`);
+fs.writeFileSync(path.resolve("index.html"), template, "utf8");
+
+// Single Source of Truth: extract CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS directly from assets/app.js
 const sandbox = {
   window: { addEventListener: () => {}, location: { host: "fungo365.com", href: SITE_URL, search: "" }, history: { replaceState: () => {} } },
   document: { getElementById: () => null, createElement: () => ({}), head: { appendChild: () => {} } },
@@ -28,7 +49,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  scriptMatch[1] + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey };",
+  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey };",
   sandbox
 );
 const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey } = sandbox.__EXPORTS__;
@@ -153,6 +174,9 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${pageTitle}" />`)
       .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${pageDesc}" />`)
       .replace(/<meta property="og:image" content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${SITE_URL}/og-cover.png" />`)
+      .replace(/src="\/assets\/cities\/tokyo-1200\.webp"/, `src="${city.photo}"`)
+      .replace(/srcset="\/assets\/cities\/tokyo-640\.webp 640w, \/assets\/cities\/tokyo-1200\.webp 1200w"/, `srcset="${city.photo640} 640w, ${city.photo} 1200w"`)
+      .replace(/alt="東京城市實景"/, `alt="${city.name}城市實景"`)
       .replace("<!-- SEO_HEAD -->", seoHead)
       .replace("<!-- SEO_CONTENT -->", seoContent)
       .replace("<!-- DEFAULT_INIT -->", defaultInit);
