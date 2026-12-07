@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1A1A18" />
   <meta name="robots" content="noindex" />
   <title>找不到這個頁面（404）｜FunGo365 日韓旅期指數</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -34,12 +39,16 @@
     }
     @media (min-width: 640px) { .wrap { padding: 72px 32px 84px; } }
     .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       font-family: 'DM Mono', monospace;
       font-size: 0.75rem;
       letter-spacing: 0.18em;
       color: var(--ink-48);
       margin-bottom: 12px;
     }
+    .brand-icon { width: 26px; height: 26px; border-radius: 7px; flex: none; }
     .code {
       font-family: 'DM Mono', monospace;
       font-size: clamp(2.8rem, 8vw, 4rem);
@@ -118,7 +127,7 @@
 </head>
 <body>
   <main class="wrap">
-    <div class="eyebrow">FUNGO365 · EAST ASIA TRAVEL TIMING INDEX</div>
+    <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · EAST ASIA TRAVEL TIMING INDEX</div>
     <div class="code">404</div>
     <h1>這個頁面已經搬家或不存在</h1>
     <p>可能網址拼錯，或舊連結已更新。直接回首頁開月曆，或點下方 2027 熱門旅期直達。</p>

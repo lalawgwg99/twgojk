@@ -261,6 +261,11 @@ const holidaysHtml = `<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="google-site-verification" content="uzIEgHhX5gjLepmAdURqjD2dY5Izp80ZyjIs9dw4qco" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1A1A18" />
   <title>2027 台灣×日本×韓國 連假避雷總表與請假攻略（116年行事曆）｜FunGo365</title>
   <meta name="description" content="完整核對 2027（民國 116 年）台灣、日本、韓國官方連假！一眼看穿哪些台灣連假會撞日本黃金週、韓國中秋與日本三連休，附請假攻略與月曆連結。" />
   <link rel="canonical" href="${holidaysPageUrl}" />
@@ -321,7 +326,7 @@ const holidaysHtml = `<!DOCTYPE html>
 <body>
   <div class="wrap">
     <header class="header">
-      <div class="eyebrow">FUNGO365 · 2027 OFFICIAL HOLIDAY CROSS-CHECK</div>
+      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · 2027 OFFICIAL HOLIDAY CROSS-CHECK</div>
       <h1><span class="seg">2027 台・日・韓</span> <span class="seg">連假避雷總表</span></h1>
       <p class="sub">依行政院人事行政總處 116 年行事曆與日韓官方祝日核對（全年無補班日）</p>
       <a href="/" class="back-btn">← 開啟互動月曆挑最佳出發日</a>
@@ -455,6 +460,11 @@ for (const [cityId, city] of Object.entries(CITIES)) {
   <meta charset="UTF-8" />
   <meta name="google-site-verification" content="uzIEgHhX5gjLepmAdURqjD2dY5Izp80ZyjIs9dw4qco" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1A1A18" />
   <title>${hubTitle}</title>
   <meta name="description" content="${hubDesc}" />
   <link rel="canonical" href="${hubUrl}" />
@@ -530,7 +540,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     </nav>
 
     <header class="hero">
-      <div class="eyebrow">FUNGO365 · ${city.en} · ${TARGET_YEAR} ANNUAL INDEX</div>
+      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · ${city.en} · ${TARGET_YEAR} ANNUAL INDEX</div>
       <h1>${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 月旅期總表</h1>
       <p class="hero-sub">依據 FunGo365 全年住宿基準倍率、歷史氣候與當地連假模型整理，一眼挑出${city.name}全年性價比最高的出發月份。</p>
       <div class="focus-row">

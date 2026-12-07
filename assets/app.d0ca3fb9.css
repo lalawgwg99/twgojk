@@ -60,6 +60,9 @@
       border-bottom: 1px solid var(--ink-12);
     }
     .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       font-family: 'DM Mono', monospace;
       font-size: 0.72rem;
       letter-spacing: 0.22em;
@@ -67,6 +70,7 @@
       color: var(--ink-48);
       margin-bottom: 10px;
     }
+    .brand-icon { width: 26px; height: 26px; border-radius: 7px; flex: none; }
     .title {
       font-family: 'Noto Serif TC', serif;
       font-size: clamp(1.65rem, 3.8vw, 2.25rem);
