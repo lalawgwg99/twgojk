@@ -129,7 +129,17 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       ]
     };
 
-    const seoHead = `<script type="application/ld+json">${JSON.stringify(faqJson)}</script>`;
+    const breadcrumbJson = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首頁", "item": `${SITE_URL}/` },
+        { "@type": "ListItem", "position": 2, "name": `${city.name} ${TARGET_YEAR} 全年旅期`, "item": `${SITE_URL}/${cityId}/` },
+        { "@type": "ListItem", "position": 3, "name": `${city.name} ${mNum} 月`, "item": pageUrl }
+      ]
+    };
+
+    const seoHead = `<script type="application/ld+json">${JSON.stringify(faqJson)}</script>\n  <script type="application/ld+json">${JSON.stringify(breadcrumbJson)}</script>`;
 
     const monthLinks = MONTH_SLUGS.map((slug, idx) =>
       `<a href="/${cityId}-${slug}/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">${city.name}${idx + 1}月</a>`
@@ -159,7 +169,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
         ${guide.itinerary.map(([d, v]) => `<li><strong>${d}</strong>：${v}</li>`).join("\n        ")}
       </ul>
       <div style="padding-top:16px;border-top:1px dashed rgba(26,26,24,0.14);font-size:0.8rem;">
-        <div style="margin-bottom:8px;"><strong>${city.name}全年指南：</strong>${monthLinks}</div>
+        <div style="margin-bottom:8px;"><strong>${city.name}全年指南：</strong><a href="/${cityId}/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">${city.name}全年總覽</a> · ${monthLinks}</div>
         <div><strong>${mNum} 月其他日韓城市：</strong>${otherCityLinks} · <a href="/2027-holidays/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">2027連假總表</a> · <a href="/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">返回首頁</a></div>
       </div>
     </div>
@@ -168,6 +178,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     const defaultInit = `<script>window.__DEFAULT_CITY__="${cityId}";window.__DEFAULT_YEAR__=${TARGET_YEAR};window.__DEFAULT_MONTH__=${mIdx};</script>`;
 
     let html = template
+      .replace(/<!-- HOME_SCHEMA_START -->[\s\S]*?<!-- HOME_SCHEMA_END -->\s*/, "")
       .replace(/<title>[\s\S]*?<\/title>/, `<title>${pageTitle}</title>`)
       .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${pageDesc}" />`)
       .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${pageUrl}" />`)
@@ -235,6 +246,15 @@ const holidaysFaq = {
   ]
 };
 
+const holidaysBreadcrumb = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首頁", "item": `${SITE_URL}/` },
+    { "@type": "ListItem", "position": 2, "name": "2027 台日韓連假避雷總表", "item": holidaysPageUrl }
+  ]
+};
+
 const holidaysHtml = `<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
@@ -250,6 +270,7 @@ const holidaysHtml = `<!DOCTYPE html>
   <meta property="og:image" content="${SITE_URL}/og-cover.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">${JSON.stringify(holidaysFaq)}</script>
+  <script type="application/ld+json">${JSON.stringify(holidaysBreadcrumb)}</script>
   <script data-noptimize="1" data-cfasync="false" data-wpfc-render="false">
     (function () {
       var script = document.createElement("script");
@@ -367,7 +388,224 @@ fs.mkdirSync(holDir, { recursive: true });
 fs.writeFileSync(path.join(holDir, "index.html"), holidaysHtml, "utf8");
 
 // ============================================================================
-// 3. GENERATE SITEMAP.XML (98 URLs) & ROBOTS.TXT
+// 2B. GENERATE 8 CITY HUB PAGES: /<city>/index.html (P1-2 + P1-1)
+// ============================================================================
+let hubCount = 0;
+for (const [cityId, city] of Object.entries(CITIES)) {
+  const countryLabel = city.country === "JP" ? "日本" : "韓國";
+  const hubUrl = `${SITE_URL}/${cityId}/`;
+
+  const monthData = city.m.map(([low, high, rainPct, basePrice, wear, bonus], idx) => {
+    const level = basePrice >= 1.9 ? "red" : ((basePrice >= 1.5 || rainPct >= 42 || high >= 33) ? "yellow" : "green");
+    const levelLabel = level === "red" ? "高峰警戒" : (level === "yellow" ? "季節常態" : "最佳窗口");
+    return { idx, mNum: idx + 1, slug: MONTH_SLUGS[idx], low, high, rainPct, basePrice, wear, bonus, level, levelLabel };
+  });
+
+  // Dynamically compute best 3 months, peak 2 months, min/max stats from CITIES data
+  const best3 = [...monthData].sort((a, b) => a.basePrice - b.basePrice || a.rainPct - b.rainPct).slice(0, 3);
+  const peak2 = [...monthData].sort((a, b) => b.basePrice - a.basePrice || b.rainPct - a.rainPct).slice(0, 2);
+  const minPrice = best3[0].basePrice;
+  const maxPrice = peak2[0].basePrice;
+  const coldest = [...monthData].sort((a, b) => a.low - b.low)[0];
+  const hottest = [...monthData].sort((a, b) => b.high - a.high)[0];
+  const wettest = [...monthData].sort((a, b) => b.rainPct - a.rainPct)[0];
+
+  const hubTitle = `${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 月房價倍數、氣溫與避雷總表｜FunGo365`;
+  const hubDesc = `${TARGET_YEAR} ${countryLabel}${city.name}全年旅期指南：最划算月份為 ${best3.map(x => `${x.mNum}月（${x.basePrice}x）`).join("、")}，最貴高峰為 ${peak2.map(x => `${x.mNum}月（${x.basePrice}x）`).join("、")}。一次看完 12 個月房價倍數、氣溫降雨與連假避雷。`;
+
+  const hubFaq = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": `${TARGET_YEAR} 年去${city.name}幾月最便宜、CP 值最高？`,
+        "acceptedAnswer": { "@type": "Answer", "text": `依 FunGo365 全年倍率模型，${city.name}最划算的前 3 個月份為 ${best3.map(x => `${x.mNum}月（基準住宿 ${x.basePrice} 倍、降雨率 ${x.rainPct}%）`).join("、")}，最低約平季 ${minPrice} 倍。` }
+      },
+      {
+        "@type": "Question",
+        "name": `${TARGET_YEAR} 年去${city.name}哪幾個月房價最貴、最容易人擠人？`,
+        "acceptedAnswer": { "@type": "Answer", "text": `${city.name}全年住宿最高峰落在 ${peak2.map(x => `${x.mNum}月（約平季 ${x.basePrice} 倍，${x.bonus}）`).join("與")}，最高達基準 ${maxPrice} 倍；若疊加當地大型連假溢價會更高。` }
+      },
+      {
+        "@type": "Question",
+        "name": `${city.name}全年氣溫與雨季怎麼避開？`,
+        "acceptedAnswer": { "@type": "Answer", "text": `${city.name}最冷月份為 ${coldest.mNum} 月（${coldest.low}–${coldest.high}°C），最熱為 ${hottest.mNum} 月（${hottest.low}–${hottest.high}°C），降雨機率最高落在 ${wettest.mNum} 月（約 ${wettest.rainPct}%）。` }
+      }
+    ]
+  };
+
+  const hubBreadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "首頁", "item": `${SITE_URL}/` },
+      { "@type": "ListItem", "position": 2, "name": `${city.name} ${TARGET_YEAR} 全年旅期`, "item": hubUrl }
+    ]
+  };
+
+  const otherHubs = Object.entries(CITIES)
+    .filter(([id]) => id !== cityId)
+    .map(([id, c]) => `<a class="link" href="/${id}/">${c.name}全年</a>`)
+    .join(" · ");
+
+  const hubHtml = `<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="uzIEgHhX5gjLepmAdURqjD2dY5Izp80ZyjIs9dw4qco" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${hubTitle}</title>
+  <meta name="description" content="${hubDesc}" />
+  <link rel="canonical" href="${hubUrl}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="${hubTitle}" />
+  <meta property="og:description" content="${hubDesc}" />
+  <meta property="og:url" content="${hubUrl}" />
+  <meta property="og:image" content="${SITE_URL}/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">${JSON.stringify(hubFaq)}</script>
+  <script type="application/ld+json">${JSON.stringify(hubBreadcrumb)}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHX7DJHBJK"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YHX7DJHBJK');</script>
+  <script data-noptimize="1" data-cfasync="false" data-wpfc-render="false">
+    (function () {
+      var script = document.createElement("script");
+      script.async = 1;
+      script.src = 'https://emrldtp.com/NjEyNjc1.js?t=612675';
+      document.head.appendChild(script);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --paper:#F5F2EB; --surface:#FDFCF9; --ink:#1A1A18; --ink-72:rgba(26,26,24,0.72); --ink-48:rgba(26,26,24,0.48); --ink-14:rgba(26,26,24,0.14); --opt-bg:#E5EFE8; --opt-ink:#1D5233; --std-bg:#F6EFE0; --std-ink:#7D5410; --peak-bg:#F6E3DF; --peak-ink:#9E382A; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans TC',sans-serif; font-size:16px; line-height:1.7; letter-spacing:0.03em; }
+    .wrap { max-width:960px; margin:0 auto; padding:0 16px; }
+    @media (min-width:768px) { .wrap { padding:0 36px; } }
+    .crumb { padding:24px 0 12px; font-size:0.8rem; color:var(--ink-48); }
+    .crumb a { color:var(--ink-72); text-decoration:underline; text-underline-offset:4px; }
+    .hero { padding:12px 0 32px; border-bottom:1px solid var(--ink-14); }
+    .eyebrow { font-family:'DM Mono',monospace; font-size:0.72rem; letter-spacing:0.18em; color:var(--ink-48); margin-bottom:8px; }
+    h1 { font-family:'Noto Serif TC',serif; font-size:clamp(1.65rem,4vw,2.2rem); margin:0 0 12px; line-height:1.35; letter-spacing:0.04em; }
+    .hero-sub { color:var(--ink-72); font-size:0.94rem; margin:0 0 22px; max-width:680px; }
+    .focus-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 32px; margin-bottom:22px; }
+    .focus-num { font-family:'DM Mono',monospace; font-size:clamp(2.6rem,7vw,3.4rem); font-weight:500; line-height:1.05; color:var(--opt-ink); }
+    .focus-meta { font-size:0.88rem; color:var(--ink-72); }
+    .cta-btn { display:inline-flex; align-items:center; min-height:44px; padding:0 22px; background:var(--ink); color:var(--surface); text-decoration:none; border-radius:4px; font-size:0.88rem; letter-spacing:0.06em; }
+    .cta-btn:hover { opacity:0.86; }
+    .sec { padding:32px 0 8px; border-bottom:1px solid var(--ink-14); }
+    h2 { font-family:'Noto Serif TC',serif; font-size:1.2rem; margin:0 0 16px; letter-spacing:0.05em; }
+    .top3-list { list-style:none; margin:0 0 24px; padding:0; }
+    .top3-list li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px 16px; padding:14px 0; border-bottom:1px solid var(--ink-14); }
+    .top3-list li:last-child { border-bottom:none; }
+    table { width:100%; border-collapse:collapse; text-align:left; font-size:0.88rem; margin-bottom:24px; }
+    th { font-weight:500; font-size:0.76rem; color:var(--ink-48); padding:0 12px 12px 0; border-bottom:1px solid var(--ink-14); }
+    td { padding:14px 12px 14px 0; border-bottom:1px solid var(--ink-14); vertical-align:middle; }
+    @media (max-width:640px) {
+      table, tbody, tr, td { display:block; width:100%; }
+      thead { display:none; }
+      tr { padding:14px 0 12px; border-bottom:1px solid var(--ink-14); }
+      td { border:none; padding:2px 0; }
+      td .link { display:inline-flex; align-items:center; min-height:44px; }
+    }
+    .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.74rem; font-weight:500; }
+    .p-green { background:var(--opt-bg); color:var(--opt-ink); }
+    .p-yellow { background:var(--std-bg); color:var(--std-ink); }
+    .p-red { background:var(--peak-bg); color:var(--peak-ink); }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
+    .faq-item:last-child { border-bottom:none; }
+    .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
+    .faq-a { margin:0; font-size:0.88rem; color:var(--ink-72); }
+    .footer { padding:28px 0 44px; font-size:0.78rem; color:var(--ink-48); line-height:1.9; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="crumb" aria-label="麵包屑導覽">
+      <a href="/">首頁</a> / <span>${city.name} ${TARGET_YEAR} 全年旅期</span>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow">FUNGO365 · ${city.en} · ${TARGET_YEAR} ANNUAL INDEX</div>
+      <h1>${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 月旅期總表</h1>
+      <p class="hero-sub">依據 FunGo365 全年住宿基準倍率、歷史氣候與當地連假模型整理，一眼挑出${city.name}全年性價比最高的出發月份。</p>
+      <div class="focus-row">
+        <div class="focus-num">${minPrice}x</div>
+        <div class="focus-meta">全年最低基準房價倍率（${best3[0].mNum} 月）｜最高峰 ${peak2[0].mNum} 月達 ${maxPrice}x</div>
+      </div>
+      <a href="/?city=${cityId}" class="cta-btn">開啟 ${city.name} 互動避雷月曆 →</a>
+    </header>
+
+    <section class="sec" aria-label="最佳 3 個月推薦">
+      <h2>${TARGET_YEAR} ${city.name}最推薦的 3 個月份</h2>
+      <ul class="top3-list">
+        ${best3.map((x, i) => `
+        <li>
+          <div>
+            <strong>0${i + 1} · ${city.name} ${x.mNum} 月</strong>
+            <span class="pill p-${x.level}" style="margin-left:8px;">${x.levelLabel}</span>
+            <div style="font-size:0.85rem;color:var(--ink-72);margin-top:4px;">基準住宿 ${x.basePrice}x · 氣溫 ${x.low}–${x.high}°C · 降雨率 ${x.rainPct}%｜${x.bonus}</div>
+          </div>
+          <a class="link" href="/${cityId}-${x.slug}/" style="min-height:44px;display:inline-flex;align-items:center;">看 ${x.mNum} 月詳細月曆 →</a>
+        </li>`).join("")}
+      </ul>
+    </section>
+
+    <section class="sec" aria-label="全年 12 月對照表">
+      <h2>${city.name} 1–12 月房價倍數與氣候對照</h2>
+      <table>
+        <thead>
+          <tr><th>月份</th><th>旅期水位</th><th>基準房價</th><th>平均氣溫</th><th>降雨率</th><th>當季看點</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          ${monthData.map(x => `
+          <tr>
+            <td><strong>${x.mNum} 月</strong></td>
+            <td><span class="pill p-${x.level}">${x.levelLabel}</span></td>
+            <td style="font-family:'DM Mono',monospace;">${x.basePrice}x</td>
+            <td style="font-family:'DM Mono',monospace;">${x.low}–${x.high}°C</td>
+            <td style="font-family:'DM Mono',monospace;">${x.rainPct}%</td>
+            <td>${x.bonus}</td>
+            <td><a class="link" href="/${cityId}-${x.slug}/">看月曆 →</a></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="sec" aria-label="常見問題">
+      <h2>${city.name}旅遊規劃常見問題</h2>
+      ${hubFaq.mainEntity.map(q => `
+      <div class="faq-item">
+        <p class="faq-q">${q.name}</p>
+        <p class="faq-a">${q.acceptedAnswer.text}</p>
+      </div>`).join("")}
+    </section>
+
+    <footer class="footer">
+      <div><strong>其他日韓城市全年總覽：</strong>${otherHubs}</div>
+      <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+    </footer>
+  </div>
+  <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
+  <script>var ConverlyCustomData = {channelId: null};</script>
+  <script async defer src="https://cdn.adotone.com/production/adlinks/4ea56ffe4bad67dafd901913775122aea1146c6fa54272db72d29a95b0e9190f.js"></script>
+</body>
+</html>
+`;
+
+  const hubDir = path.resolve(cityId);
+  fs.mkdirSync(hubDir, { recursive: true });
+  fs.writeFileSync(path.join(hubDir, "index.html"), hubHtml, "utf8");
+  urls.push(hubUrl);
+  hubCount++;
+}
+
+// ============================================================================
+// 3. GENERATE SITEMAP.XML (106 URLs) & ROBOTS.TXT
 // ============================================================================
 const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -376,7 +614,7 @@ ${urls.map((u, idx) => `  <url>
     <loc>${u}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>${idx === 0 ? "1.0" : (idx === 1 ? "0.95" : "0.8")}</priority>
+    <priority>${idx === 0 ? "1.0" : (idx === 1 ? "0.95" : (u.match(/\/(tokyo|osaka|kyoto|fukuoka|hokkaido|okinawa|seoul|busan)\/$/) ? "0.9" : "0.8"))}</priority>
   </url>`).join("\n")}
 </urlset>
 `;
@@ -389,4 +627,4 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `;
 fs.writeFileSync(path.resolve("robots.txt"), robots, "utf8");
 
-console.log(`PSEO_BUILD_OK: generated ${count} city-month pages + /2027-holidays/, sitemap.xml (${urls.length} URLs), robots.txt`);
+console.log(`PSEO_BUILD_OK: generated ${hubCount} city hubs + ${count} city-month pages + /2027-holidays/, sitemap.xml (${urls.length} URLs), robots.txt`);

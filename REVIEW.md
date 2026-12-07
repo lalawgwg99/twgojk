@@ -1,81 +1,104 @@
-# FunGo365 P0 優化交接審查報告（分支 `opt/p0-perf-tracking`）
+# FunGo365 P1-2＋P1-1 優化審查報告（分支 `opt/p1-city-hubs-schema`）
 
-- **基準 HEAD**：`982c737`（`main`）
+- **基準 HEAD**：`b3fc283`（`main`）
 - **執行日期**：2026-12-07
-- **涵蓋任務**：P0-3（分潤點擊事件）→ P0-2（8 城橫幅自架 WebP）→ P0-1（CSS/JS 資產外置）
+- **涵蓋任務**：P1-2（8 個城市全年 Hub 頁 `/tokyo/`…`/busan/`）＋ P1-1（首頁 `WebSite`/`Organization` 與全站 `BreadcrumbList` 結構化資料）
 
 ---
 
 ## 一、改前計畫
 
 ### 改什麼
-1. **P0-3（補齊分潤點擊事件）**
-   - `klookActivityLink` 與 `klookTourLink` 補上 `onclick="trackEvent('click_klook', {city: state.cityId})"`（區分 `type` 參數方便分析，且維持 `click_klook` 事件名）。
-   - `kkdayActivityLink` 補上 `onclick="trackEvent('click_kkday', {city: state.cityId})"`。
-   - `tocooLink` 補上 `onclick="trackEvent('click_tocoo', {city: state.cityId})"`。
-2. **P0-2（圖片自架＋響應式 WebP）**
-   - 下載 8 城 Unsplash 橫幅原圖，以 Pillow 轉存 `/assets/cities/<city>-1200.webp`（1200×675）與 `/assets/cities/<city>-640.webp`（640×360）。
-   - `<img id="cityBannerImg">` 補上 `width="1200" height="675"`、`srcset`、`sizes="(max-width: 879px) 100vw, 420px"`、`fetchpriority="high"`、`decoding="async"`，預設指向東京自架圖防初始空 `src`。
-   - `CITIES[id].photo` 與 `renderDetail()` 改指向自架路徑與 `srcset`，全站零 `images.unsplash.com` 請求。
-3. **P0-1（CSS/JS 資產外置）**
-   - 將 `index.html` 的 `<style>` 抽出至 `/assets/app.<hash>.css`，主 `<script>` 抽出至 `/assets/app.<hash>.js`（由 `build-pseo.mjs` 自動以內容 SHA-256 前 8 碼計算 hash 並產出，避免手動不同步）。
-   - `index.html` 與 96 個子頁改為 `<link rel="stylesheet" href="/assets/app.<hash>.css" />` 與置於 `</body>` 前的 `<script src="/assets/app.<hash>.js" defer></script>`（說明：主腳本於 `DOMContentLoaded` 初始化，且內嵌的 `<!-- DEFAULT_INIT -->` 同步設定 `window.__DEFAULT_CITY__`/`__DEFAULT_MONTH__` 會於 `DOMContentLoaded` 前完成，使用 `defer` 置於 body 尾端可確保 DOM 與預設變數皆就緒，不阻塞首屏繪製）。
-   - `build-pseo.mjs` 的 `vm` 沙箱改直接讀取外部 JS 檔案執行抽取資料，維持單一資料來源。
+1. **P1-1（結構化資料補完）**
+   - 首頁 `index.html` 新增 `WebSite`＋`Organization` JSON-LD（`name: "FunGo365｜日韓旅期指數"`、`url: "https://fungo365.com"`），透過 `<!-- HOME_SCHEMA -->` 標記於子頁建置時自動移除，避免子頁誤載首頁 schema。
+   - 96 個月份子頁保留既有 `FAQPage`，新增 3 層 `BreadcrumbList`（`首頁` → `{城市}全年旅期` → `{城市} {m} 月`）。
+   - 8 個城市 Hub 頁新增 `BreadcrumbList`（`首頁` → `{城市}全年旅期`）與資料驅動 3 問 `FAQPage`。
+   - `/2027-holidays/` 保留既有 `FAQPage`，新增 `BreadcrumbList`（`首頁` → `2027 台日韓連假總表`）。
+2. **P1-2（8 個城市全年 Hub 頁）**
+   - 於 `build-pseo.mjs` 新增 8 頁 `/tokyo/`、`/osaka/`、`/kyoto/`、`/fukuoka/`、`/hokkaido/`、`/okinawa/`、`/seoul/`、`/busan/`。
+   - 每頁數據 100% 由 `assets/app.js` 的 `CITIES[cityId].m` 與 `HOLIDAYS` 動態計算：全年 12 月倍率／氣溫／降雨／看點對照表、依倍率與降雨自動排序的最佳 3 個月推薦、12 個月份頁內鏈、3 問 FAQ（答案全綁資料）。
+   - 頁尾與 96 子頁補上城市 Hub 內鏈（首頁頁尾純文字連結列，不加卡片）；`sitemap.xml` 由 98 頁擴充至 106 頁。
+   - 順手將首頁 `看推薦景點與行程 ↓` 加上 `white-space: nowrap` 避免 `↓` 孤字換行。
 
 ### 為什麼
-- **P0-3**：補齊 Klook / KKday / TOCOO 的 GA4 歸因，避免分潤連結點擊黑箱。
-- **P0-2**：消除對外部 `images.unsplash.com` 的依賴、防止版面抖動（CLS）、加速首屏 LCP。
-- **P0-1**：97 頁原本每頁內嵌 ~240KB CSS/JS，外置後子頁 HTML 體積降至 60KB 以下，大幅降低重複下載與解析成本。
+- 承接「2027 東京幾月去最便宜」等城市級大流量搜尋詞，補齊「首頁 → 城市 Hub → 月份頁」三層 SEO 內鏈架構，並透過結構化資料提升搜尋結果呈現品質。
 
 ### 影響範圍
-- `index.html`、`build-pseo.mjs`、96 個 `<city>-<month>/index.html`
-- 新增 `/assets/cities/*.webp`（16 個圖檔）、`/assets/app.<hash>.css`、`/assets/app.<hash>.js`（來源檔為 `/assets/src/app.css` 與 `/assets/src/app.js` 或直接由 `build-pseo.mjs` 讀取生成 hash 檔，待實作時確認最簡潔結構）
+- `index.html`、`build-pseo.mjs`、`2027-holidays/index.html`、96 個 `<city>-<month>/index.html`、`sitemap.xml`、`REVIEW.md`
+- 新增 8 個 `/<city>/index.html`
 
 ### 不動什麼（紅線守則）
-- 不動任何分潤識別碼與連結格式：`tpMarker 817861`、`tpTrs 612675`、`tpKlook` (`campaign_id=137, p=4110`)、`LINKS` 內所有 `affclk` / `afftkr` / `abzcoupon` 連結、Adotone script、Travelpayouts Drive 碼、GA4 ID `G-YHX7DJHBJK`、GSC 驗證 meta、Agoda `withParam(..., "cid", SITE_CONFIG.agodaCid)` 空值狀態。
-- 不動任何文案數據、不改版面少框規格、不退回 `twgojk.pages.dev` canonical、不改 `2027-holidays/index.html` 結構。
-- 不直接推送 `main`。
+- 不動 `assets/app.js`、`assets/app.css` 內的任何分潤識別碼、連結格式、資料數字與計算邏輯。
+- 不動 Adotone script、Travelpayouts Drive 碼、GA4 `G-YHX7DJHBJK`、GSC 驗證 meta、Agoda `cid` 空值狀態。
+- 不改既有 `FAQPage` schema，不退回 `twgojk.pages.dev`。
 
 ---
 
-## 二、圖片授權來源註記（P0-2）
-所有 8 張城市橫幅均取自 Unsplash（Unsplash License：可商用、免標註），已自架轉為 16:9 WebP（1200×675 與 640×360 兩版）：
-
-| 城市 | Unsplash Photo ID | 1200w WebP | 640w WebP |
-| :--- | :--- | :---: | :---: |
-| 東京 (`tokyo`) | `photo-1503899036084-c55cdd92da26` | 196 KB | 68 KB |
-| 大阪 (`osaka`) | `photo-1590559899731-a382839e5549` | 191 KB | 68 KB |
-| 京都 (`kyoto`) | `photo-1493976040374-85c8e12f0c0e` | 143 KB | 50 KB |
-| 福岡 (`fukuoka`) | `photo-1528360983277-13d401cdc186` | 90 KB | 41 KB |
-| 北海道 (`hokkaido`) | `photo-1551641506-ee5bf4cb45f1` | 180 KB | 68 KB |
-| 沖繩 (`okinawa`) | `photo-1507525428034-b723cf961d3e` | 57 KB | 20 KB |
-| 首爾 (`seoul`) | `photo-1538485399081-7191377e8241` | 99 KB | 44 KB |
-| 釜山 (`busan`) | `photo-1578637387939-43c525550085` | 37 KB | 14 KB |
+## 二、少框規格檢查（城市 Hub 頁）
+- 沿用和紙背景 `#F5F2EB`、無卡片外框（僅資料表格保留橫線）、手機 390px 單層 16px 邊距（內容寬 ~92%）、焦點倍率數字 `≥ 44px` 一頁一焦點、標題 `≥ 26px`、正文 `≥ 14px`、觸控高度 `≥ 44px`、無置中 hero＋卡片矩陣。
 
 ---
 
 ## 三、驗收結果
 
-### P0-3｜補齊分潤點擊事件（commit `ef0fb82`）
-- [x] `klookActivityLink`（`click_klook`, `placement: 'activity'`）、`klookTourLink`（`click_klook`, `placement: 'tour'`）、`kkdayActivityLink`（`click_kkday`）、`tocooLink`（`click_tocoo`）均已補上 `onclick="trackEvent(...)"`。
-- [x] `grep` 驗證全站連結 `href` 與分潤碼未更動（`tpMarker 817861`、`tpTrs 612675`、`campaign_id=137`、`p=4110`、`affclk`、`afftkr`、`abzcoupon` 原封保留）。
-- [ ] **未驗證事項**：未於線上 GA4 DebugView 實點驗證（本機無 GA4 權限；已確認 `trackEvent` 呼叫 `window.gtag("event", ...)` 與既有 `click_hotel`／`click_flight` 完全一致，請 Muse 上線後以 DebugView 或 `dataLayer` 抽查）。
+### P1-1｜結構化資料補完
+- [x] `index.html`：JSON-LD 解析通過，含 `WebSite`＋`Organization`（`FunGo365｜日韓旅期指數`、`https://fungo365.com`）。
+- [x] `tokyo/index.html`（8 個 Hub 頁代表）：JSON-LD 解析通過，含 `FAQPage`＋`BreadcrumbList`。
+- [x] `tokyo-may/index.html`（96 個月份頁代表）：JSON-LD 解析通過，含既有 `FAQPage`＋3 層 `BreadcrumbList`（`首頁 → 東京 2027 全年旅期 → 東京 5 月`），且未誤帶首頁 `WebSite` schema。
+- [x] `2027-holidays/index.html`：JSON-LD 解析通過，含既有 `FAQPage`＋`BreadcrumbList`。
 
-### P0-2｜圖片自架＋響應式 WebP（commit `d65ecfb`）
-- [x] 8 城橫幅轉存 `/assets/cities/<city>-1200.webp` 與 `<city>-640.webp` 共 16 檔。
-- [x] `<img id="cityBannerImg">` 補上 `width="1200" height="675"`、`srcset`、`sizes="(max-width: 879px) 100vw, 420px"`、`fetchpriority="high"`、`decoding="async"`，96 子頁預載各自城市 WebP。
-- [x] `Select-String` 確認 `index.html` 與子頁 `images.unsplash.com` 引用數為 `0`。
-- [x] 本機 HTTP 200 驗證 `/assets/cities/tokyo-1200.webp`、`/assets/cities/kyoto-640.webp`。
-
-### P0-1｜資產外置（commit `cbb1c59`）
-- [x] 抽出 `/assets/app.css`（24 KB）與 `/assets/app.js`（136 KB），由 `build-pseo.mjs` 自動計算 SHA-256 前 8 碼產出 `/assets/app.56a52209.css` 與 `/assets/app.03f358a3.js`。
-- [x] 初始化時機：`<script src="/assets/app.<hash>.js" defer></script>` 置於 `</body>` 尾端、`<!-- DEFAULT_INIT -->` 之後，確保同步的 `window.__DEFAULT_CITY__`/`__DEFAULT_MONTH__` 先執行，再由 `defer` 腳本註冊 `DOMContentLoaded` 初始化。
-- [x] `npm run build` 成功產出 96 子頁＋`/2027-holidays/`＋`sitemap.xml`（98 URLs）＋`robots.txt`。
-- [x] `node --check assets/app.js` 語法檢查通過。
-- [x] HTML 體積驗收：`index.html` 降至 **14.3 KB**、`tokyo-may/index.html` 降至 **21.0 KB**（遠低於 60 KB 門檻）。
+### P1-2｜8 個城市全年 Hub 頁
+- [x] `npm run build` 成功產出 8 個 Hub 頁（`/tokyo/`、`/osaka/`、`/kyoto/`、`/fukuoka/`、`/hokkaido/`、`/okinawa/`、`/seoul/`、`/busan/`）＋96 子頁＋連假頁。
+- [x] `sitemap.xml` URL 總數由 98 擴充至 **106**（含 8 個 Hub 頁，priority `0.9`）。
+- [x] 雙城逐月倍率與 `assets/app.js` 逐一核對 100% 一致：
+  - `tokyo`: `1.1x,1.1x,1.6x,1.8x,1.2x,1.1x,1.3x,1.4x,1.2x,1.3x,1.6x,1.5x`
+  - `seoul`: `1.1x,1.1x,1.2x,1.6x,1.3x,1.2x,1.2x,1.3x,1.3x,1.5x,1.4x,1.3x`
+- [x] 96 子頁底部內鏈補上回城市 Hub 連結，首頁頁尾補上 8 城全年總覽純文字入口（無新增卡片框），並補 `white-space: nowrap` 消除「看推薦景點與行程 ↓」箭頭孤字換行。
+- [x] 全部紅線項目（`assets/app.js` / `assets/app.css`、分潤識別碼、GA4、Adotone、Drive 碼、GSC 驗證碼、canonical `fungo365.com`）未更動。
 - [ ] **未驗證事項**：
-  - 本機 Chrome headless 截圖指令未成功寫出 PNG，390px 手機版與 1280px 桌面版視覺截圖請由 Muse 於 Cloudflare Preview 預覽網址核實。
-  - 本機未跑 Lighthouse CLI 實測 LCP 分數（請合併後對 `fungo365.com` 跑 PageSpeed Insights 確認 LCP 為自架 WebP）。
+  - 390px 手機版 Hub 頁截圖與 Google Rich Results Test 線上驗證請由 Muse 於 Cloudflare Preview 網址補驗。
 
-### 少框規格檢查
-- 本次 P0 未新增任何卡片外框，完全沿用 `982c737` 去框後的 CSS 規則。
+
+---
+
+# 附：P1-4 分支 REVIEW（opt/p1-404-headers，合併時併入）
+
+# FunGo365 P1-4 優化審查報告（分支 `opt/p1-404-headers`）
+
+- **基準 HEAD**：`b3fc283`（`main`）
+- **執行日期**：2026-12-07
+- **涵蓋任務**：P1-4（自訂 `404.html` ＋ Cloudflare Pages `_headers`）
+
+---
+
+## 一、改前計畫
+
+### 改什麼
+1. **新增 `404.html`**：延續 FunGo365 和紙少框視覺（無卡片外框、1px 分隔線、手機 390px 單層 16px 邊距、觸控高度 ≥ 44px、焦點數字 404 ≥ 40px、含 `noindex`），提供返回首頁按鈕、6 個熱門季節月份直達（東京4月、首爾4月、北海道2月、北海道6月、首爾9月、京都11月）與 2027 連假總表連結。
+2. **新增 `_headers`**：
+   - 全站安全標頭：`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: SAMEORIGIN`。
+   - 僅對內容 hash 資產（`/assets/app.*.css`、`/assets/app.*.js`）設定 `Cache-Control: public, max-age=31536000, immutable`。
+   - 非 hash 靜態圖（`/assets/cities/*`、`/og-cover.png`）設 `max-age=2592000`（不設 immutable）；HTML 維持預設不設 immutable。
+
+### 為什麼
+- 吃滿 P0-1 資產外置後的瀏覽器長期快取紅利，同時不影響新版 HTML 與換 hash 後的資產更新。
+- 避免訪客點到失效連結看到預設白屏 404，直接導流回高轉換熱門月份頁。
+
+### 影響範圍
+- 僅新增 `404.html`、`_headers`、更新 `REVIEW.md`，與其他 P1 分支零衝突。
+
+### 不動什麼（紅線守則）
+- 不動 `index.html`、`assets/app.js`、`build-pseo.mjs`、96 子頁與任何分潤／GA4／GSC 識別碼。
+
+---
+
+## 二、少框規格逐框檢查
+- `404.html` 全頁 0 個卡片外框，分區僅以留白與 1px 底線分隔，觸控連結高度 48px（≥ 44px），390px 內容寬度 `calc(100% - 32px)` ≈ 91.8%（≥ 84%）。
+
+---
+
+## 三、驗收結果
+- [x] `404.html` 含品牌導回首頁＋6 個熱門月份（櫻花／雪祭／中秋／賞楓／無梅雨）＋`noindex`。
+- [x] `_headers` 語法符合 Cloudflare Pages 規範，僅對 `/assets/app.*.css` 與 `/assets/app.*.js` 設 `immutable`，HTML 未設 `immutable`。
+- [x] `npm run build` 正常執行且不影響既有 98 頁。
+- [ ] **未驗證事項**：`_headers` 與自訂 `404.html` HTTP 狀態需由 Muse 於 Cloudflare Pages 預覽／合併後以 `curl -I` 驗證生效。
