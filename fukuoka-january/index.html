@@ -68,7 +68,7 @@
       width: 100%;
       max-width: 1040px;
       margin: 0 auto;
-      padding: 0 22px;
+      padding: 0 16px;
     }
     @media (min-width: 768px) { .wrap { padding: 0 48px; } }
 
@@ -142,10 +142,9 @@
     }
     .sub-switch {
       display: inline-flex;
-      border: 1px solid var(--ink-12);
       border-radius: 999px;
       padding: 3px;
-      background: var(--surface);
+      background: var(--ink-06);
       gap: 2px;
     }
     .sub-sw-btn {
@@ -173,9 +172,10 @@
       gap: 8px 10px;
     }
     .leave-btn {
-      background: var(--surface);
-      border: 1px solid var(--ink-12);
-      padding: 5px 12px;
+      background: var(--ink-06);
+      border: none;
+      padding: 9px 13px;
+      min-height: 40px;
       border-radius: 4px;
       font-family: 'Noto Sans TC', sans-serif;
       font-size: 0.75rem;
@@ -200,10 +200,11 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--ink-12);
+      background: var(--ink-06);
+      border: none;
       border-radius: 6px;
-      padding: 7px 13px;
+      padding: 10px 13px;
+      min-height: 44px;
       font-size: 0.78rem;
       color: var(--ink);
       cursor: pointer;
@@ -233,11 +234,8 @@
     }
     .pk-section.show { display: block; }
     .pk-card {
-      background: var(--surface);
-      border: 1px solid var(--ink);
-      border-radius: 8px;
-      box-shadow: var(--shadow-card);
-      padding: 22px 24px;
+      border-top: 2px solid var(--ink);
+      padding: 20px 0 0;
     }
     .pk-top {
       display: flex;
@@ -272,12 +270,10 @@
     }
     @media (min-width: 680px) { .pk-grid { grid-template-columns: 1fr 1fr; gap: 18px; } }
     .pk-col {
-      background: var(--paper);
-      border: 1px solid var(--ink-12);
-      border-radius: 6px;
-      padding: 15px 16px;
+      border-top: 1px solid var(--ink-12);
+      padding: 14px 0 0;
     }
-    .pk-col.is-winner { border-color: var(--opt-dot); box-shadow: inset 0 0 0 1px var(--opt-dot); }
+    .pk-col.is-winner { border-top: 2px solid var(--opt-dot); }
     .pk-col-head {
       display: flex;
       justify-content: space-between;
@@ -325,13 +321,8 @@
     }
 
     .cal-box {
-      background: var(--surface);
-      border: 1px solid var(--ink-12);
-      border-radius: 8px;
-      box-shadow: var(--shadow-card);
-      padding: 24px 18px 26px;
+      padding: 6px 0 0;
     }
-    @media (min-width: 640px) { .cal-box { padding: 28px 28px 30px; } }
 
     .cal-top {
       display: flex;
@@ -362,8 +353,8 @@
       background: transparent;
       border: 1px solid var(--ink-12);
       border-radius: 4px;
-      width: 36px;
-      height: 36px;
+      width: 44px;
+      height: 44px;
       font-size: 0.95rem;
       color: var(--ink);
       cursor: pointer;
@@ -388,6 +379,7 @@
       background: transparent;
       border: 1px solid transparent;
       padding: 7px 0 6px;
+      min-height: 44px;
       font-size: 0.74rem;
       color: var(--ink-72);
       cursor: pointer;
@@ -514,11 +506,6 @@
        RIGHT DOSSIER CARD (WITH CINEMATIC CITY BANNER)
        ========================================================================= */
     .detail-card {
-      background: var(--surface);
-      border: 1px solid var(--ink-12);
-      border-radius: 8px;
-      box-shadow: var(--shadow-card);
-      overflow: hidden;
       position: sticky;
       top: 20px;
     }
@@ -528,6 +515,7 @@
       height: 112px;
       background: var(--ink);
       overflow: hidden;
+      border-radius: 8px;
     }
     .city-banner img {
       width: 100%;
@@ -561,7 +549,7 @@
     }
 
     .detail-body {
-      padding: 22px 22px 24px;
+      padding: 18px 0 0;
     }
 
     .verdict-row {
@@ -573,7 +561,7 @@
     .verdict-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
     .verdict-text {
       font-family: 'Noto Serif TC', serif;
-      font-size: 1.35rem;
+      font-size: 1.5rem;
       font-weight: 700;
       line-height: 1.3;
       letter-spacing: 0.04em;
@@ -596,10 +584,7 @@
 
     /* TWD Budget Box */
     .budget-box {
-      background: var(--paper);
-      border: 1px solid var(--ink-12);
-      border-radius: 6px;
-      padding: 14px 16px;
+      padding: 6px 0 2px;
       margin-bottom: 16px;
     }
     .budget-top {
@@ -614,7 +599,8 @@
       background: transparent;
       border: 1px solid var(--ink-12);
       border-radius: 3px;
-      padding: 2px 8px;
+      padding: 7px 11px;
+      min-height: 36px;
       font-size: 0.72rem;
       color: var(--ink-72);
       cursor: pointer;
@@ -622,7 +608,8 @@
     .pax-btn.active { background: var(--ink); border-color: var(--ink); color: var(--surface); }
     .budget-num {
       font-family: 'DM Mono', monospace;
-      font-size: 1.32rem;
+      font-size: clamp(1.8rem, 8.5vw, 2.5rem);
+      white-space: nowrap;
       font-weight: 500;
       color: var(--ink);
       line-height: 1.25;
@@ -737,7 +724,7 @@
     }
     .guide-title {
       font-family: 'Noto Serif TC', serif;
-      font-size: 1.15rem;
+      font-size: 1.3rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       margin: 0;
@@ -752,8 +739,7 @@
       letter-spacing: 0.06em;
       padding: 3px 10px;
       border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--ink-12);
+      background: var(--ink-06);
       color: var(--ink-72);
     }
 
@@ -776,11 +762,8 @@
       .guide-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
     }
     .guide-card {
-      background: var(--surface);
-      border: 1px solid var(--ink-12);
-      border-radius: 8px;
-      box-shadow: var(--shadow-card);
-      padding: 22px 22px 20px;
+      border-top: 2px solid var(--ink);
+      padding: 18px 0 6px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -854,7 +837,7 @@
     }
     .compare-title {
       font-family: 'Noto Serif TC', serif;
-      font-size: 1.02rem;
+      font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       margin: 0;
@@ -870,23 +853,29 @@
     @media (min-width: 900px) { .compare-grid { grid-template-columns: repeat(8, 1fr); } }
 
     .cmp-card {
-      border: 1px solid var(--ink-12);
-      padding: 13px 10px;
+      border: none;
+      padding: 14px 10px;
       border-radius: 6px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease;
+      transition: transform 0.12s ease;
       font-family: inherit;
-      background: var(--surface);
+      background: var(--ink-06);
+      min-height: 44px;
     }
-    .cmp-card:hover { transform: translateY(-2px); border-color: var(--ink); }
+    .cmp-card:hover { transform: translateY(-2px); }
     .cmp-card.lvl-green  { background: var(--opt-bg);  color: var(--opt-ink); }
     .cmp-card.lvl-yellow { background: var(--std-bg);  color: var(--std-ink); }
     .cmp-card.lvl-red    { background: var(--peak-bg); color: var(--peak-ink); }
-    .cmp-card.is-current { border: 2px solid var(--ink); }
+    .cmp-card.is-current { outline: 2px solid var(--ink); outline-offset: -2px; }
 
     .cmp-city { font-weight: 700; font-size: 0.9rem; letter-spacing: 0.06em; display: block; margin-bottom: 4px; }
     .cmp-meta { font-family: 'DM Mono', monospace; font-size: 0.7rem; opacity: 0.88; display: block; }
+
+    @media (max-width: 640px) {
+      .eyebrow { letter-spacing: 0.14em; font-size: 0.66rem; }
+      .title { letter-spacing: 0.08em; }
+    }
 
     .footer {
       border-top: 1px solid var(--ink-12);
