@@ -241,17 +241,30 @@ const holidaysHtml = `<!DOCTYPE html>
     :root { --paper:#F5F2EB; --surface:#FDFCF9; --ink:#1A1A18; --ink-72:rgba(26,26,24,0.72); --ink-48:rgba(26,26,24,0.48); --ink-12:rgba(26,26,24,0.12); --opt-bg:#E5EFE8; --opt-ink:#1D5233; --std-bg:#F6EFE0; --std-ink:#7D5410; --peak-bg:#F6E3DF; --peak-ink:#9E382A; }
     * { box-sizing:border-box; }
     body { margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans TC',sans-serif; line-height:1.7; letter-spacing:0.03em; }
-    .wrap { max-width:960px; margin:0 auto; padding:0 22px; }
-    .header { padding:40px 0 28px; text-align:center; border-bottom:1px solid var(--ink-12); }
+    .wrap { max-width:960px; margin:0 auto; padding:0 16px; }
+    .header { padding:40px 0 28px; text-align:center; }
     .eyebrow { font-family:'DM Mono',monospace; font-size:0.72rem; letter-spacing:0.2em; color:var(--ink-48); margin-bottom:10px; }
     h1 { font-family:'Noto Serif TC',serif; font-size:clamp(1.5rem,3.6vw,2.15rem); margin:0 0 10px; letter-spacing:0.08em; }
+    h1 .seg { display:inline-block; }
     .sub { color:var(--ink-72); font-size:0.9rem; margin:0 0 18px; }
-    .back-btn { display:inline-block; background:var(--ink); color:var(--surface); text-decoration:none; padding:10px 20px; border-radius:4px; font-size:0.84rem; letter-spacing:0.06em; }
-    .card { background:var(--surface); border:1px solid var(--ink-12); border-radius:8px; padding:26px 24px; margin:28px 0; overflow-x:auto; }
-    h2 { font-family:'Noto Serif TC',serif; font-size:1.2rem; margin:0 0 16px; letter-spacing:0.06em; }
-    table { width:100%; min-width:600px; border-collapse:collapse; text-align:left; font-size:0.86rem; }
+    .back-btn { display:inline-block; background:var(--ink); color:var(--surface); text-decoration:none; padding:12px 22px; border-radius:4px; font-size:0.84rem; letter-spacing:0.06em; min-height:44px; }
+    .card { border-top:1px solid var(--ink-12); padding:30px 0 8px; margin:0; }
+    h2 { font-family:'Noto Serif TC',serif; font-size:1.2rem; margin:0 0 8px; letter-spacing:0.04em; }
+    table { width:100%; border-collapse:collapse; text-align:left; font-size:0.88rem; }
     th { font-weight:500; font-size:0.76rem; color:var(--ink-48); padding:0 12px 12px 0; border-bottom:1px solid var(--ink-12); }
     td { padding:14px 12px 14px 0; border-bottom:1px solid var(--ink-12); vertical-align:middle; }
+    @media (max-width:640px) {
+      .header { padding:32px 0 24px; }
+      .eyebrow { font-size:0.64rem; letter-spacing:0.12em; }
+      h1 { font-size:1.42rem; letter-spacing:0.02em; line-height:1.45; }
+      h2 { font-size:1.08rem; line-height:1.5; }
+      table, tbody, tr, td { display:block; width:100%; }
+      thead { display:none; }
+      tr { padding:14px 0 12px; border-bottom:1px solid var(--ink-12); }
+      td { border:none; padding:2px 0; }
+      td:first-child { font-size:1rem; margin-bottom:2px; }
+      td .link { display:inline-block; padding:8px 0; min-height:44px; }
+    }
     .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.74rem; font-weight:500; }
     .p-green { background:var(--opt-bg); color:var(--opt-ink); }
     .p-yellow { background:var(--std-bg); color:var(--std-ink); }
@@ -264,7 +277,7 @@ const holidaysHtml = `<!DOCTYPE html>
   <div class="wrap">
     <header class="header">
       <div class="eyebrow">TWGOJK · 2027 OFFICIAL HOLIDAY CROSS-CHECK</div>
-      <h1>2027 台・日・韓 連假避雷總表</h1>
+      <h1><span class="seg">2027 台・日・韓</span> <span class="seg">連假避雷總表</span></h1>
       <p class="sub">依行政院人事行政總處 116 年行事曆與日韓官方祝日核對（全年無補班日）</p>
       <a href="/" class="back-btn">← 開啟互動月曆挑最佳出發日</a>
     </header>
