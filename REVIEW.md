@@ -1,0 +1,47 @@
+# FunGo365 P0 優化交接審查報告（分支 `opt/p0-perf-tracking`）
+
+- **基準 HEAD**：`982c737`（`main`）
+- **執行日期**：2026-12-07
+- **涵蓋任務**：P0-3（分潤點擊事件）→ P0-2（8 城橫幅自架 WebP）→ P0-1（CSS/JS 資產外置）
+
+---
+
+## 一、改前計畫
+
+### 改什麼
+1. **P0-3（補齊分潤點擊事件）**
+   - `klookActivityLink` 與 `klookTourLink` 補上 `onclick="trackEvent('click_klook', {city: state.cityId})"`（區分 `type` 參數方便分析，且維持 `click_klook` 事件名）。
+   - `kkdayActivityLink` 補上 `onclick="trackEvent('click_kkday', {city: state.cityId})"`。
+   - `tocooLink` 補上 `onclick="trackEvent('click_tocoo', {city: state.cityId})"`。
+2. **P0-2（圖片自架＋響應式 WebP）**
+   - 下載 8 城 Unsplash 橫幅原圖，以 Pillow 轉存 `/assets/cities/<city>-1200.webp`（1200×675）與 `/assets/cities/<city>-640.webp`（640×360）。
+   - `<img id="cityBannerImg">` 補上 `width="1200" height="675"`、`srcset`、`sizes="(max-width: 879px) 100vw, 420px"`、`fetchpriority="high"`、`decoding="async"`，預設指向東京自架圖防初始空 `src`。
+   - `CITIES[id].photo` 與 `renderDetail()` 改指向自架路徑與 `srcset`，全站零 `images.unsplash.com` 請求。
+3. **P0-1（CSS/JS 資產外置）**
+   - 將 `index.html` 的 `<style>` 抽出至 `/assets/app.<hash>.css`，主 `<script>` 抽出至 `/assets/app.<hash>.js`（由 `build-pseo.mjs` 自動以內容 SHA-256 前 8 碼計算 hash 並產出，避免手動不同步）。
+   - `index.html` 與 96 個子頁改為 `<link rel="stylesheet" href="/assets/app.<hash>.css" />` 與置於 `</body>` 前的 `<script src="/assets/app.<hash>.js" defer></script>`（說明：主腳本於 `DOMContentLoaded` 初始化，且內嵌的 `<!-- DEFAULT_INIT -->` 同步設定 `window.__DEFAULT_CITY__`/`__DEFAULT_MONTH__` 會於 `DOMContentLoaded` 前完成，使用 `defer` 置於 body 尾端可確保 DOM 與預設變數皆就緒，不阻塞首屏繪製）。
+   - `build-pseo.mjs` 的 `vm` 沙箱改直接讀取外部 JS 檔案執行抽取資料，維持單一資料來源。
+
+### 為什麼
+- **P0-3**：補齊 Klook / KKday / TOCOO 的 GA4 歸因，避免分潤連結點擊黑箱。
+- **P0-2**：消除對外部 `images.unsplash.com` 的依賴、防止版面抖動（CLS）、加速首屏 LCP。
+- **P0-1**：97 頁原本每頁內嵌 ~240KB CSS/JS，外置後子頁 HTML 體積降至 60KB 以下，大幅降低重複下載與解析成本。
+
+### 影響範圍
+- `index.html`、`build-pseo.mjs`、96 個 `<city>-<month>/index.html`
+- 新增 `/assets/cities/*.webp`（16 個圖檔）、`/assets/app.<hash>.css`、`/assets/app.<hash>.js`（來源檔為 `/assets/src/app.css` 與 `/assets/src/app.js` 或直接由 `build-pseo.mjs` 讀取生成 hash 檔，待實作時確認最簡潔結構）
+
+### 不動什麼（紅線守則）
+- 不動任何分潤識別碼與連結格式：`tpMarker 817861`、`tpTrs 612675`、`tpKlook` (`campaign_id=137, p=4110`)、`LINKS` 內所有 `affclk` / `afftkr` / `abzcoupon` 連結、Adotone script、Travelpayouts Drive 碼、GA4 ID `G-YHX7DJHBJK`、GSC 驗證 meta、Agoda `withParam(..., "cid", SITE_CONFIG.agodaCid)` 空值狀態。
+- 不動任何文案數據、不改版面少框規格、不退回 `twgojk.pages.dev` canonical、不改 `2027-holidays/index.html` 結構。
+- 不直接推送 `main`。
+
+---
+
+## 二、圖片授權來源註記（P0-2）
+（待 P0-2 下載轉檔完成後填入 8 張 Unsplash Photo ID 與產出檔案大小）
+
+---
+
+## 三、驗收結果
+（待三項 commit 完成後逐項驗證並打勾）

@@ -1078,8 +1078,8 @@
             <ul id="guideSpots" class="guide-list"></ul>
           </div>
           <div class="guide-foot">
-            <a id="klookActivityLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link">查詢當地門票與特色體驗 →</a>
-            <div id="kkdayWrap" style="margin-top:8px;"><a id="kkdayActivityLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link">KKday 門票與體驗 →</a></div>
+            <a id="klookActivityLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link" onclick="trackEvent('click_klook', {city: state.cityId, placement: 'activity'})">查詢當地門票與特色體驗 →</a>
+            <div id="kkdayWrap" style="margin-top:8px;"><a id="kkdayActivityLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link" onclick="trackEvent('click_kkday', {city: state.cityId})">KKday 門票與體驗 →</a></div>
           </div>
         </article>
 
@@ -1090,8 +1090,8 @@
             <ul id="guideItinerary" class="guide-list"></ul>
           </div>
           <div class="guide-foot">
-            <a id="klookTourLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link">懶得轉車？看近郊一日遊 →</a>
-            <div id="tocooWrap" style="margin-top:8px;"><a id="tocooLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link">日本自駕租車比價 →</a></div>
+            <a id="klookTourLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link" onclick="trackEvent('click_klook', {city: state.cityId, placement: 'tour'})">懶得轉車？看近郊一日遊 →</a>
+            <div id="tocooWrap" style="margin-top:8px;"><a id="tocooLink" href="#" target="_blank" rel="noopener noreferrer sponsored" class="guide-link" onclick="trackEvent('click_tocoo', {city: state.cityId})">日本自駕租車比價 →</a></div>
           </div>
         </article>
       </div>
