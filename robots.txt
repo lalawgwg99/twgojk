@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://twgojk.pages.dev/sitemap.xml
+Sitemap: https://fungo365.com/sitemap.xml

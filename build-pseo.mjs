@@ -5,7 +5,7 @@ import vm from "node:vm";
 // ============================================================================
 // CONFIGURATION (換自訂網域時，只需改這一行或傳入環境變數 SITE_URL 再執行 npm run build)
 // ============================================================================
-const SITE_URL = (process.env.SITE_URL || "https://twgojk.pages.dev").replace(/\/$/, "");
+const SITE_URL = (process.env.SITE_URL || "https://fungo365.com").replace(/\/$/, "");
 const TARGET_YEAR = 2027;
 
 const MONTH_SLUGS = [
@@ -20,7 +20,7 @@ const scriptMatch = template.match(/<script>([\s\S]*?)<\/script>/);
 if (!scriptMatch) throw new Error("Cannot find main <script> in index.html");
 
 const sandbox = {
-  window: { addEventListener: () => {}, location: { host: "twgojk.pages.dev", href: SITE_URL, search: "" }, history: { replaceState: () => {} } },
+  window: { addEventListener: () => {}, location: { host: "fungo365.com", href: SITE_URL, search: "" }, history: { replaceState: () => {} } },
   document: { getElementById: () => null, createElement: () => ({}), head: { appendChild: () => {} } },
   URL, URLSearchParams, Date, Math, Set, Array, Object, String, Number, JSON,
   localStorage: { getItem: () => null, setItem: () => {} },
@@ -79,7 +79,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     const guide = (MONTH_GUIDES[cityId] && MONTH_GUIDES[cityId][mIdx]) || SEASON_GUIDES[cityId][sk];
     const monthHolidays = getHolidaysForMonth(city.country, TARGET_YEAR, mIdx);
 
-    const pageTitle = `${TARGET_YEAR} ${city.name} ${mNum} 月旅遊避雷日曆｜連假、房價水位、必遊景點與 3 日行程｜TWGoJK`;
+    const pageTitle = `${TARGET_YEAR} ${city.name} ${mNum} 月旅遊避雷日曆｜連假、房價水位、必遊景點與 3 日行程｜FunGo365`;
     const pageDesc = `${TARGET_YEAR} 年 ${mNum} 月去${city.name}會撞連假或買貴嗎？平均氣溫 ${low}–${high}°C、降雨率 ${rainPct}%、基準住宿約平季 ${basePrice} 倍。附當季必遊景點、3 日行程與機酒預算試算。`;
 
     const holidaySummary = monthHolidays.length
@@ -217,11 +217,11 @@ const holidaysHtml = `<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="google-site-verification" content="uzIEgHhX5gjLepmAdURqjD2dY5Izp80ZyjIs9dw4qco" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 台灣×日本×韓國 連假避雷總表與請假攻略（116年行事曆）｜TWGoJK</title>
+  <title>2027 台灣×日本×韓國 連假避雷總表與請假攻略（116年行事曆）｜FunGo365</title>
   <meta name="description" content="完整核對 2027（民國 116 年）台灣、日本、韓國官方連假！一眼看穿哪些台灣連假會撞日本黃金週、韓國中秋與日本三連休，附請假攻略與月曆連結。" />
   <link rel="canonical" href="${holidaysPageUrl}" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="2027 台灣×日本×韓國 連假避雷總表與請假攻略｜TWGoJK" />
+  <meta property="og:title" content="2027 台灣×日本×韓國 連假避雷總表與請假攻略｜FunGo365" />
   <meta property="og:description" content="一次對照 2027 台日韓官方連假，避開黃金週、盂蘭盆節與韓國中秋店休潮。" />
   <meta property="og:image" content="${SITE_URL}/og-cover.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -276,7 +276,7 @@ const holidaysHtml = `<!DOCTYPE html>
 <body>
   <div class="wrap">
     <header class="header">
-      <div class="eyebrow">TWGOJK · 2027 OFFICIAL HOLIDAY CROSS-CHECK</div>
+      <div class="eyebrow">FUNGO365 · 2027 OFFICIAL HOLIDAY CROSS-CHECK</div>
       <h1><span class="seg">2027 台・日・韓</span> <span class="seg">連假避雷總表</span></h1>
       <p class="sub">依行政院人事行政總處 116 年行事曆與日韓官方祝日核對（全年無補班日）</p>
       <a href="/" class="back-btn">← 開啟互動月曆挑最佳出發日</a>
@@ -328,7 +328,7 @@ const holidaysHtml = `<!DOCTYPE html>
     </section>
 
     <footer class="footer">
-      TWGOJK · EAST ASIA TRAVEL TIMING INDEX｜<a href="/" class="link">返回日韓旅期指數月曆</a>
+      FUNGO365 · EAST ASIA TRAVEL TIMING INDEX｜<a href="/" class="link">返回日韓旅期指數月曆</a>
     </footer>
   </div>
 </body>
