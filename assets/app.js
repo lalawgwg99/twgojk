@@ -49,8 +49,8 @@
       esim_jp: tpKlook("https://www.klook.com/zh-TW/activity/109393-japan-esim-high-speed-internet-qr-code-voucher/"),
       esim_kr: tpKlook("https://www.klook.com/zh-TW/activity/109398-south-korea-esim-high-speed-internet-qr-code-voucher/"),
       // Affiliates.One 聯盟網（2026-12-07 開通：KKday / TOCOO / SimOptions）
-      kkday_jp: "https://affclk.site/track/clicks/2652/c627c2bc9b0727d9ff8bec23d62e9e44256645c863b2a0f90566b70771401de3c021e7e5593c99616c",
-      kkday_kr: "https://affclk.site/track/clicks/2652/c627c2bc9b0727d9ff8bec23d62e9e44256645c863b2a0f90566b70771401de3c021e7e5593c99616c",
+      kkday_jp: "https://affclkr.online/track/clicks/2652/c627c2bc9b0727d9ff8bec23d62e9e44256645c863b2a0f90566b70771401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.kkday.com%252Fzh-tw%252Fdestination%252Fjp-tokyo",
+      kkday_kr: "https://afflnk.site/track/clicks/2652/c627c2bc9b0727d9ff8bec23d62e9e44256645c863b2a0f90566b70771401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.kkday.com%252Fzh-tw%252Fdestination%252Fkr-seoul",
       simopt_jp: "https://afftkr.site/track/clicks/8866/c627c2bc9b0727d9ff8eec23d62e9e44256645c863b2a0f90f68b40371401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.esimpass.net%252Fpages%252Fjapan-esim",
       simopt_kr: "https://afftkr.site/track/clicks/8866/c627c2bc9b0727d9ff8eec23d62e9e44256645c863b2a0f90f68b40371401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.esimpass.net%252Fpages%252Fkorea-sim-esim",
       tocoo: "https://abzcoupon.com/track/clicks/8918/c627c2bc9b0727d9ff88ec23d62e9e44256645c863b2a0f90f69b30d71401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.tocoo.jp%252Fcn%252F",
@@ -2456,7 +2456,7 @@
       const qTour = encodeURIComponent(`${city.name} 一日遊`);
       document.getElementById("klookActivityLink").href = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${qAct}`);
       document.getElementById("klookTourLink").href = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${qTour}`);
-      // KKday 自訂深連結網域 tw.kkday.com 於 2026-12-07 實測 NXDOMAIN，改用 affclk.site 預設連結（落地 KKday 首頁）；平台修復後換回東京/首爾深連結。SimOptions CPS 顯示 currently not available，已改用六仔電訊（6118，6.25%/60 天）連結
+      // KKday 深連結：2026-12-07 tw.kkday.com NXDOMAIN 曾改用預設連結；2026-12-08 客服確認正確網域 www.kkday.com，已換回東京/首爾目的地深連結（實測落點帶歸因 ud1=110981）。SimOptions CPS 顯示 currently not available，已改用六仔電訊（6118，6.25%/60 天）連結
       document.getElementById("kkdayActivityLink").href = city.country === "KR" ? LINKS.kkday_kr : LINKS.kkday_jp;
       const tocooWrap = document.getElementById("tocooWrap");
       if (city.country === "KR") { tocooWrap.style.display = "none"; } else { tocooWrap.style.display = ""; document.getElementById("tocooLink").href = LINKS.tocoo; }
