@@ -179,12 +179,13 @@ for (const [cityId, city] of Object.entries(CITIES)) {
 
     let html = template
       .replace(/<!-- HOME_SCHEMA_START -->[\s\S]*?<!-- HOME_SCHEMA_END -->\s*/, "")
+      .replace(/<!-- HOME_CITY_GRID_START -->[\s\S]*?<!-- HOME_CITY_GRID_END -->\s*/, "")
       .replace(/<title>[\s\S]*?<\/title>/, `<title>${pageTitle}</title>`)
       .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${pageDesc}" />`)
       .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${pageUrl}" />`)
       .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${pageTitle}" />`)
       .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${pageDesc}" />`)
-      .replace(/<meta property="og:image" content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${SITE_URL}/og-cover.png" />`)
+      .replace(/<meta property="og:image" content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${SITE_URL}/assets/og-${cityId}.jpg" />`)
       .replace(/src="\/assets\/cities\/tokyo-1200\.webp"/, `src="${city.photo}"`)
       .replace(/srcset="\/assets\/cities\/tokyo-640\.webp 640w, \/assets\/cities\/tokyo-1200\.webp 1200w"/, `srcset="${city.photo640} 640w, ${city.photo} 1200w"`)
       .replace(/alt="東京城市實景"/, `alt="${city.name}城市實景"`)
@@ -472,7 +473,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
   <meta property="og:title" content="${hubTitle}" />
   <meta property="og:description" content="${hubDesc}" />
   <meta property="og:url" content="${hubUrl}" />
-  <meta property="og:image" content="${SITE_URL}/og-cover.png" />
+  <meta property="og:image" content="${SITE_URL}/assets/og-${cityId}.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">${JSON.stringify(hubFaq)}</script>
   <script type="application/ld+json">${JSON.stringify(hubBreadcrumb)}</script>
@@ -501,6 +502,8 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     .eyebrow { font-family:'DM Mono',monospace; font-size:0.72rem; letter-spacing:0.18em; color:var(--ink-48); margin-bottom:8px; }
     h1 { font-family:'Noto Serif TC',serif; font-size:clamp(1.65rem,4vw,2.2rem); margin:0 0 12px; line-height:1.35; letter-spacing:0.04em; }
     .hero-sub { color:var(--ink-72); font-size:0.94rem; margin:0 0 22px; max-width:680px; }
+    .city-hero { margin:0 0 22px; }
+    .city-hero img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:50% 42%; border-radius:6px; }
     .focus-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 32px; margin-bottom:22px; }
     .focus-num { font-family:'DM Mono',monospace; font-size:clamp(2.6rem,7vw,3.4rem); font-weight:500; line-height:1.05; color:var(--opt-ink); }
     .focus-meta { font-size:0.88rem; color:var(--ink-72); }
@@ -543,6 +546,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · ${city.en} · ${TARGET_YEAR} ANNUAL INDEX</div>
       <h1>${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 月旅期總表</h1>
       <p class="hero-sub">依據 FunGo365 全年住宿基準倍率、歷史氣候與當地連假模型整理，一眼挑出${city.name}全年性價比最高的出發月份。</p>
+      <figure class="city-hero"><img src="/assets/city-${cityId}.webp" alt="${city.name}城市插畫" width="1200" height="1591" loading="eager" fetchpriority="high" /></figure>
       <div class="focus-row">
         <div class="focus-num">${minPrice}x</div>
         <div class="focus-meta">全年最低基準房價倍率（${best3[0].mNum} 月）｜最高峰 ${peak2[0].mNum} 月達 ${maxPrice}x</div>

@@ -869,3 +869,14 @@
       color: var(--ink-48);
     }
     .footer a { color: var(--ink-72); text-underline-offset: 4px; }
+
+    .city-grid-sec { padding: 28px 0 8px; }
+    .city-grid-title { font-family: 'Noto Serif TC', serif; font-size: 1.05rem; letter-spacing: 0.06em; margin: 0 0 16px; color: var(--ink); }
+    .city-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 14px; }
+    .city-grid-item { display: block; text-decoration: none; color: var(--ink); }
+    .city-grid-item img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; object-position: 50% 42%; border-radius: 6px; }
+    .city-grid-item span { display: block; margin-top: 8px; font-size: 0.85rem; letter-spacing: 0.05em; }
+    .city-grid-item:hover img { opacity: 0.88; }
+    @media (max-width: 640px) {
+      .city-grid { grid-template-columns: repeat(2, 1fr); gap: 16px 12px; }
+    }
