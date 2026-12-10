@@ -77,10 +77,28 @@
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
     .faq-a { margin:0; font-size:0.88rem; color:var(--ink-72); }
     .footer { padding:28px 0 44px; font-size:0.78rem; color:var(--ink-48); line-height:1.9; }
+
+    .site-nav { display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid rgba(26,26,24,0.12); padding:10px 0; overflow-x:auto; scrollbar-width:none; }
+    .site-nav::-webkit-scrollbar { display:none; }
+    .site-nav-links { display:flex; align-items:center; gap:18px; white-space:nowrap; }
+    .site-nav a { display:inline-flex; align-items:center; min-height:44px; font-size:0.84rem; letter-spacing:0.05em; color:rgba(26,26,24,0.68); text-decoration:none; white-space:nowrap; }
+    .site-nav a:hover, .site-nav a.active { color:#1A1A18; font-weight:700; text-decoration:underline; text-underline-offset:6px; }
+    .aff-list { display:flex; flex-wrap:wrap; gap:8px 20px; margin:0 0 12px; }
+    .aff-list a { display:inline-flex; align-items:center; min-height:44px; color:#1A1A18; text-decoration:underline; text-underline-offset:4px; font-size:0.88rem; }
+    .aff-list a:hover { opacity:0.72; }
+    .aff-disc { font-size:0.74rem; color:rgba(26,26,24,0.48); margin:0 0 18px; line-height:1.65; }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <nav class="site-nav" aria-label="全站導覽">
+      <div class="site-nav-links">
+        <a href="/">旅期月曆</a>
+        <a href="/2027-holidays/">2027 連假總表</a>
+        <a href="/column/">旅人專欄</a>
+        <a href="/tools/overseas-card-calculator/">刷卡試算</a>
+      </div>
+    </nav>
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <span>首爾 2027 全年旅期</span>
     </nav>

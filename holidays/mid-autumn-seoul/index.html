@@ -72,10 +72,28 @@
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
     .faq-a { margin:0; font-size:0.88rem; color:var(--ink-72); }
     .footer { padding:28px 0 44px; font-size:0.78rem; color:var(--ink-48); line-height:1.9; }
+
+    .site-nav { display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid rgba(26,26,24,0.12); padding:10px 0; overflow-x:auto; scrollbar-width:none; }
+    .site-nav::-webkit-scrollbar { display:none; }
+    .site-nav-links { display:flex; align-items:center; gap:18px; white-space:nowrap; }
+    .site-nav a { display:inline-flex; align-items:center; min-height:44px; font-size:0.84rem; letter-spacing:0.05em; color:rgba(26,26,24,0.68); text-decoration:none; white-space:nowrap; }
+    .site-nav a:hover, .site-nav a.active { color:#1A1A18; font-weight:700; text-decoration:underline; text-underline-offset:6px; }
+    .aff-list { display:flex; flex-wrap:wrap; gap:8px 20px; margin:0 0 12px; }
+    .aff-list a { display:inline-flex; align-items:center; min-height:44px; color:#1A1A18; text-decoration:underline; text-underline-offset:4px; font-size:0.88rem; }
+    .aff-list a:hover { opacity:0.72; }
+    .aff-disc { font-size:0.74rem; color:rgba(26,26,24,0.48); margin:0 0 18px; line-height:1.65; }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <nav class="site-nav" aria-label="全站導覽">
+      <div class="site-nav-links">
+        <a href="/">旅期月曆</a>
+        <a href="/2027-holidays/" class="active" aria-current="page">2027 連假總表</a>
+        <a href="/column/">旅人專欄</a>
+        <a href="/tools/overseas-card-calculator/">刷卡試算</a>
+      </div>
+    </nav>
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <a href="/2027-holidays/">2027 台日韓連假避雷總表</a> / <span>中秋 × 首爾</span>
     </nav>
@@ -124,6 +142,18 @@
         <li style="margin-bottom:8px;"><strong>D1</strong>：景福宮 → 北村韓屋 → 仁寺洞晚餐</li><li style="margin-bottom:8px;"><strong>D2</strong>：天空公園芒草 → 弘大逛街 → 韓牛燒肉</li><li style="margin-bottom:8px;"><strong>D3</strong>：聖水洞選物 → 漢江野餐 → 盤浦大橋夜景</li>
       </ul>
       <p style="color:var(--ink-72);">必遊景點：<strong>天空公園</strong>（9 月下旬芒草與粉黛亂子草漸盛，黃昏逆光最美）；<strong>北村韓屋村</strong>（中秋過後人潮回穩，韓屋巷弄散步最悠閒）；<strong>漢江盤浦大橋</strong>（秋夜涼風配彩虹噴泉，避開連假週更愜意）。</p>
+    </section>
+
+    <section class="sec" aria-label="出發前實用比價">
+      <h2>首爾出發前實用比價</h2>
+      <div class="aff-list">
+        <a href="https://tp.media/r?campaign_id=137&marker=817861&p=4110&trs=612675&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fsearch%2Fresult%2F%3Fquery%3D%25E9%25A6%2596%25E7%2588%25BE%2520%25E9%2596%2580%25E7%25A5%25A8%2520%25E9%25AB%2594%25E9%25A9%2597" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'seoul',placement:'holiday_act'})">Klook 首爾門票體驗 →</a>
+        <a href="https://tp.media/r?campaign_id=137&marker=817861&p=4110&trs=612675&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fsearch%2Fresult%2F%3Fquery%3D%25E9%25A6%2596%25E7%2588%25BE%2520%25E4%25B8%2580%25E6%2597%25A5%25E9%2581%258A" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'seoul',placement:'holiday_tour'})">Klook 首爾一日遊 →</a>
+        <a href="https://afflnk.site/track/clicks/2652/c627c2bc9b0727d9ff8bec23d62e9e44256645c863b2a0f90566b70771401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.kkday.com%252Fzh-tw%252Fdestination%252Fkr-seoul" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_kkday',{city:'seoul',placement:'holiday'})">KKday 韓國行程 →</a>
+        <a href="https://tp.media/r?campaign_id=137&marker=817861&p=4110&trs=612675&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F109398-south-korea-esim-high-speed-internet-qr-code-voucher%2F" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_esim',{city:'seoul',placement:'holiday'})">韓國高速 eSIM（Klook）→</a>
+        <a href="https://afftkr.site/track/clicks/8866/c627c2bc9b0727d9ff8eec23d62e9e44256645c863b2a0f90f68b40371401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.esimpass.net%252Fpages%252Fkorea-sim-esim" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_esim6',{city:'seoul',placement:'holiday'})">eSIM 比價（六仔電訊）→</a>
+      </div>
+      <p class="aff-disc">本站部分連結為分潤連結，透過連結購票或租車，本站可能獲得佣金，不影響你的價格。</p>
     </section>
 
     <section class="sec" aria-label="常見問題">

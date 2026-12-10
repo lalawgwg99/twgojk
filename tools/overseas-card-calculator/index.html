@@ -92,10 +92,23 @@
     .src-list a { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
     .footer { padding:28px 0 44px; font-size:0.78rem; color:var(--ink-48); line-height:1.9; }
     .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .site-nav { display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid var(--ink-14); padding:10px 0; overflow-x:auto; scrollbar-width:none; }
+    .site-nav::-webkit-scrollbar { display:none; }
+    .site-nav-links { display:flex; align-items:center; gap:18px; white-space:nowrap; }
+    .site-nav a { display:inline-flex; align-items:center; min-height:44px; font-size:0.84rem; letter-spacing:0.05em; color:var(--ink-72); text-decoration:none; white-space:nowrap; }
+    .site-nav a:hover, .site-nav a.active { color:var(--ink); font-weight:700; text-decoration:underline; text-underline-offset:6px; }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <nav class="site-nav" aria-label="全站導覽">
+      <div class="site-nav-links">
+        <a href="/">旅期月曆</a>
+        <a href="/2027-holidays/">2027 連假總表</a>
+        <a href="/column/">旅人專欄</a>
+        <a href="/tools/overseas-card-calculator/" class="active" aria-current="page">刷卡試算</a>
+      </div>
+    </nav>
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <span>海外刷卡淨回饋試算</span>
     </nav>
