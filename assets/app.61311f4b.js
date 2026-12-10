@@ -32,6 +32,44 @@
       } catch {}
     }
 
+    // iOS Safari 不支援 <a download> 觸發下載、剪貼簿也常失敗：下載類走新分頁、複製類走備援。
+    function isIOSDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+
+    // 提示訊息統一走 showMsg：舊計時器先清掉，否則前一則的清除會計時剛好洗掉新訊息。
+    let copyMsgTimer = null;
+    function showMsg(text, ms) {
+      const el = document.getElementById("copyMsg");
+      el.textContent = text;
+      clearTimeout(copyMsgTimer);
+      copyMsgTimer = setTimeout(() => { el.textContent = ""; }, ms);
+    }
+
+    async function copyTextWithFallback(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {}
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "0";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        // iOS Safari 只靠 ta.select() 常選不到：先 focus 再 setSelectionRange 才穩。
+        ta.focus();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+
     function withParam(base, key, val) {
       if (!val) return base;
       const u = new URL(base);
@@ -2567,8 +2605,10 @@
 
       const hasTwHoliday = allHits.some(h => h.country === "TW");
       const flightMult = Math.min(2.2, 1 + (avgPrice - 1) * 0.45 + (hasTwHoliday ? 0.35 : 0));
-      const estFlight = city.baseFlight * flightMult;
-      const estHotel = city.baseNight * avgPrice * nights;
+      // 先四捨五入到百元再相加：舊版機票＋旅宿各自顯示時四捨五入，1/2/4 人總價不是整數倍（27,300／54,700／109,300），使用者心算會覺得算錯。
+      const round100 = (n) => Math.round(n / 100) * 100;
+      const estFlight = round100(city.baseFlight * flightMult);
+      const estHotel = round100(city.baseNight * avgPrice * nights);
       const perPerson = estFlight + estHotel;
 
       return { dayInfos, nights, avgPrice, level, mid, allHits, estFlight, estHotel, perPerson };
@@ -2627,16 +2667,17 @@
         b.type = "button";
         b.className = `m-chip ${i === state.month ? "active" : ""}`;
         b.innerHTML = `<span>${i + 1}月</span><span class="m-dot ${getMonthDotClass(city, i)}"></span>`;
-        b.onclick = () => { state.month = i; selectBestWeekInMonth(); };
+        b.onclick = () => { state.year = 2027; state.month = i; selectBestWeekInMonth(); };
         strip.appendChild(b);
       }
     }
 
     function shiftMonth(delta) {
-      const d = new Date(state.year, state.month + delta, 1);
-      if (d.getFullYear() < 2026 || d.getFullYear() > 2028) return;
-      state.year = d.getFullYear();
-      state.month = d.getMonth();
+      // 本站只賣 2027：箭頭不准離開 2027（舊版放行 2026/2028，會用 2027 月份數據冒充別的年份）
+      const m = state.month + delta;
+      if (m < 0 || m > 11) return;
+      state.year = 2027;
+      state.month = m;
       selectBestWeekInMonth();
     }
 
@@ -2681,13 +2722,24 @@
     }
 
     function handleDayClick(dateStr) {
-      if (!state.startStr || (state.startStr && state.endStr && state.startStr !== state.endStr)) {
+      // 區間邏輯（舊版 bug：已有區間時點更早的日期會整組重置，往前延伸的分支永遠跑不到）：
+      // 單日＋點更早＝往前擴成區間；已有區間＋點區間外＝往該方向延伸；點區間內＝重新選單日。
+      if (!state.startStr || !state.endStr) {
         state.startStr = dateStr;
         state.endStr = dateStr;
+      } else if (state.startStr === state.endStr) {
+        if (dateStr < state.startStr) {
+          state.endStr = state.startStr;
+          state.startStr = dateStr;
+        } else {
+          state.endStr = dateStr;
+        }
       } else if (dateStr < state.startStr) {
-        state.endStr = state.startStr;
         state.startStr = dateStr;
+      } else if (dateStr > state.endStr) {
+        state.endStr = dateStr;
       } else {
+        state.startStr = dateStr;
         state.endStr = dateStr;
       }
       renderCalendar();
@@ -2855,9 +2907,7 @@
       planA = { cityId: state.cityId, startStr: state.startStr, endStr: state.endStr };
       renderPk();
       syncUrl();
-      const el = document.getElementById("copyMsg");
-      el.textContent = "已鎖定為方案 A！現在去月曆點另一組日期就能直接 PK。";
-      setTimeout(() => { el.textContent = ""; }, 3200);
+      showMsg("已鎖定為方案 A！現在去月曆點另一組日期就能直接 PK。", 3200);
     }
 
     function clearPlanA() {
@@ -2938,14 +2988,11 @@
         `👉 ${diffTxt}`,
         `點開看完整比較：${window.location.href}`
       ].join("\n");
-      const el = document.getElementById("copyMsg");
-      try {
-        await navigator.clipboard.writeText(msg);
-        el.textContent = "已複製 PK 投票文案與連結，直接貼進 LINE 群組。";
-      } catch {
-        el.textContent = "複製失敗，請直接複製網址。";
+      if (await copyTextWithFallback(msg)) {
+        showMsg("已複製 PK 投票文案與連結，直接貼進 LINE 群組。", 3000);
+      } else {
+        showMsg("複製失敗，請長按網址列複製連結。", 3000);
       }
-      setTimeout(() => { el.textContent = ""; }, 3000);
     }
 
     function downloadIcs() {
@@ -2988,15 +3035,21 @@
       ].join("\r\n");
 
       const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `FunGo365-${city.id}-${state.startStr}.ics`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-
-      const el = document.getElementById("copyMsg");
-      el.textContent = "已下載行事曆檔（含出發前 90 天搶票提醒），點開即可匯入。";
-      setTimeout(() => { el.textContent = ""; }, 3500);
+      const url = URL.createObjectURL(blob);
+      if (isIOSDevice()) {
+        // iOS Safari 不吃 <a download>：開新分頁顯示行事曆檔，點一下即可加入行事曆。
+        const w = window.open(url, "_blank");
+        showMsg(w ? "行事曆檔已在新分頁開啟，點一下即可加入行事曆。" : "瀏覽器擋住了新分頁，請允許彈出視窗後再點一次。", 5000);
+      } else {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `FunGo365-${city.id}-${state.startStr}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showMsg("已下載行事曆檔（含出發前 90 天搶票提醒），點開即可匯入。", 5000);
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
     }
 
     function syncUrl() {
@@ -3148,12 +3201,10 @@
 
       const dataUrl = canvas.toDataURL("image/png");
       const fileName = `FunGo365-${city.id}-${state.startStr}.png`;
-      const el = document.getElementById("copyMsg");
       // iOS Safari 不支援 <a download> 觸發下載，點了會沒反應：改開新分頁顯示圖片，長按即可儲存。
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      if (isIOS) {
+      if (isIOSDevice()) {
         const w = window.open(dataUrl, "_blank");
-        el.textContent = w ? "圖卡已在新分頁開啟，長按圖片即可儲存到照片。" : "瀏覽器擋住了新分頁，請允許彈出視窗後再點一次。";
+        showMsg(w ? "圖卡已在新分頁開啟，長按圖片即可儲存到照片。" : "瀏覽器擋住了新分頁，請允許彈出視窗後再點一次。", 5000);
       } else {
         const link = document.createElement("a");
         link.download = fileName;
@@ -3161,9 +3212,8 @@
         document.body.appendChild(link);
         link.click();
         link.remove();
-        el.textContent = "已下載高畫質評估圖卡，可直接傳到 LINE 群組。";
+        showMsg("已下載高畫質評估圖卡，可直接傳到 LINE 群組。", 5000);
       }
-      setTimeout(() => { el.textContent = ""; }, 5000);
     }
 
     async function copyShare() {
@@ -3172,14 +3222,15 @@
       const budget = document.getElementById("budgetNum").textContent;
       const range = state.startStr === state.endStr ? fmtMD(state.startStr) : `${fmtMD(state.startStr)}–${fmtMD(state.endStr)}`;
       const msg = `【FunGo365 旅期評估】${city.name}（${range}）\n評估結果：${verdict}\n預估機酒：${budget}\n完整月曆對照：${window.location.href}`;
-      const el = document.getElementById("copyMsg");
       try {
-        await navigator.clipboard.writeText(msg);
-        el.textContent = "已複製評估報告，可直接貼給旅伴。";
+        if (await copyTextWithFallback(msg)) {
+          showMsg("已複製評估報告，可直接貼給旅伴。", 2500);
+        } else {
+          throw new Error("copy failed");
+        }
       } catch {
-        el.textContent = "複製失敗，請直接複製網址。";
+        showMsg("複製失敗，請直接複製網址。", 2500);
       }
-      setTimeout(() => { el.textContent = ""; }, 2500);
     }
 
     // =========================================================================
@@ -3192,16 +3243,16 @@
       const reqCity = q.get("city") || window.__DEFAULT_CITY__;
       if (reqCity && CITIES[reqCity]) state.cityId = reqCity;
 
-      // Restore PK Plan A from shared URL if present
+      // Restore PK Plan A from shared URL if present（只接受 2027，否則丟棄）
       const pkC = q.get("pkCity"), pkS = q.get("pkStart"), pkE = q.get("pkEnd");
-      if (pkC && CITIES[pkC] && pkS && pkE && /^\d{4}-\d{2}-\d{2}$/.test(pkS) && /^\d{4}-\d{2}-\d{2}$/.test(pkE)) {
+      if (pkC && CITIES[pkC] && pkS && pkE && /^\d{4}-\d{2}-\d{2}$/.test(pkS) && /^\d{4}-\d{2}-\d{2}$/.test(pkE) && pkS.startsWith("2027-") && pkE.startsWith("2027-")) {
         planA = { cityId: pkC, startStr: pkS, endStr: pkE >= pkS ? pkE : pkS };
       }
 
       const qs = q.get("start"), qe = q.get("end");
-      if (qs && qe && /^\d{4}-\d{2}-\d{2}$/.test(qs) && /^\d{4}-\d{2}-\d{2}$/.test(qe)) {
+      if (qs && qe && /^\d{4}-\d{2}-\d{2}$/.test(qs) && /^\d{4}-\d{2}-\d{2}$/.test(qe) && qs.startsWith("2027-") && qe.startsWith("2027-")) {
         const sDt = parseDate(qs);
-        state.year = sDt.getFullYear();
+        state.year = 2027;
         state.month = sDt.getMonth();
         state.startStr = qs;
         state.endStr = qe >= qs ? qe : qs;
