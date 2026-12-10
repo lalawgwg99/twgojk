@@ -14,6 +14,17 @@ const MONTH_SLUGS = [
   "july", "august", "september", "october", "november", "december"
 ];
 
+// 7 個台灣連假（順序與 app.js LEAVE_HACKS 一一對應，build 時會逐項核對 label；對不上就直接報錯停住，不讓錯頁上線）
+const HOLIDAY_PAGES = [
+  { slug: "spring-festival", name: "春節",   expect: "春節" },
+  { slug: "228",             name: "228",    expect: "228" },
+  { slug: "qingming",        name: "清明",   expect: "清明" },
+  { slug: "labor-day",       name: "勞動節", expect: "勞動" },
+  { slug: "dragon-boat",     name: "端午",   expect: "端午" },
+  { slug: "mid-autumn",      name: "中秋",   expect: "中秋" },
+  { slug: "national-day",    name: "雙十",   expect: "雙十" }
+];
+
 // ============================================================================
 // 0. HASHED EXTERNAL ASSETS (Single Source of Truth: assets/app.css & assets/app.js)
 // ============================================================================
@@ -49,10 +60,10 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey };",
+  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange };",
   sandbox
 );
-const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey } = sandbox.__EXPORTS__;
+const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange } = sandbox.__EXPORTS__;
 
 function getHolidaysForMonth(country, year, monthIdx) {
   const mStart = new Date(year, monthIdx, 1);
@@ -256,6 +267,14 @@ const holidaysBreadcrumb = {
   ]
 };
 
+// 連假 × 城市深度評估入口（56 頁，2E 節產出）：每個台灣連假 × 8 城
+const holCityLinks = HOLIDAY_PAGES.map((hp, i) => {
+  const h = LEAVE_HACKS[i];
+  const md = s => `${parseInt(s.slice(5, 7), 10)}/${parseInt(s.slice(8), 10)}`;
+  const cities = Object.entries(CITIES).map(([id, c]) => `<a class="link" href="/holidays/${hp.slug}-${id}/">${c.name}</a>`).join(" · ");
+  return `<div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.12);"><strong>${hp.name}</strong> <span style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--ink-48);">${md(h.start)}–${md(h.end)}</span><br />${cities}</div>`;
+}).join("");
+
 const holidaysHtml = `<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
@@ -299,6 +318,9 @@ const holidaysHtml = `<!DOCTYPE html>
     h1 .seg { display:inline-block; }
     .sub { color:var(--ink-72); font-size:0.9rem; margin:0 0 18px; }
     .back-btn { display:inline-block; background:var(--ink); color:var(--surface); text-decoration:none; padding:12px 22px; border-radius:4px; font-size:0.84rem; letter-spacing:0.06em; min-height:44px; }
+    .sub-btn { display:inline-block; background:var(--ink); color:var(--surface); text-decoration:none; padding:12px 18px; border-radius:4px; font-size:0.84rem; letter-spacing:0.04em; min-height:44px; margin:0 8px 8px 0; border:none; cursor:pointer; font-family:inherit; }
+    .sub-btn.ghost { background:var(--surface); color:var(--ink); border:1px solid var(--ink-12); }
+    .ics-note { font-size:0.82rem; color:var(--ink-72); margin:6px 0 0; }
     .card { border-top:1px solid var(--ink-12); padding:30px 0 8px; margin:0; }
     h2 { font-family:'Noto Serif TC',serif; font-size:1.2rem; margin:0 0 8px; letter-spacing:0.04em; }
     table { width:100%; border-collapse:collapse; text-align:left; font-size:0.88rem; }
@@ -332,6 +354,37 @@ const holidaysHtml = `<!DOCTYPE html>
       <p class="sub">依行政院人事行政總處 116 年行事曆與日韓官方祝日核對（全年無補班日）</p>
       <a href="/" class="back-btn">← 開啟互動月曆挑最佳出發日</a>
     </header>
+
+    <section class="card" id="ics-subscribe" aria-label="訂閱 2027 連假行事曆">
+      <h2>訂閱 2027 連假行事曆</h2>
+      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 14px;">訂一次，全年台日韓連假自動進你的行事曆，出發前打開手機就看得到撞期提醒。</p>
+      <div>
+        <a class="sub-btn" href="webcal://${SITE_URL.replace(/^https?:\/\//, "")}/2027-holidays.ics">訂閱行事曆（iPhone / Mac 點此）</a>
+        <a class="sub-btn ghost" href="${SITE_URL}/2027-holidays.ics">下載 .ics 檔案</a>
+        <button type="button" class="sub-btn ghost" onclick="copyIcsUrl()">複製訂閱網址</button>
+        <span id="icsMsg" style="font-size:0.82rem;color:var(--ink-72);" aria-live="polite"></span>
+      </div>
+      <p class="ics-note">iPhone：點「訂閱行事曆」後按提示加入即可。Google 日曆：設定 → 新增日曆 → 輸入網址，貼上 ${SITE_URL}/2027-holidays.ics。</p>
+      <script>
+      function copyIcsUrl() {
+        var url = "${SITE_URL}/2027-holidays.ics";
+        var msg = document.getElementById("icsMsg");
+        function done(ok) { msg.textContent = ok ? "已複製訂閱網址，貼到行事曆即可訂閱。" : "複製失敗，請直接長按網址複製。"; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function(){ done(true); }, function(){ fallback(); });
+        } else { fallback(); }
+        function fallback() {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = url; ta.setAttribute("readonly", "");
+            ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.focus(); ta.setSelectionRange(0, ta.value.length);
+            var ok = document.execCommand("copy"); ta.remove(); done(ok);
+          } catch (e) { done(false); }
+        }
+      }
+      </script>
+    </section>
 
     <section class="card">
       <h2>一、2027 台灣連假與請假攻略（對照日韓撞期風險）</h2>
@@ -376,6 +429,12 @@ const holidaysHtml = `<!DOCTYPE html>
           <tr><td><strong>韓國十月連假週</strong></td><td style="font-family:'DM Mono',monospace;">10/3 – 10/9</td><td>開天節與韓文節密集，飯店價格微幅上揚。</td></tr>
         </tbody>
       </table>
+    </section>
+
+    <section class="card">
+      <h2>四、連假 × 城市深度評估（56 頁）</h2>
+      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 8px;">每個台灣連假 × 8 個城市，逐一算過撞期、房價倍率、機酒預算與最佳替代日，點城市直接看完整評估。</p>
+      ${holCityLinks}
     </section>
 
     <footer class="footer">
@@ -916,6 +975,418 @@ try {
 }
 
 // ============================================================================
+// 2D. GENERATE 2027-HOLIDAYS.ICS — 可訂閱的 2027 台日韓連假行事曆（webcal）
+//     來源：app.js HOLIDAYS（單一來源）。只收與 2027 重疊的連假：
+//     - 非跨年條目：起訖與 2027-01-01–2027-12-31 有重疊才收（排除 2026-09-24 韓中秋、2028-01-26 韓春節）
+//     - 跨年條目（rec）：2026-12-29 日本新年同時產出 2026-12-29 與 2027-12-29 兩筆發生（皆與 2027 重疊）
+//     預期 21 筆：日本 10（9 條目＋新年跨年 2 筆）＋韓國 4＋台灣 7
+// ============================================================================
+function icsEscape(s) {
+  return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+}
+// RFC 5545：每行 ≤75 octets，超長折行，續行以一個空白開頭（以 UTF-8 位元組計）。
+function foldIcsLine(line) {
+  const bytes = Buffer.from(line, "utf8");
+  if (bytes.length <= 75) return line;
+  let out = "";
+  let cur = Buffer.alloc(0);
+  let first = true;
+  for (const ch of line) {
+    const cb = Buffer.from(ch, "utf8");
+    const limit = first ? 75 : 74;
+    if (cur.length + cb.length > limit) {
+      out += cur.toString("utf8") + "\r\n ";
+      cur = cb;
+      first = false;
+    } else {
+      cur = Buffer.concat([cur, cb]);
+    }
+  }
+  return out + cur.toString("utf8");
+}
+function icsDate(d) {
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+}
+{
+  const yStart = new Date(2027, 0, 1);
+  const yEnd = new Date(2027, 11, 31);
+  // DTSTAMP 固定寫死：檔是靜態的，只有連假資料改才該變；用 build 時間會讓每次 build 都產生假 diff
+  const stamp = "20261210T000000Z";
+  const countryLabel = { JP: "日本", KR: "韓國", TW: "台灣" };
+  const events = [];
+  HOLIDAYS.forEach((h, idx) => {
+    const occs = [];
+    if (!h.rec) {
+      const [sy, sm, sd] = h.s.split("-").map(Number);
+      const [ey, em, ed] = h.e.split("-").map(Number);
+      occs.push([new Date(sy, sm - 1, sd), new Date(ey, em - 1, ed)]);
+    } else {
+      const [sm, sd] = h.s.split("-").map(Number);
+      const [em, ed] = h.e.split("-").map(Number);
+      for (const y of [2026, 2027]) {
+        occs.push([new Date(y, sm - 1, sd), new Date(em < sm ? y + 1 : y, em - 1, ed)]);
+      }
+    }
+    for (const [hs, he] of occs) {
+      if (hs > yEnd || he < yStart) continue;
+      const endExcl = new Date(he.getTime() + 86400000);
+      events.push([
+        "BEGIN:VEVENT",
+        `UID:fungo365-h${idx}-${icsDate(hs)}@fungo365.com`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${icsDate(hs)}`,
+        `DTEND;VALUE=DATE:${icsDate(endExcl)}`,
+        `SUMMARY:${icsEscape(`【${countryLabel[h.country]}】${h.name}`)}`,
+        `DESCRIPTION:${icsEscape(`${h.name}\n查看撞期評估與請假攻略：${SITE_URL}/2027-holidays/`)}`,
+        "END:VEVENT"
+      ].map(foldIcsLine).join("\r\n"));
+    }
+  });
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//FunGo365//2027 Holidays//ZH-TW",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "X-WR-CALNAME:2027 台日韓連假｜FunGo365",
+    ...events,
+    "END:VCALENDAR",
+    ""
+  ].join("\r\n");
+  fs.writeFileSync(path.resolve("2027-holidays.ics"), ics, "utf8");
+  console.log(`ICS_OK: ${events.length} events → 2027-holidays.ics`);
+}
+
+// ============================================================================
+// 2E. GENERATE 56 HOLIDAY x CITY PAGES: /holidays/{連假}-{城市}/
+//     7 個台灣連假（LEAVE_HACKS）× 8 城。內容全由現成資料組合：撞期（HOLIDAYS）、
+//     倍率／氣候（CITIES.m）、機酒預算（evalRange，與首頁同一套估算）、3 日行程
+//     （MONTH_GUIDES）。每頁另有一段旅人第一人稱判斷（連假核心＋當地連假對策＋
+//     該城該月數據句＋替代日結論），56 段逐一驗證不重複，拒絕薄內容。
+// ============================================================================
+let holPageCount = 0;
+const HOLIDAY_CORE = {
+  "spring-festival": "春節七天假聽起來很多，但機票全年最貴是躲不掉的，重點是落地之後有沒有得玩、有沒有店開。",
+  "228": "228 只有三天，我不會為它請假去太遠的地方——重點是這三天剛好卡在一個很划算的空檔。",
+  "qingming": "清明請三休九很誘人，但這九天正好是櫻花季最貴的那段，假放得多、錢也花得多。",
+  "labor-day": "勞動節三天假看似普通，但它正好撞上日本全年最可怕的一週，選錯目的地整趟就毀了。",
+  "dragon-boat": "端午請二休五，日期卡在六月初——這是我心裡最被低估的一個出國窗口。",
+  "mid-autumn": "中秋請二休五很划算，但九月中的韓國有個大坑，飛首爾之前一定要先看這篇。",
+  "national-day": "國慶三天假不長，但十月是全年最舒服的季節之一，問題只在你有沒有撞上日本的連假。"
+};
+const HOLIDAY_COUNTRY = {
+  "spring-festival": {
+    JP: "日本那幾天其實相對平穩，春節人潮主要在機票和機場，進了市區該開的店都開著；我會把預算留給機票，住宿不用太焦慮。",
+    KR: "韓國春節 2/6–2/9 期間很多在地食堂、傳統市場直接公休，連宮殿周邊的小店都可能關門；我寧可把首爾、釜山往後挪一週，或把這幾天排給百貨和大型景點。"
+  },
+  "228": {
+    JP: "日本二月底沒有大型連假，梅花剛開、櫻花還沒來，住宿是一年裡最便宜的幾週之一。",
+    KR: "韓國二月底同樣沒有大型連假，天冷但晴朗，首爾和釜山的住宿都在全年低點。"
+  },
+  "qingming": {
+    JP: "日本四月初沒有全國連假，但櫻花滿開本身就是人潮——京都和東京的住宿會衝到全年高點，這個貴跟連假無關，是花季的價錢。",
+    KR: "韓國四月初也沒有大型連假，首爾櫻花比京都晚一週開，住宿明顯便宜一截，同樣是賞櫻，我會先看首爾。"
+  },
+  "labor-day": {
+    JP: "日本黃金週 4/29–5/5 是全年最可怕的一週：新幹線一位難求，熱門飯店翻倍還訂不到。勞動節三天全在黃金週核心段，我不會在這個時間去日本。",
+    KR: "韓國五月連假 5/1–5/5 也在同一週，首爾和釜山觀光區人潮會明顯增加，但比起日本黃金週還算能忍——真的非去不可，我會選韓國不選日本。"
+  },
+  "dragon-boat": {
+    JP: "日本六月初沒有大型連假，梅雨季剛開始，住宿是一年裡的低點；我會把端午的五天假拿來慢慢玩關西或北海道。",
+    KR: "韓國六月初同樣沒有大型連假，首爾和釜山天氣轉暖、還沒到酷暑，住宿也在低點。"
+  },
+  "mid-autumn": {
+    JP: "日本九月中沒有大型連假，敬老三連休要到 9/18 才開始；中秋這幾天飛日本相對穩，秋意剛起、住宿也還沒漲。",
+    KR: "韓國中秋 9/14–9/16 期間大量在地美食老店公休，出發前一定要逐家確認營業日；我寧可飛日本，或把韓國行程排到中秋結束後再出發。"
+  },
+  "national-day": {
+    JP: "日本體育之日三連休 10/9–10/11 跟國慶完全重疊，東京和大阪的週末住宿會被日本國內旅客先搶一輪；我會提早鎖房，或把重心放在平日。",
+    KR: "韓國十月連假週到 10/9 才收尾，國慶第一天還會撞到尾巴，但 10/10 之後就恢復正常；我會把行程往後排一天，前面那天先待在市區。"
+  }
+};
+{
+  const fmtD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const fmtTWD2 = n => `NT$ ${(Math.round(n / 100) * 100).toLocaleString("en-US")}`;
+  const parseD = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const mdShort = s => `${parseInt(s.slice(5, 7), 10)}/${parseInt(s.slice(8), 10)}`;
+  const countryLabel = { JP: "日本", KR: "韓國" };
+
+  // 當地連假在 2027 年的實際發生（跨年 rec 展開 2026/2027 兩個起年）
+  function localOccurrences(country) {
+    const out = [];
+    for (const h of HOLIDAYS) {
+      if (h.country !== country) continue;
+      if (!h.rec) {
+        out.push({ ...h, hs: parseD(h.s), he: parseD(h.e) });
+      } else {
+        const [sm, sd] = h.s.split("-").map(Number);
+        const [em, ed] = h.e.split("-").map(Number);
+        for (const y of [2026, 2027]) {
+          out.push({ ...h, hs: new Date(y, sm - 1, sd), he: new Date(em < sm ? y + 1 : y, em - 1, ed) });
+        }
+      }
+    }
+    return out;
+  }
+
+  const verdictParas = new Set();
+  const dupParas = [];
+  holPageCount = 0;
+
+  HOLIDAY_PAGES.forEach((hp, hi) => {
+    const hack = LEAVE_HACKS[hi];
+    if (!hack || !hack.label.startsWith(hp.expect)) {
+      throw new Error(`HOLIDAY_SLUG_MISMATCH: HOLIDAY_PAGES[${hi}] ${hp.slug} 對不上 LEAVE_HACKS[${hi}] (${hack ? hack.label : "缺失"})，停住不產頁`);
+    }
+    const ws = parseD(hack.start), we = parseD(hack.end);
+    const days = Math.round((we - ws) / 86400000) + 1;
+    const pmIdx = ws.getMonth();
+    const emIdx = we.getMonth();
+
+    for (const [cityId, city] of Object.entries(CITIES)) {
+      const country = city.country;
+      const collisions = localOccurrences(country).filter(o => o.hs <= we && o.he >= ws)
+        .sort((a, b) => a.hs - b.hs);
+      const guide = (MONTH_GUIDES[cityId] && MONTH_GUIDES[cityId][pmIdx]) || SEASON_GUIDES[cityId][getSeasonKey(pmIdx)];
+      const [low, high, rainPct, basePrice, wear, bonus] = city.m[pmIdx];
+
+      // 最佳替代日：前後兩個月內（不含本月）住宿倍率最低的月份，同天數對比兩人機酒總價
+      let altIdx = -1, altPrice = Infinity;
+      for (let m = Math.max(0, pmIdx - 2); m <= Math.min(11, pmIdx + 2); m++) {
+        if (m === pmIdx) continue;
+        const p = city.m[m][3];
+        if (p < altPrice || (p === altPrice && Math.abs(m - pmIdx) < Math.abs(altIdx - pmIdx))) { altPrice = p; altIdx = m; }
+      }
+      let altStart = new Date(2027, altIdx, 1);
+      let altEnd = new Date(altStart.getTime() + (days - 1) * 86400000);
+      if (altEnd.getFullYear() > 2027) { altEnd = new Date(2027, 11, 31); altStart = new Date(altEnd.getTime() - (days - 1) * 86400000); }
+      const rCur = evalRange(city, hack.start, hack.end);
+      const rAlt = evalRange(city, fmtD(altStart), fmtD(altEnd));
+      const cur2 = Math.round(rCur.perPerson * 2 / 100) * 100;
+      const alt2 = Math.round(rAlt.perPerson * 2 / 100) * 100;
+      const altCheaper = alt2 < cur2 - 500;
+
+      const lvlLabel = rCur.level === "red" ? "高峰警戒" : (rCur.level === "yellow" ? "季節常態" : "最佳窗口");
+      const lvlClass = rCur.level === "red" ? "p-red" : (rCur.level === "yellow" ? "p-yellow" : "p-green");
+      const h0 = guide.highlights && guide.highlights[0];
+      const citySentence = rCur.level === "red"
+        ? `${city.name} ${pmIdx + 1} 月住宿約平季 ${basePrice} 倍，已經是高峰水位；氣溫 ${low}–${high}°C，${wear}。`
+        : (rCur.level === "yellow"
+          ? `${city.name} ${pmIdx + 1} 月住宿約平季 ${basePrice} 倍，算是季節常態；氣溫 ${low}–${high}°C，${wear}。`
+          : `${city.name} ${pmIdx + 1} 月住宿只要平季 ${basePrice} 倍，是全年最划算的幾週之一；氣溫 ${low}–${high}°C，${wear}。`);
+      const altSentence = altCheaper
+        ? `如果日期能挪，我會改到 ${altIdx + 1} 月（例如 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}，同樣 ${days} 天），住宿約 ${altPrice} 倍，兩人機酒大概能省 ${fmtTWD2(cur2 - alt2)}——同樣的${city.name}，只是換個週末出發。`
+        : `這個連假本身就是前後兩個月裡最便宜的窗口，${altIdx + 1} 月住宿也要 ${altPrice} 倍，硬要挪反而更貴；與其換時間，不如把心力放在提早訂房。`;
+      const verdict = `${HOLIDAY_CORE[hp.slug]}${HOLIDAY_COUNTRY[hp.slug][country]}${citySentence}${h0 ? `這個月我最想追的是「${h0[0]}」——${h0[1]}。` : ""}${altSentence}`;
+      if (verdictParas.has(verdict)) dupParas.push(`${hp.slug}-${cityId}`);
+      verdictParas.add(verdict);
+
+      const pageSlug = `${hp.slug}-${cityId}`;
+      const pageUrl = `${SITE_URL}/holidays/${pageSlug}/`;
+      const pageTitle = `2027 ${hp.name}去${city.name}好嗎？撞期、房價倍率與最佳替代日｜FunGo365`;
+      const pageDesc = `2027 年${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）去${city.name}會撞當地連假嗎？${city.name} ${pmIdx + 1} 月住宿約平季 ${basePrice} 倍，兩人 ${days} 天機酒約 ${fmtTWD2(cur2)}。附撞期對照、最佳替代日與 3 日行程。`;
+
+      const monthRows = [];
+      for (let m = pmIdx; m <= emIdx; m++) {
+        const [l2, h2, r2, p2, w2] = city.m[m];
+        monthRows.push(`<tr><td><strong>${m + 1} 月</strong></td><td>${p2} 倍</td><td>${l2}–${h2}°C</td><td>${r2}%</td><td>${w2}</td></tr>`);
+      }
+      const collisionBlock = collisions.length
+        ? `<table><thead><tr><th>撞上的當地連假</th><th>日期</th><th>影響</th></tr></thead><tbody>
+          ${collisions.map(c => `<tr><td><strong>${c.name}</strong></td><td style="font-family:'DM Mono',monospace;">${mdShort(fmtD(c.hs))}–${mdShort(fmtD(c.he))}</td><td><span class="pill ${c.lvl === "red" ? "p-red" : "p-yellow"}">${c.lvl === "red" ? "高峰警戒" : "留意溢價"}</span> ${c.tag}</td></tr>`).join("")}
+          </tbody></table>`
+        : `<p style="color:var(--ink-72);font-size:0.9rem;">這個連假沒有撞上${countryLabel[country]}大型連假，當地人潮就是平常週末的水準，貴不貴只看季節倍率。</p>`;
+
+      const otherCityLinks = Object.entries(CITIES).filter(([id]) => id !== cityId)
+        .map(([id, c]) => `<a class="link" href="/holidays/${hp.slug}-${id}/">${c.name}</a>`).join(" · ");
+      const otherHolLinks = HOLIDAY_PAGES.filter((_, j) => j !== hi)
+        .map(h2 => `<a class="link" href="/holidays/${h2.slug}-${cityId}/">${h2.name}</a>`).join(" · ");
+      const monthLinks = [];
+      for (let m = pmIdx; m <= emIdx; m++) monthLinks.push(`<a class="link" href="/${cityId}-${MONTH_SLUGS[m]}/">${city.name}${m + 1}月月曆</a>`);
+      const pageFaq = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", name: `2027 年${hp.name}連假去${city.name}會撞當地連假嗎？`, acceptedAnswer: { "@type": "Answer", text: collisions.length ? `會撞上${collisions.map(c => c.name).join("、")}，${collisions[0].lvl === "red" ? "屬於高峰警戒，建議錯開或提早鎖房。" : "屬於留意溢價，提早訂房即可。"}` : `不會撞上${countryLabel[country]}大型連假，當地人潮為平常週末水準。` } },
+          { "@type": "Question", name: `${city.name} ${pmIdx + 1} 月住宿大概是平季幾倍？`, acceptedAnswer: { "@type": "Answer", text: `${city.name} ${pmIdx + 1} 月基準住宿約平季 ${basePrice} 倍，氣溫 ${low}–${high}°C，降雨機率約 ${rainPct}%。` } },
+          { "@type": "Question", name: `${hp.name}去${city.name}，改哪幾天去最划算？`, acceptedAnswer: { "@type": "Answer", text: altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}），住宿約 ${altPrice} 倍，兩人同樣 ${days} 天機酒約可省 ${fmtTWD2(cur2 - alt2)}。` : `這個連假本身就是前後兩個月裡最便宜的窗口，建議維持原日期並提早訂房。` } }
+        ]
+      };
+      const pageBreadcrumb = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", position: 1, name: "首頁", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "2027 台日韓連假避雷總表", item: `${SITE_URL}/2027-holidays/` },
+          { "@type": "ListItem", position: 3, name: `${hp.name}${city.name}`, item: pageUrl }
+        ]
+      };
+
+      const holHtml = `<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="uzIEgHhX5gjLepmAdURqjD2dY5Izp80ZyjIs9dw4qco" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1A1A18" />
+  <title>${pageTitle}</title>
+  <meta name="description" content="${pageDesc}" />
+  <link rel="canonical" href="${pageUrl}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="${pageTitle}" />
+  <meta property="og:description" content="${pageDesc}" />
+  <meta property="og:url" content="${pageUrl}" />
+  <meta property="og:image" content="${SITE_URL}/assets/og-${cityId}.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">${JSON.stringify(pageFaq)}</script>
+  <script type="application/ld+json">${JSON.stringify(pageBreadcrumb)}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHX7DJHBJK"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YHX7DJHBJK');</script>
+  <script data-noptimize="1" data-cfasync="false" data-wpfc-render="false">
+    (function () {
+      var script = document.createElement("script");
+      script.async = 1;
+      script.src = 'https://emrldtp.com/NjEyNjc1.js?t=612675';
+      document.head.appendChild(script);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --paper:#F5F2EB; --surface:#FDFCF9; --ink:#1A1A18; --ink-72:rgba(26,26,24,0.72); --ink-48:rgba(26,26,24,0.48); --ink-14:rgba(26,26,24,0.14); --opt-bg:#E5EFE8; --opt-ink:#1D5233; --std-bg:#F6EFE0; --std-ink:#7D5410; --peak-bg:#F6E3DF; --peak-ink:#9E382A; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans TC',sans-serif; font-size:16px; line-height:1.7; letter-spacing:0.03em; }
+    .wrap { max-width:960px; margin:0 auto; padding:0 16px; }
+    @media (min-width:768px) { .wrap { padding:0 36px; } }
+    .crumb { padding:24px 0 12px; font-size:0.8rem; color:var(--ink-48); }
+    .crumb a { color:var(--ink-72); text-decoration:underline; text-underline-offset:4px; }
+    .hero { padding:12px 0 32px; border-bottom:1px solid var(--ink-14); }
+    .eyebrow { font-family:'DM Mono',monospace; font-size:0.72rem; letter-spacing:0.18em; color:var(--ink-48); margin-bottom:8px; }
+    h1 { font-family:'Noto Serif TC',serif; font-size:clamp(1.65rem,4vw,2.2rem); margin:0 0 12px; line-height:1.35; letter-spacing:0.04em; }
+    .hero-sub { color:var(--ink-72); font-size:0.94rem; margin:0 0 22px; max-width:680px; }
+    .focus-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 32px; margin-bottom:22px; }
+    .focus-num { font-family:'DM Mono',monospace; font-size:clamp(2.6rem,7vw,3.4rem); font-weight:500; line-height:1.05; }
+    .focus-meta { font-size:0.88rem; color:var(--ink-72); }
+    .cta-btn { display:inline-flex; align-items:center; min-height:44px; padding:0 22px; background:var(--ink); color:var(--surface); text-decoration:none; border-radius:4px; font-size:0.88rem; letter-spacing:0.06em; }
+    .sec { padding:32px 0 8px; border-bottom:1px solid var(--ink-14); }
+    h2 { font-family:'Noto Serif TC',serif; font-size:1.2rem; margin:0 0 16px; letter-spacing:0.05em; }
+    p { margin:0 0 14px; font-size:0.92rem; }
+    table { width:100%; border-collapse:collapse; text-align:left; font-size:0.88rem; margin-bottom:24px; }
+    th { font-weight:500; font-size:0.76rem; color:var(--ink-48); padding:0 12px 12px 0; border-bottom:1px solid var(--ink-14); }
+    td { padding:14px 12px 14px 0; border-bottom:1px solid var(--ink-14); vertical-align:middle; }
+    @media (max-width:640px) {
+      table, tbody, tr, td { display:block; width:100%; }
+      thead { display:none; }
+      tr { padding:14px 0 12px; border-bottom:1px solid var(--ink-14); }
+      td { border:none; padding:2px 0; }
+      td .link { display:inline-flex; align-items:center; min-height:44px; }
+    }
+    .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.74rem; font-weight:500; }
+    .p-green { background:var(--opt-bg); color:var(--opt-ink); }
+    .p-yellow { background:var(--std-bg); color:var(--std-ink); }
+    .p-red { background:var(--peak-bg); color:var(--peak-ink); }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
+    .faq-item:last-child { border-bottom:none; }
+    .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
+    .faq-a { margin:0; font-size:0.88rem; color:var(--ink-72); }
+    .footer { padding:28px 0 44px; font-size:0.78rem; color:var(--ink-48); line-height:1.9; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="crumb" aria-label="麵包屑導覽">
+      <a href="/">首頁</a> / <a href="/2027-holidays/">2027 台日韓連假避雷總表</a> / <span>${hp.name} × ${city.name}</span>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow">FUNGO365 · ${hp.name.toUpperCase()} × ${city.en} · ${TARGET_YEAR} HOLIDAY CHECK</div>
+      <h1>2027 ${hp.name}去${city.name}好嗎？</h1>
+      <p class="hero-sub">${hack.label}（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天）去${countryLabel[country]}${city.name}，撞期、房價倍率、機酒預算與最佳替代日一次算給你。</p>
+      <div class="focus-row">
+        <div class="focus-num">${rCur.avgPrice}x</div>
+        <div class="focus-meta"><span class="pill ${lvlClass}">${lvlLabel}</span>　這段期間住宿約平季 ${rCur.avgPrice} 倍｜兩人 ${days} 天機酒約 ${fmtTWD2(cur2)}</div>
+      </div>
+      <a href="/?city=${cityId}&start=${hack.start}&end=${hack.end}" class="cta-btn">在互動月曆看這組日期 →</a>
+    </header>
+
+    <section class="sec" aria-label="旅人判斷">
+      <h2>一、我會怎麼選</h2>
+      <p>${verdict}</p>
+    </section>
+
+    <section class="sec" aria-label="撞期對照">
+      <h2>二、撞期對照：${hp.name} × ${countryLabel[country]}連假</h2>
+      ${collisionBlock}
+    </section>
+
+    <section class="sec" aria-label="房價與氣候">
+      <h2>三、${city.name}房價倍率與氣候</h2>
+      <table>
+        <thead><tr><th>月份</th><th>住宿倍率</th><th>氣溫</th><th>降雨機率</th><th>穿著建議</th></tr></thead>
+        <tbody>${monthRows.join("")}</tbody>
+      </table>
+      <p style="color:var(--ink-72);">當季限定看點：${bonus || "依選擇月份即時更新"}${guide.note ? `　${guide.note}` : ""}</p>
+    </section>
+
+    <section class="sec" aria-label="機酒預算">
+      <h2>四、機酒預算（本站模型估算）</h2>
+      <p>${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天）：每人約 ${fmtTWD2(rCur.perPerson)}，兩人同行約 ${fmtTWD2(cur2)}（往返機票＋旅宿，${rCur.nights} 晚）。${altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}）兩人約 ${fmtTWD2(alt2)}，可省 ${fmtTWD2(cur2 - alt2)}。` : `前後兩個月最便宜的替代窗口也要 ${fmtTWD2(alt2)}（兩人），沒有比較划算。`}</p>
+      <p style="color:var(--ink-48);font-size:0.82rem;">金額為本站倍率模型估算，實際機票與房價以訂購平台當下顯示為準。</p>
+    </section>
+
+    <section class="sec" aria-label="3 日行程">
+      <h2>五、值得去的 3 日節奏</h2>
+      <ul style="margin:0 0 24px;padding-left:20px;font-size:0.92rem;">
+        ${guide.itinerary.map(([d, v]) => `<li style="margin-bottom:8px;"><strong>${d}</strong>：${v}</li>`).join("")}
+      </ul>
+      <p style="color:var(--ink-72);">必遊景點：${guide.spots.map(([k, v]) => `<strong>${k}</strong>（${v}）`).join("；")}。</p>
+    </section>
+
+    <section class="sec" aria-label="常見問題">
+      <h2>常見問題</h2>
+      ${pageFaq.mainEntity.map(q => `
+      <div class="faq-item">
+        <p class="faq-q">${q.name}</p>
+        <p class="faq-a">${q.acceptedAnswer.text}</p>
+      </div>`).join("")}
+    </section>
+
+    <footer class="footer">
+      <div><strong>同連假其他城市：</strong>${otherCityLinks}</div>
+      <div><strong>${city.name}其他連假：</strong>${otherHolLinks}</div>
+      <div>${monthLinks.join(" · ")} · <a class="link" href="/${cityId}/">${city.name}全年總覽</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+    </footer>
+  </div>
+  <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
+  <script>var ConverlyCustomData = {channelId: null};</script>
+  <script async defer src="https://cdn.adotone.com/production/adlinks/4ea56ffe4bad67dafd901913775122aea1146c6fa54272db72d29a95b0e9190f.js"></script>
+</body>
+</html>
+`;
+
+      const holDir = path.resolve("holidays", pageSlug);
+      fs.mkdirSync(holDir, { recursive: true });
+      fs.writeFileSync(path.join(holDir, "index.html"), holHtml, "utf8");
+      urls.push(pageUrl);
+      holPageCount++;
+    }
+  });
+  if (dupParas.length) {
+    throw new Error(`HOLIDAY_VERDICT_DUP: 判斷段落重複 ${dupParas.join(", ")}，拒絕產出薄內容頁`);
+  }
+  if (holPageCount !== 56) {
+    throw new Error(`HOLIDAY_PAGE_COUNT: 預期 56 頁，實際 ${holPageCount} 頁`);
+  }
+  console.log(`HOLIDAY_PAGES_OK: ${holPageCount} pages, ${verdictParas.size} unique verdicts`);
+}
+
+// ============================================================================
 // 3. GENERATE SITEMAP.XML (106 URLs) & ROBOTS.TXT
 // ============================================================================
 const today = new Date().toISOString().slice(0, 10);
@@ -938,4 +1409,4 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `;
 fs.writeFileSync(path.resolve("robots.txt"), robots, "utf8");
 
-console.log(`PSEO_BUILD_OK: generated ${hubCount} city hubs + ${count} city-month pages + /2027-holidays/ + ${columnCount} column articles, sitemap.xml (${urls.length} URLs), robots.txt`);
+console.log(`PSEO_BUILD_OK: generated ${hubCount} city hubs + ${count} city-month pages + /2027-holidays/ + ${columnCount} column articles + ${holPageCount} holiday x city pages, sitemap.xml (${urls.length} URLs), robots.txt`);

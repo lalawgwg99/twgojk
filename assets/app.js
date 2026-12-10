@@ -2995,6 +2995,93 @@
       }
     }
 
+    // =========================================================================
+    // MY TRIP LIST — 本機收藏（localStorage，不用帳號、零後端）
+    // 紅綠燈與預算每次 render 都用 evalRange 即時重算：站上倍率改了，舊收藏的燈號會跟著變。
+    // =========================================================================
+    const FAV_KEY = "twgojk_favs_v1";
+    const FAV_MAX = 12;
+    function loadFavs() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(f => f && CITIES[f.cityId]
+          && /^\d{4}-\d{2}-\d{2}$/.test(f.startStr || "") && /^\d{4}-\d{2}-\d{2}$/.test(f.endStr || "")
+          && f.startStr.startsWith("2027-") && f.endStr.startsWith("2027-") && f.endStr >= f.startStr);
+      } catch { return []; }
+    }
+    function saveFavs(list) {
+      try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); return true; }
+      catch { showMsg("瀏覽器不允許儲存，收藏無法保存（可能是無痕模式）。", 4000); return false; }
+    }
+    function addCurrentFav() {
+      const list = loadFavs();
+      const key = `${state.cityId}|${state.startStr}|${state.endStr}`;
+      if (list.some(f => `${f.cityId}|${f.startStr}|${f.endStr}` === key)) {
+        showMsg("這組方案已經在清單裡了。", 2500);
+        return;
+      }
+      if (list.length >= FAV_MAX) {
+        showMsg(`清單最多 ${FAV_MAX} 組，先刪掉不用的再收藏。`, 3500);
+        return;
+      }
+      list.unshift({ id: `${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, cityId: state.cityId, startStr: state.startStr, endStr: state.endStr, pax: state.pax, savedAt: Date.now() });
+      if (!saveFavs(list)) return;
+      renderFavs();
+      showMsg("已收藏到我的旅期清單。", 2500);
+    }
+    function removeFav(id) {
+      saveFavs(loadFavs().filter(f => f.id !== id));
+      renderFavs();
+      showMsg("已從清單移除。", 2000);
+    }
+    function applyFav(id) {
+      const f = loadFavs().find(x => x.id === id);
+      if (!f) return;
+      state.cityId = f.cityId;
+      state.year = 2027;
+      state.month = parseDate(f.startStr).getMonth();
+      state.startStr = f.startStr;
+      state.endStr = f.endStr;
+      if (f.pax === 1 || f.pax === 2 || f.pax === 4) {
+        state.pax = f.pax;
+        document.querySelectorAll(".pax-btn").forEach(b => b.classList.toggle("active", b.textContent === `${f.pax}人`));
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showMsg("已套用收藏的方案。", 2500);
+    }
+    function renderFavs() {
+      const box = document.getElementById("favList");
+      if (!box) return;
+      const list = loadFavs();
+      const lblMap = { green: "最佳窗口", yellow: "季節常態", red: "高峰警戒" };
+      const dotMap = { green: "dot-g", yellow: "dot-y", red: "dot-r" };
+      if (!list.length) {
+        box.innerHTML = `<p class="fav-empty">還沒有收藏。選好城市與日期後，點評估卡上的「收藏這組方案」，下次進站直接從這裡出發。</p>`;
+        return;
+      }
+      box.innerHTML = list.map(f => {
+        const city = CITIES[f.cityId];
+        const r = evalRange(city, f.startStr, f.endStr);
+        const range = f.startStr === f.endStr
+          ? f.startStr.replaceAll("-", "/")
+          : `${fmtMD(f.startStr)}–${fmtMD(f.endStr)}（${r.dayInfos.length}天${r.nights}夜）`;
+        const total = Math.round(r.perPerson * (f.pax || 1) / 100) * 100;
+        const redHit = r.allHits.find(h => h.lvl === "red");
+        const note = redHit ? redHit.tag : (r.allHits.length ? r.allHits[0].tag : "未撞連假");
+        return `<div class="fav-item">
+          <span class="dot ${dotMap[r.level]}" style="flex:none;"></span>
+          <div class="fav-info">
+            <div class="fav-name">${city.name} ${range}</div>
+            <div class="fav-meta">${lblMap[r.level]} · 住宿約平季 ${r.avgPrice} 倍 · ${fmtTWD(total)}／${f.pax || 1}人 · ${note}</div>
+          </div>
+          <button type="button" class="fav-btn fav-apply" onclick="applyFav('${f.id}')">套用</button>
+          <button type="button" class="fav-btn fav-del" onclick="removeFav('${f.id}')" aria-label="刪除這組收藏">刪除</button>
+        </div>`;
+      }).join("");
+    }
+
     function downloadIcs() {
       const city = CITIES[state.cityId];
       const r = evalRange(city, state.startStr, state.endStr);
@@ -3073,6 +3160,7 @@
       renderPk();
       renderGuide(CITIES[state.cityId], state.month);
       renderCompare();
+      renderFavs();
       syncUrl();
     }
 

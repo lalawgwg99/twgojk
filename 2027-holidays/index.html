@@ -41,6 +41,9 @@
     h1 .seg { display:inline-block; }
     .sub { color:var(--ink-72); font-size:0.9rem; margin:0 0 18px; }
     .back-btn { display:inline-block; background:var(--ink); color:var(--surface); text-decoration:none; padding:12px 22px; border-radius:4px; font-size:0.84rem; letter-spacing:0.06em; min-height:44px; }
+    .sub-btn { display:inline-block; background:var(--ink); color:var(--surface); text-decoration:none; padding:12px 18px; border-radius:4px; font-size:0.84rem; letter-spacing:0.04em; min-height:44px; margin:0 8px 8px 0; border:none; cursor:pointer; font-family:inherit; }
+    .sub-btn.ghost { background:var(--surface); color:var(--ink); border:1px solid var(--ink-12); }
+    .ics-note { font-size:0.82rem; color:var(--ink-72); margin:6px 0 0; }
     .card { border-top:1px solid var(--ink-12); padding:30px 0 8px; margin:0; }
     h2 { font-family:'Noto Serif TC',serif; font-size:1.2rem; margin:0 0 8px; letter-spacing:0.04em; }
     table { width:100%; border-collapse:collapse; text-align:left; font-size:0.88rem; }
@@ -74,6 +77,37 @@
       <p class="sub">依行政院人事行政總處 116 年行事曆與日韓官方祝日核對（全年無補班日）</p>
       <a href="/" class="back-btn">← 開啟互動月曆挑最佳出發日</a>
     </header>
+
+    <section class="card" id="ics-subscribe" aria-label="訂閱 2027 連假行事曆">
+      <h2>訂閱 2027 連假行事曆</h2>
+      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 14px;">訂一次，全年台日韓連假自動進你的行事曆，出發前打開手機就看得到撞期提醒。</p>
+      <div>
+        <a class="sub-btn" href="webcal://fungo365.com/2027-holidays.ics">訂閱行事曆（iPhone / Mac 點此）</a>
+        <a class="sub-btn ghost" href="https://fungo365.com/2027-holidays.ics">下載 .ics 檔案</a>
+        <button type="button" class="sub-btn ghost" onclick="copyIcsUrl()">複製訂閱網址</button>
+        <span id="icsMsg" style="font-size:0.82rem;color:var(--ink-72);" aria-live="polite"></span>
+      </div>
+      <p class="ics-note">iPhone：點「訂閱行事曆」後按提示加入即可。Google 日曆：設定 → 新增日曆 → 輸入網址，貼上 https://fungo365.com/2027-holidays.ics。</p>
+      <script>
+      function copyIcsUrl() {
+        var url = "https://fungo365.com/2027-holidays.ics";
+        var msg = document.getElementById("icsMsg");
+        function done(ok) { msg.textContent = ok ? "已複製訂閱網址，貼到行事曆即可訂閱。" : "複製失敗，請直接長按網址複製。"; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function(){ done(true); }, function(){ fallback(); });
+        } else { fallback(); }
+        function fallback() {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = url; ta.setAttribute("readonly", "");
+            ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.focus(); ta.setSelectionRange(0, ta.value.length);
+            var ok = document.execCommand("copy"); ta.remove(); done(ok);
+          } catch (e) { done(false); }
+        }
+      }
+      </script>
+    </section>
 
     <section class="card">
       <h2>一、2027 台灣連假與請假攻略（對照日韓撞期風險）</h2>
@@ -189,6 +223,12 @@
           <tr><td><strong>韓國十月連假週</strong></td><td style="font-family:'DM Mono',monospace;">10/3 – 10/9</td><td>開天節與韓文節密集，飯店價格微幅上揚。</td></tr>
         </tbody>
       </table>
+    </section>
+
+    <section class="card">
+      <h2>四、連假 × 城市深度評估（56 頁）</h2>
+      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 8px;">每個台灣連假 × 8 個城市，逐一算過撞期、房價倍率、機酒預算與最佳替代日，點城市直接看完整評估。</p>
+      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.12);"><strong>春節</strong> <span style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--ink-48);">2/4–2/10</span><br /><a class="link" href="/holidays/spring-festival-tokyo/">東京</a> · <a class="link" href="/holidays/spring-festival-osaka/">大阪</a> · <a class="link" href="/holidays/spring-festival-kyoto/">京都</a> · <a class="link" href="/holidays/spring-festival-fukuoka/">福岡</a> · <a class="link" href="/holidays/spring-festival-hokkaido/">北海道</a> · <a class="link" href="/holidays/spring-festival-okinawa/">沖繩</a> · <a class="link" href="/holidays/spring-festival-seoul/">首爾</a> · <a class="link" href="/holidays/spring-festival-busan/">釜山</a></div><div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.12);"><strong>228</strong> <span style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--ink-48);">2/27–3/1</span><br /><a class="link" href="/holidays/228-tokyo/">東京</a> · <a class="link" href="/holidays/228-osaka/">大阪</a> · <a class="link" href="/holidays/228-kyoto/">京都</a> · <a class="link" href="/holidays/228-fukuoka/">福岡</a> · <a class="link" href="/holidays/228-hokkaido/">北海道</a> · <a class="link" href="/holidays/228-okinawa/">沖繩</a> · <a class="link" href="/holidays/228-seoul/">首爾</a> · <a class="link" href="/holidays/228-busan/">釜山</a></div><div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.12);"><strong>清明</strong> <span style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--ink-48);">4/3–4/11</span><br /><a class="link" href="/holidays/qingming-tokyo/">東京</a> · <a class="link" href="/holidays/qingming-osaka/">大阪</a> · <a class="link" href="/holidays/qingming-kyoto/">京都</a> · <a class="link" href="/holidays/qingming-fukuoka/">福岡</a> · <a class="link" href="/holidays/qingming-hokkaido/">北海道</a> · <a class="link" href="/holidays/qingming-okinawa/">沖繩</a> · <a class="link" href="/holidays/qingming-seoul/">首爾</a> · <a class="link" href="/holidays/qingming-busan/">釜山</a></div><div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.12);"><strong>勞動節</strong> <span style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--ink-48);">4/30–5/2</span><br /><a class="link" href="/holidays/labor-day-tokyo/">東京</a> · <a class="link" href="/holidays/labor-day-osaka/">大阪</a> · <a class="link" href="/holidays/labor-day-kyoto/">京都</a> · <a class="link" href="/holidays/labor-day-fukuoka/">福岡</a> · <a class="link" href="/holidays/labor-day-hokkaido/">北海道</a> · <a class="link" href="/holidays/labor-day-okinawa/">沖繩</a> · <a class="link" href="/holidays/labor-day-seoul/">首爾</a> · <a class="link" href="/holidays/labor-day-busan/">釜山</a></div><div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.12);"><strong>端午</strong> <span style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--ink-48);">6/5–6/9</span><br /><a class="link" href="/holidays/dragon-boat-tokyo/">東京</a> · <a class="link" href="/holidays/dragon-boat-osaka/">大阪</a> · <a class="link" href="/holidays/dragon-boat-kyoto/">京都</a> · <a class="link" href="/holidays/dragon-boat-fukuoka/">福岡</a> · <a class="link" href="/holidays/dragon-boat-hokkaido/">北海道</a> · <a class="link" href="/holidays/dragon-boat-okinawa/">沖繩</a> · <a class="link" href="/holidays/dragon-boat-seoul/">首爾</a> · <a class="link" href="/holidays/dragon-boat-busan/">釜山</a></div><div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.12);"><strong>中秋</strong> <span style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--ink-48);">9/11–9/15</span><br /><a class="link" href="/holidays/mid-autumn-tokyo/">東京</a> · <a class="link" href="/holidays/mid-autumn-osaka/">大阪</a> · <a class="link" href="/holidays/mid-autumn-kyoto/">京都</a> · <a class="link" href="/holidays/mid-autumn-fukuoka/">福岡</a> · <a class="link" href="/holidays/mid-autumn-hokkaido/">北海道</a> · <a class="link" href="/holidays/mid-autumn-okinawa/">沖繩</a> · <a class="link" href="/holidays/mid-autumn-seoul/">首爾</a> · <a class="link" href="/holidays/mid-autumn-busan/">釜山</a></div><div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.12);"><strong>雙十</strong> <span style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--ink-48);">10/9–10/11</span><br /><a class="link" href="/holidays/national-day-tokyo/">東京</a> · <a class="link" href="/holidays/national-day-osaka/">大阪</a> · <a class="link" href="/holidays/national-day-kyoto/">京都</a> · <a class="link" href="/holidays/national-day-fukuoka/">福岡</a> · <a class="link" href="/holidays/national-day-hokkaido/">北海道</a> · <a class="link" href="/holidays/national-day-okinawa/">沖繩</a> · <a class="link" href="/holidays/national-day-seoul/">首爾</a> · <a class="link" href="/holidays/national-day-busan/">釜山</a></div>
     </section>
 
     <footer class="footer">

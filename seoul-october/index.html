@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/assets/app.109cc8f8.css" />
+  <link rel="stylesheet" href="/assets/app.8014e1b5.css" />
   <!-- Travelpayouts Drive 追蹤碼（Project 612675） -->
   <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
     (function () {
@@ -50,6 +50,7 @@
     <nav class="cat-nav" id="catNav" aria-label="頁面分類導覽">
       <a class="cat-chip active" href="#sec-calendar" data-sec="sec-calendar">選日期</a>
       <a class="cat-chip" href="#sec-result" data-sec="sec-result">評估結果</a>
+      <a class="cat-chip" href="#sec-fav" data-sec="sec-fav">我的清單</a>
       <a class="cat-chip" href="#pkSection" data-sec="pkSection">方案 PK</a>
       <a class="cat-chip" href="#monthGuide" data-sec="monthGuide">當月提案</a>
       <a class="cat-chip" href="#sec-compare" data-sec="sec-compare">8 城對照</a>
@@ -188,10 +189,18 @@
             <button type="button" class="btn-share" onclick="trackEvent('copy_share',{city:state.cityId});copyShare()">複製文字</button>
           </div>
           <button type="button" id="pkPinBtn" class="btn-pk" onclick="trackEvent('pk_pin',{city:state.cityId});pinAsPlanA()">鎖定為方案 A，與其他日期 PK 價差</button>
+          <button type="button" id="favAddBtn" class="btn-pk fav-add-btn" onclick="trackEvent('fav_add',{city:state.cityId});addCurrentFav()">＋ 收藏這組方案到我的旅期清單</button>
           <div id="copyMsg" class="copy-msg" aria-live="polite"></div>
         </div>
       </aside>
     </main>
+
+    <!-- MY TRIP LIST (LOCALSTORAGE FAVORITES, NO BACKEND) -->
+    <section id="sec-fav" class="fav-section" aria-label="我的旅期清單">
+      <h2 class="fav-title">我的旅期清單</h2>
+      <p class="fav-sub">存在這支手機的瀏覽器裡，不用登入。紅綠燈是每次打開即時算的，倍率變了會跟著變。</p>
+      <div id="favList"></div>
+    </section>
 
     <!-- PLAN A vs B PK COMPARISON CARD (SHOWN WHEN PLAN A IS PINNED) -->
     <section id="pkSection" class="pk-section" aria-label="方案 A 與 B 旅伴決策 PK">
@@ -279,7 +288,7 @@
     <!-- COLUMN_TEASER_END -->
 
     <footer class="footer">
-      <div>FUNGO365 · EAST ASIA TRAVEL TIMING INDEX｜<a href="/2027-holidays/">2027 台日韓連假總表</a>｜<a id="esimLink" href="#" target="_blank" rel="noopener noreferrer sponsored" onclick="trackEvent('click_esim',{city:state.cityId})">日韓高速 eSIM 方案參考 →</a>｜<a id="simoptLink" href="#" target="_blank" rel="noopener noreferrer sponsored" onclick="trackEvent('click_esim6',{city:state.cityId})">eSIM 方案比價（六仔電訊）→</a></div>
+      <div>FUNGO365 · EAST ASIA TRAVEL TIMING INDEX｜<a href="/2027-holidays/">2027 台日韓連假總表</a>｜<a href="/2027-holidays/#ics-subscribe">訂閱 2027 連假行事曆</a>｜<a id="esimLink" href="#" target="_blank" rel="noopener noreferrer sponsored" onclick="trackEvent('click_esim',{city:state.cityId})">日韓高速 eSIM 方案參考 →</a>｜<a id="simoptLink" href="#" target="_blank" rel="noopener noreferrer sponsored" onclick="trackEvent('click_esim6',{city:state.cityId})">eSIM 方案比價（六仔電訊）→</a></div>
       <div style="margin-top:10px;font-size:0.72rem;opacity:0.78;">本站部分連結為分潤連結，透過連結訂房或購票，本站可能獲得佣金，不影響你的價格。價格與匯率為估算參考，實際以訂購平台當下顯示為準。</div>
       <div style="margin-top:10px;font-size:0.72rem;opacity:0.78;">
         城市全年總覽：
@@ -311,7 +320,7 @@
   </div>
 
   <script>window.__DEFAULT_CITY__="seoul";window.__DEFAULT_YEAR__=2027;window.__DEFAULT_MONTH__=9;</script>
-  <script src="/assets/app.b9fc30e6.js" defer></script>
+  <script src="/assets/app.c6188b4c.js" defer></script>
 
   
   <article class="wrap" style="padding:0 22px 56px;font-size:0.84rem;color:rgba(26,26,24,0.72);line-height:1.85;">
