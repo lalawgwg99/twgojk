@@ -60,10 +60,74 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange };",
+  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, LINKS, tpKlook };",
   sandbox
 );
-const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange } = sandbox.__EXPORTS__;
+const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, LINKS, tpKlook } = sandbox.__EXPORTS__;
+
+// ============================================================================
+// SHARED MINIMAL TOP NAV & AFFILIATE TEXT STRIP (少框規格・單一分潤來源)
+// ============================================================================
+const TOP_NAV_CSS = `
+    .site-nav { display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid rgba(26,26,24,0.12); padding:10px 0; overflow-x:auto; scrollbar-width:none; }
+    .site-nav::-webkit-scrollbar { display:none; }
+    .site-nav-links { display:flex; align-items:center; gap:18px; white-space:nowrap; }
+    .site-nav a { display:inline-flex; align-items:center; min-height:44px; font-size:0.84rem; letter-spacing:0.05em; color:rgba(26,26,24,0.68); text-decoration:none; white-space:nowrap; }
+    .site-nav a:hover, .site-nav a.active { color:#1A1A18; font-weight:700; text-decoration:underline; text-underline-offset:6px; }
+    .aff-list { display:flex; flex-wrap:wrap; gap:8px 20px; margin:0 0 12px; }
+    .aff-list a { display:inline-flex; align-items:center; min-height:44px; color:#1A1A18; text-decoration:underline; text-underline-offset:4px; font-size:0.88rem; }
+    .aff-list a:hover { opacity:0.72; }
+    .aff-disc { font-size:0.74rem; color:rgba(26,26,24,0.48); margin:0 0 18px; line-height:1.65; }`;
+
+function siteTopNav(activeKey) {
+  const items = [
+    ["home", "/", "旅期月曆"],
+    ["holidays", "/2027-holidays/", "2027 連假總表"],
+    ["column", "/column/", "旅人專欄"],
+    ["card", "/tools/overseas-card-calculator/", "刷卡試算"]
+  ];
+  return `<nav class="site-nav" aria-label="全站導覽">
+      <div class="site-nav-links">
+        ${items.map(([k, href, lbl]) => `<a href="${href}"${k === activeKey ? ' class="active" aria-current="page"' : ""}>${lbl}</a>`).join("\n        ")}
+      </div>
+    </nav>`;
+}
+
+function detectCityFromLinks(links) {
+  for (const p of (links || [])) {
+    const m = p.match(/^\/(tokyo|osaka|kyoto|fukuoka|hokkaido|okinawa|seoul|busan)(?:[-/]|$)/);
+    if (m) return m[1];
+  }
+  return "tokyo";
+}
+
+function affiliateTextStrip(cityId, placement) {
+  const city = CITIES[cityId] || CITIES.tokyo;
+  const isKR = city.country === "KR";
+  const countryLabel = isKR ? "韓國" : "日本";
+  const klookAct = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${encodeURIComponent(`${city.name} 門票 體驗`)}`);
+  const klookTour = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${encodeURIComponent(`${city.name} 一日遊`)}`);
+  const kkdayUrl = isKR ? LINKS.kkday_kr : LINKS.kkday_jp;
+  const esimUrl = isKR ? LINKS.esim_kr : LINKS.esim_jp;
+  const sim6Url = isKR ? LINKS.simopt_kr : LINKS.simopt_jp;
+
+  const linksHtml = [
+    `<a href="${klookAct}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'${city.id}',placement:'${placement}_act'})">Klook ${city.name}門票體驗 →</a>`,
+    `<a href="${klookTour}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'${city.id}',placement:'${placement}_tour'})">Klook ${city.name}一日遊 →</a>`,
+    `<a href="${kkdayUrl}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_kkday',{city:'${city.id}',placement:'${placement}'})">KKday ${countryLabel}行程 →</a>`,
+    !isKR ? `<a href="${LINKS.tocoo}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_tocoo',{city:'${city.id}',placement:'${placement}'})">日本自駕租車比價（TOCOO）→</a>` : "",
+    `<a href="${esimUrl}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_esim',{city:'${city.id}',placement:'${placement}'})">${countryLabel}高速 eSIM（Klook）→</a>`,
+    `<a href="${sim6Url}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_esim6',{city:'${city.id}',placement:'${placement}'})">eSIM 比價（六仔電訊）→</a>`
+  ].filter(Boolean).join("\n        ");
+
+  return `<section class="sec" aria-label="出發前實用比價">
+      <h2>${city.name}出發前實用比價</h2>
+      <div class="aff-list">
+        ${linksHtml}
+      </div>
+      <p class="aff-disc">本站部分連結為分潤連結，透過連結購票或租車，本站可能獲得佣金，不影響你的價格。</p>
+    </section>`;
+}
 
 function getHolidaysForMonth(country, year, monthIdx) {
   const mStart = new Date(year, monthIdx, 1);
@@ -344,10 +408,12 @@ const holidaysHtml = `<!DOCTYPE html>
     .p-red { background:var(--peak-bg); color:var(--peak-ink); }
     .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
     .footer { border-top:1px solid var(--ink-12); padding:26px 0 40px; text-align:center; font-size:0.76rem; color:var(--ink-48); }
+${TOP_NAV_CSS}
   </style>
 </head>
 <body>
   <div class="wrap">
+    ${siteTopNav("holidays")}
     <header class="header">
       <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · 2027 OFFICIAL HOLIDAY CROSS-CHECK</div>
       <h1><span class="seg">2027 台・日・韓</span> <span class="seg">連假避雷總表</span></h1>
@@ -593,10 +659,12 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
     .faq-a { margin:0; font-size:0.88rem; color:var(--ink-72); }
     .footer { padding:28px 0 44px; font-size:0.78rem; color:var(--ink-48); line-height:1.9; }
+${TOP_NAV_CSS}
   </style>
 </head>
 <body>
   <div class="wrap">
+    ${siteTopNav("holidays")}
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <span>${city.name} ${TARGET_YEAR} 全年旅期</span>
     </nav>
@@ -778,6 +846,7 @@ const columnHead = (pageTitle, pageDesc, pageUrl, extraSchema) => `<!DOCTYPE htm
     .img-ph { margin:0 0 28px; }
     .img-ph-box { aspect-ratio:16/9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:var(--std-bg); border:1px dashed rgba(26,26,24,0.32); border-radius:6px; color:var(--ink-72); font-size:0.92rem; }
     .img-ph-box small { font-size:0.78rem; color:var(--ink-48); }
+${TOP_NAV_CSS}
     .img-ph figcaption { font-size:0.78rem; color:var(--ink-48); margin-top:8px; line-height:1.6; }
     .data-row { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--ink-14); font-size:0.9rem; }
     .data-row:first-of-type { border-top:1px solid var(--ink-14); }
@@ -842,6 +911,7 @@ try {
     const html = columnHead(pageTitle, a.summary, a.url, schema) + `
 <body>
   <div class="wrap">
+    ${siteTopNav("column")}
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <a href="/column/">旅人專欄</a> / <span>${escHtml(a.title)}</span>
     </nav>
@@ -868,6 +938,7 @@ try {
       <p style="margin:0 0 20px;">${a.links.map(p => `<a class="link" href="${p}">${escHtml(columnLinkLabel(p))}</a>`).join(" · ")}</p>
       <p style="margin:0 0 20px;"><a href="${a.links[0] || "/"}" class="cta-btn">開啟${escHtml(columnLinkLabel(a.links[0] || "/"))} →</a></p>
     </section>
+    ${affiliateTextStrip(detectCityFromLinks(a.links), "column")}
     <nav class="prevnext" aria-label="上下篇">
       ${prev ? `<a class="link" href="/column/${prev.slug}/">← 上一篇：${escHtml(prev.title)}</a>` : `<span style="color:var(--ink-48);font-size:0.88rem;">已是第一篇</span>`}
       ${next ? `<a class="link" href="/column/${next.slug}/">下一篇：${escHtml(next.title)} →</a>` : `<span style="color:var(--ink-48);font-size:0.88rem;">已是最新一篇</span>`}
@@ -902,6 +973,7 @@ try {
   const colHtml = columnHead("旅人專欄｜FunGo365", "旅人寫日韓，每篇綁月曆數據，告訴你該不該出發。", colIndexUrl, colSchema) + `
 <body>
   <div class="wrap">
+    ${siteTopNav("column")}
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <span>旅人專欄</span>
     </nav>
@@ -1296,10 +1368,12 @@ const HOLIDAY_COUNTRY = {
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
     .faq-a { margin:0; font-size:0.88rem; color:var(--ink-72); }
     .footer { padding:28px 0 44px; font-size:0.78rem; color:var(--ink-48); line-height:1.9; }
+${TOP_NAV_CSS}
   </style>
 </head>
 <body>
   <div class="wrap">
+    ${siteTopNav("holidays")}
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <a href="/2027-holidays/">2027 台日韓連假避雷總表</a> / <span>${hp.name} × ${city.name}</span>
     </nav>
@@ -1347,6 +1421,8 @@ const HOLIDAY_COUNTRY = {
       </ul>
       <p style="color:var(--ink-72);">必遊景點：${guide.spots.map(([k, v]) => `<strong>${k}</strong>（${v}）`).join("；")}。</p>
     </section>
+
+    ${affiliateTextStrip(cityId, "holiday")}
 
     <section class="sec" aria-label="常見問題">
       <h2>常見問題</h2>
