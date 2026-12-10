@@ -296,6 +296,8 @@ const holidaysHtml = `<!DOCTYPE html>
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">${JSON.stringify(holidaysFaq)}</script>
   <script type="application/ld+json">${JSON.stringify(holidaysBreadcrumb)}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHX7DJHBJK"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YHX7DJHBJK');</script>
   <script data-noptimize="1" data-cfasync="false" data-wpfc-render="false">
     (function () {
       var script = document.createElement("script");
