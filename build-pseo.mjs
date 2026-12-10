@@ -82,7 +82,7 @@ function getHolidaysForMonth(country, year, monthIdx) {
   return hits;
 }
 
-const urls = [`${SITE_URL}/`, `${SITE_URL}/2027-holidays/`];
+const urls = [`${SITE_URL}/`, `${SITE_URL}/2027-holidays/`, `${SITE_URL}/tools/overseas-card-calculator/`];
 let count = 0;
 
 // ============================================================================

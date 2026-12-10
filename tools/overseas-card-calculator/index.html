@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="uzIEgHhX5gjLepmAdURqjD2dY5Izp80ZyjIs9dw4qco" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1A1A18" />
+  <title>海外刷卡淨回饋試算｜扣掉 1.5% 手續費後，10 張卡誰最划算｜FunGo365</title>
+  <meta name="description" content="出國刷卡先扣 1.5% 海外交易手續費再談回饋。輸入消費金額與目的地（日本、韓國、泰國、其他國家），比較 10 張主流信用卡的淨回饋排行。資料 2026 年 10 月。" />
+  <link rel="canonical" href="https://fungo365.com/tools/overseas-card-calculator/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="海外刷卡淨回饋試算｜扣掉 1.5% 手續費後，10 張卡誰最划算｜FunGo365" />
+  <meta property="og:description" content="出國刷卡先扣 1.5% 海外交易手續費再談回饋。輸入消費金額與目的地，比較 10 張主流信用卡的淨回饋排行。" />
+  <meta property="og:url" content="https://fungo365.com/tools/overseas-card-calculator/" />
+  <meta property="og:image" content="https://fungo365.com/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"海外刷卡手續費 1.5% 是怎麼來的？","acceptedAnswer":{"@type":"Answer","text":"外幣消費銀行收「國外交易服務費」，多為交易金額 1.5%：國際發卡組織 1%、發卡銀行 0.5%。少數卡別費率不同，手續費率可自行修改。"}},{"@type":"Question","name":"去日本刷 5 萬元，哪張卡淨回饋最高？","acceptedAnswer":{"@type":"Answer","text":"一銀一卡通聯名卡 3.5% 淨 1,000 元（回饋 1,750 元、手續費 750 元，需電子帳單＋自扣）。Richart 3.3% 淨 900 元；J 卡淨 750 元。"}},{"@type":"Question","name":"廣告寫回饋 6%、8%，為什麼這裡的數字比較低？","acceptedAnswer":{"@type":"Answer","text":"廣告數字是多重活動疊加的上限，各有金額上限與名額。本工具只計常態可達回饋率（例：J 卡日韓泰 3% 無上限），排除要登錄、限新戶的加碼。"}},{"@type":"Question","name":"點數回饋和現金回饋可以直接比嗎？","acceptedAnswer":{"@type":"Answer","text":"本工具以 1 點約等於 1 元估算。但點數有期限與折抵通路限制，現金直接入帳；同淨回饋率時，現金實際價值通常高一點。"}},{"@type":"Question","name":"在海外網站訂房、購物也算海外消費嗎？","acceptedAnswer":{"@type":"Answer","text":"交易幣別是外幣或商店登記在國外，多數銀行按海外消費收 1.5% 手續費；部分卡高回饋限國外實體商店面對面過卡，網購只給一般回饋；回饋率以實體消費為準。"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://fungo365.com/"},{"@type":"ListItem","position":2,"name":"海外刷卡淨回饋試算","item":"https://fungo365.com/tools/overseas-card-calculator/"}]}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHX7DJHBJK"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YHX7DJHBJK');</script>
+  <script data-noptimize="1" data-cfasync="false" data-wpfc-render="false">
+    (function () {
+      var script = document.createElement("script");
+      script.async = 1;
+      script.src = 'https://emrldtp.com/NjEyNjc1.js?t=612675';
+      document.head.appendChild(script);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --paper:#F5F2EB; --surface:#FDFCF9; --ink:#1A1A18; --ink-72:rgba(26,26,24,0.72); --ink-48:rgba(26,26,24,0.48); --ink-14:rgba(26,26,24,0.14); --opt-bg:#E5EFE8; --opt-ink:#1D5233; --gold:#A58436; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans TC',sans-serif; font-size:16px; line-height:1.7; letter-spacing:0.03em; }
+    .wrap { max-width:960px; margin:0 auto; padding:0 16px; }
+    @media (min-width:768px) { .wrap { padding:0 36px; } }
+    .crumb { padding:24px 0 12px; font-size:0.8rem; color:var(--ink-48); }
+    .crumb a { color:var(--ink-72); text-decoration:underline; text-underline-offset:4px; }
+    .hero { padding:12px 0 32px; border-bottom:1px solid var(--ink-14); }
+    .eyebrow { font-family:'DM Mono',monospace; font-size:0.72rem; letter-spacing:0.18em; color:var(--ink-48); margin-bottom:8px; }
+    h1 { font-family:'Noto Serif TC',serif; font-size:clamp(1.65rem,4vw,2.2rem); margin:0 0 12px; line-height:1.35; letter-spacing:0.04em; }
+    .hero-sub { color:var(--ink-72); font-size:0.94rem; margin:0 0 22px; max-width:680px; }
+    .focus-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 32px; }
+    .focus-num { font-family:'DM Mono',monospace; font-size:clamp(2.6rem,7vw,3.4rem); font-weight:500; line-height:1.05; color:var(--opt-ink); }
+    .focus-meta { font-size:0.88rem; color:var(--ink-72); }
+    .sec { padding:32px 0 8px; border-bottom:1px solid var(--ink-14); }
+    h2 { font-family:'Noto Serif TC',serif; font-size:1.2rem; margin:0 0 16px; letter-spacing:0.05em; }
+    .sec p { font-size:0.94rem; color:var(--ink-72); margin:0 0 16px; max-width:720px; }
+    .sec p strong { color:var(--ink); }
+    .dcc-note { border-left:2px solid var(--gold); padding:2px 0 2px 16px; margin:0 0 24px; }
+    .dcc-note strong { font-size:0.9rem; display:block; margin-bottom:2px; }
+    .dcc-note span { font-size:0.84rem; color:var(--ink-72); }
+    .field-grid { display:grid; grid-template-columns:1fr; gap:20px 24px; margin-bottom:24px; }
+    @media (min-width:640px) { .field-grid { grid-template-columns:1fr 1fr; } }
+    .field > span { display:block; font-size:0.86rem; font-weight:700; margin-bottom:8px; }
+    .field small { display:block; font-size:0.78rem; color:var(--ink-48); margin-top:6px; line-height:1.6; }
+    .field input { width:100%; min-height:48px; padding:10px 14px; font-family:'DM Mono',monospace; font-size:1.05rem; color:var(--ink); background:var(--surface); border:1px solid var(--ink-14); border-radius:4px; }
+    .field input:focus { outline:2px solid var(--opt-ink); outline-offset:1px; border-color:var(--opt-ink); }
+    .seg-group { display:flex; flex-wrap:wrap; gap:8px; }
+    .seg-btn { min-height:44px; padding:8px 18px; font-family:'Noto Sans TC',sans-serif; font-size:0.9rem; color:var(--ink-72); background:transparent; border:1px solid var(--ink-14); border-radius:999px; cursor:pointer; }
+    .seg-btn:hover { border-color:var(--ink-72); }
+    .seg-btn.active { background:var(--ink); color:var(--surface); border-color:var(--ink); }
+    .summary-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 16px; padding:18px 0; border-top:1px solid var(--ink-14); border-bottom:1px solid var(--ink-14); margin-bottom:8px; font-size:0.94rem; }
+    .summary-line strong { font-size:1.05rem; }
+    .rank-list { list-style:none; margin:0 0 24px; padding:0; }
+    .rank-list li { padding:18px 0; border-bottom:1px solid var(--ink-14); }
+    .rank-list li:last-child { border-bottom:none; }
+    .rank-list li.best { background:var(--opt-bg); margin:0 -16px; padding-left:16px; padding-right:16px; }
+    @media (min-width:768px) { .rank-list li.best { margin:0 -36px; padding-left:36px; padding-right:36px; } }
+    .rank-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
+    .rank-head .rank-no { font-family:'DM Mono',monospace; font-size:0.8rem; color:var(--ink-48); }
+    .rank-head strong { font-size:1rem; }
+    .rank-scope { font-size:0.76rem; color:var(--ink-48); }
+    .rank-badge { font-size:0.74rem; font-weight:700; color:var(--opt-ink); }
+    .rank-net { font-family:'DM Mono',monospace; font-size:clamp(1.5rem,5vw,1.9rem); font-weight:500; line-height:1.2; margin-top:6px; }
+    .rank-net span { font-family:'Noto Sans TC',sans-serif; font-size:0.82rem; color:var(--ink-72); margin-left:10px; }
+    .rank-math { font-size:0.84rem; color:var(--ink-72); margin-top:2px; }
+    .rank-note { font-size:0.84rem; color:var(--ink-72); margin:8px 0 0; }
+    .only-global { font-size:0.88rem; color:var(--ink-72); border-left:2px solid var(--gold); padding:2px 0 2px 16px; margin:0 0 16px; }
+    .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
+    .faq-item:last-child { border-bottom:none; }
+    .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
+    .faq-a { margin:0; font-size:0.88rem; color:var(--ink-72); }
+    .src-list { list-style:none; margin:0 0 24px; padding:0; font-size:0.84rem; color:var(--ink-72); }
+    .src-list li { padding:6px 0; border-bottom:1px solid var(--ink-14); }
+    .src-list li:last-child { border-bottom:none; }
+    .src-list a { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
+    .footer { padding:28px 0 44px; font-size:0.78rem; color:var(--ink-48); line-height:1.9; }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="crumb" aria-label="麵包屑導覽">
+      <a href="/">首頁</a> / <span>海外刷卡淨回饋試算</span>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · OVERSEAS CARD · NET REBATE</div>
+      <h1>海外刷卡淨回饋試算</h1>
+      <p class="hero-sub">出國刷卡，先扣 1.5% 手續費再談回饋。輸入金額與目的地，10 張主流信用卡淨回饋誰最高，一眼看懂。</p>
+      <div class="focus-row">
+        <div class="focus-num" id="focusNum">NT$1,000</div>
+        <div class="focus-meta" id="focusMeta">日本刷 NT$50,000，淨回饋最高：一銀一卡通聯名卡（3.5%）</div>
+      </div>
+    </header>
+
+    <section class="sec" aria-label="海外刷卡淨回饋試算器">
+      <h2>輸入消費金額與目的地</h2>
+      <p class="dcc-note"><strong>出國刷卡永遠選當地貨幣結帳</strong><span>選台幣就是 DCC：匯率由收單行決定，加價常達 4% 以上。</span></p>
+
+      <div class="field-grid">
+        <label class="field">
+          <span>海外消費金額（新台幣）</span>
+          <input id="amountInput" type="number" min="0" step="1000" inputmode="numeric" value="50000" />
+          <small>帳單若是外幣，請先換算成台幣。</small>
+        </label>
+        <label class="field">
+          <span>海外交易手續費率（%）</span>
+          <input id="feeInput" type="number" min="0" max="5" step="0.1" inputmode="decimal" value="1.5" />
+          <small>多數銀行收 1.5%（發卡組織 1%＋銀行 0.5%）。<span id="feeEmptyNote" hidden>尚未填寫費率，目前以 0% 試算。</span></small>
+        </label>
+        <div class="field" style="grid-column:1 / -1;">
+          <span id="destLabel">目的地</span>
+          <div class="seg-group" role="group" aria-labelledby="destLabel" id="destGroup">
+            <button type="button" class="seg-btn active" data-dest="jp">日本</button>
+            <button type="button" class="seg-btn" data-dest="kr">韓國</button>
+            <button type="button" class="seg-btn" data-dest="th">泰國</button>
+            <button type="button" class="seg-btn" data-dest="other">其他國家</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-line" id="summaryLine" aria-live="polite"></div>
+      <p class="only-global" id="globalOnlyNote" hidden>此目的地只列不限國家的卡片。</p>
+      <ol class="rank-list" id="rankList"></ol>
+      <p style="font-size:0.82rem;color:var(--ink-48);">資料 2026-10-22，來源：各銀行官網與新聞稿彙整。權益每季調整，以官網最新公告為準；點數以 1 點 ≈ 1 元估算。</p>
+    </section>
+
+    <section class="sec" aria-label="先扣手續費，再談回饋率">
+      <h2>先扣手續費，再談回饋率</h2>
+      <p>海外刷卡的實際收益是回饋減手續費。手續費多數銀行收 1.5%，所以回饋率低於 1.5% 的卡，在海外刷等於倒貼：一張國內 1% 回饋的卡拿到國外用，每刷 1 萬元先付 150 元手續費、只拿回 100 元回饋，淨損 50 元。這頁把 10 張主流卡的常態回饋率減去手續費，按淨回饋金額排行。</p>
+    </section>
+
+    <section class="sec" aria-label="回饋率的取法">
+      <h2>回饋率的取法：常態可達，不疊限時加碼</h2>
+      <p>銀行廣告的 6%、8%、11% 多半由三層組成：常態回饋（無上限或高上限）、登錄或指定通路加碼（有每月或每季上限）、新戶加碼（限核卡初期）。後兩層有金額上限，刷超過上限的部分只剩常態回饋。這裡只取第一層，並在條件摘要註明達成條件（例如帳戶自動扣繳、電子帳單、權益方案切換）與被排除的加碼項目。</p>
+    </section>
+
+    <section class="sec" aria-label="目的地決定哪些卡能比">
+      <h2>目的地決定哪些卡能比</h2>
+      <p>日韓泰是銀行回饋戰的主戰場：富邦 J 卡日韓泰 3% 無上限、第一銀行一卡通聯名卡日韓實體 3.5% 無上限、聯邦吉鶴卡與玉山熊本熊卡鎖定日本 2.5% 無上限。去其他國家時這些專屬卡不適用表列回饋，只剩不限國家的卡片：台新 Richart 卡玩旅刷最高 3.3%、國泰 CUBE 卡趣旅行 Level 2 為 3%、聯邦賴點卡與 M 卡 3%、中信 LINE Pay 卡 2.8%、永豐幣倍卡 2%。</p>
+    </section>
+
+    <section class="sec" aria-label="常見問題">
+      <h2>海外刷卡常見問題</h2>
+      <div class="faq-item">
+        <p class="faq-q">海外刷卡手續費 1.5% 是怎麼來的？</p>
+        <p class="faq-a">外幣消費銀行收「國外交易服務費」，多為交易金額 1.5%：國際發卡組織 1%、發卡銀行 0.5%。少數卡別費率不同，手續費率可自行修改。</p>
+      </div>
+      <div class="faq-item">
+        <p class="faq-q">去日本刷 5 萬元，哪張卡淨回饋最高？</p>
+        <p class="faq-a">一銀一卡通聯名卡 3.5% 淨 1,000 元（回饋 1,750 元、手續費 750 元，需電子帳單＋自扣）。Richart 3.3% 淨 900 元；J 卡淨 750 元。</p>
+      </div>
+      <div class="faq-item">
+        <p class="faq-q">廣告寫回饋 6%、8%，為什麼這裡的數字比較低？</p>
+        <p class="faq-a">廣告數字是多重活動疊加的上限，各有金額上限與名額。本工具只計常態可達回饋率（例：J 卡日韓泰 3% 無上限），排除要登錄、限新戶的加碼。</p>
+      </div>
+      <div class="faq-item">
+        <p class="faq-q">點數回饋和現金回饋可以直接比嗎？</p>
+        <p class="faq-a">本工具以 1 點約等於 1 元估算。但點數有期限與折抵通路限制，現金直接入帳；同淨回饋率時，現金實際價值通常高一點。</p>
+      </div>
+      <div class="faq-item">
+        <p class="faq-q">在海外網站訂房、購物也算海外消費嗎？</p>
+        <p class="faq-a">交易幣別是外幣或商店登記在國外，多數銀行按海外消費收 1.5% 手續費；部分卡高回饋限國外實體商店面對面過卡，網購只給一般回饋；回饋率以實體消費為準。</p>
+      </div>
+    </section>
+
+    <section class="sec" aria-label="資料來源">
+      <h2>資料來源</h2>
+      <ul class="src-list">
+        <li><a href="https://www.cardu.com.tw/message/detail.php?32255&amp;sfnsn=mo" target="_blank" rel="noopener noreferrer">卡優新聞網：2026 海外信用卡回饋彙整（2026-10-21 更新）</a></li>
+        <li><a href="https://www.cathaybk.com.tw/cathaybk/promo/event/credit-card/product/japanrewards/index.html" target="_blank" rel="noopener noreferrer">國泰世華銀行：CUBE 卡日本刷卡優惠與權益說明（官方）</a></li>
+        <li><a href="https://www.ctee.com.tw/news/20261007700358-439901" target="_blank" rel="noopener noreferrer">工商時報：國銀海外刷卡回饋戰（2026-10-07）</a></li>
+      </ul>
+      <p>回饋率資料日期 2026 年 10 月 22 日，來源為各銀行公開權益公告、新聞稿與卡優新聞網彙整，並以國泰世華官網 CUBE 卡權益頁交叉核對。信用卡權益每季調整，本站不即時追蹤，出發前請以各銀行官網公告為準。</p>
+    </section>
+
+    <footer class="footer">
+      <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/column/">旅人專欄</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+      <div style="margin-top:10px;">本站部分連結為分潤連結，透過連結訂房或購票，本站可能獲得佣金，不影響你的價格。價格與匯率為估算參考，實際以訂購平台當下顯示為準。</div>
+    </footer>
+  </div>
+  <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
+  <script>var ConverlyCustomData = {channelId: null};</script>
+  <script async defer src="https://cdn.adotone.com/production/adlinks/4ea56ffe4bad67dafd901913775122aea1146c6fa54272db72d29a95b0e9190f.js"></script>
+  <script>
+  // 海外刷卡淨回饋試算：邏輯與 TaiCalc /tools/overseas-card-calculator 一致（資料 2026-10-22）。
+  // 淨回饋＝回饋 − 手續費；回饋率取各卡「常態可達」水準，限時登錄加碼、新戶加碼不計入。
+  (function () {
+    var CARDS = [
+      { name: 'Richart 卡（玩旅刷）', bank: '台新銀行', scopes: ['global'], rate: 3.3, note: '最高 3.3%：切換「玩旅刷」＋台新帳戶自動扣繳；未扣繳 1.3%' },
+      { name: 'CUBE 卡（趣旅行）', bank: '國泰世華', scopes: ['global'], rate: 3.0, note: 'Level 2（帳戶自扣或 App 繳費）3%；貴賓 3.3%；未達 2%' },
+      { name: '賴點卡', bank: '聯邦銀行', scopes: ['global'], rate: 3.0, note: '國外消費 3% 回饋無上限' },
+      { name: 'M 卡（商務卡）', bank: '聯邦銀行', scopes: ['global'], rate: 3.0, note: '國外實體商店 3% 無上限，需電子帳單；歐洲實體不適用' },
+      { name: 'LINE Pay 卡', bank: '中國信託', scopes: ['global'], rate: 2.8, note: '國外實體消費 2.8% 無上限' },
+      { name: '幣倍卡', bank: '永豐銀行', scopes: ['global'], rate: 2.0, note: '國外消費 2% 回饋無上限' },
+      { name: '一卡通聯名卡', bank: '第一銀行', scopes: ['jp', 'kr'], rate: 3.5, note: '日韓實體 3.5% 無上限，需電子帳單＋一銀帳戶自扣' },
+      { name: 'J 卡', bank: '台北富邦', scopes: ['jp', 'kr', 'th'], rate: 3.0, note: '日韓泰一般消費 3% 無上限，需電子帳單或富邦帳戶自扣；其他國家 1%' },
+      { name: '吉鶴卡', bank: '聯邦銀行', scopes: ['jp'], rate: 2.5, note: '日幣消費 2.5% 回饋無上限' },
+      { name: '熊本熊日圓雙幣卡', bank: '玉山銀行', scopes: ['jp'], rate: 2.5, note: '日本消費 2.5% 回饋無上限' },
+    ];
+    var DEST_LABELS = { jp: '日本', kr: '韓國', th: '泰國', other: '其他國家' };
+
+    function formatTWD(n) { return 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-TW'); }
+
+    function computeRows(amount, feeRate, destination) {
+      var amt = Math.max(Number(amount) || 0, 0);
+      var fr = Math.max(Number(feeRate) || 0, 0);
+      return CARDS
+        .filter(function (c) { return c.scopes.indexOf('global') !== -1 || (destination !== 'other' && c.scopes.indexOf(destination) !== -1); })
+        .map(function (c) {
+          var rebate = Math.round(amt * c.rate / 100);
+          var fee = Math.round(amt * fr / 100);
+          return { name: c.name, bank: c.bank, scopes: c.scopes, rate: c.rate, note: c.note, rebate: rebate, fee: fee, net: rebate - fee, netRate: c.rate - fr };
+        })
+        .sort(function (a, b) { return b.net - a.net; });
+    }
+
+    var amountInput = document.getElementById('amountInput');
+    var feeInput = document.getElementById('feeInput');
+    var destGroup = document.getElementById('destGroup');
+    var rankList = document.getElementById('rankList');
+    var summaryLine = document.getElementById('summaryLine');
+    var focusNum = document.getElementById('focusNum');
+    var focusMeta = document.getElementById('focusMeta');
+    var globalOnlyNote = document.getElementById('globalOnlyNote');
+    var feeEmptyNote = document.getElementById('feeEmptyNote');
+    var destination = 'jp';
+
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    function render() {
+      var rows = computeRows(amountInput.value, feeInput.value, destination);
+      var amt = Math.max(Number(amountInput.value) || 0, 0);
+      var feeEmpty = feeInput.value === '' || feeInput.value === null || Number.isNaN(Number(feeInput.value));
+      feeEmptyNote.hidden = !feeEmpty;
+      globalOnlyNote.hidden = destination !== 'other';
+      var best = rows[0];
+      if (best && amt > 0) {
+        summaryLine.innerHTML = '<span>淨回饋最高：<strong>' + esc(best.bank) + ' ' + esc(best.name) + '</strong></span>'
+          + '<span>回饋 ' + formatTWD(best.rebate) + ' − 手續費 ' + formatTWD(best.fee)
+          + ' <strong>' + (best.net >= 0 ? '淨拿回' : '最少虧損') + ' ' + formatTWD(Math.abs(best.net)) + '（' + best.netRate.toFixed(1) + '%）</strong></span>';
+        focusNum.textContent = formatTWD(best.net);
+        focusMeta.textContent = DEST_LABELS[destination] + '刷 ' + formatTWD(amt) + '，淨回饋最高：' + best.bank + best.name + '（' + best.rate.toFixed(1) + '%）';
+      } else {
+        summaryLine.innerHTML = '<span>輸入金額後，這裡會顯示淨回饋最高的卡。</span>';
+        focusNum.textContent = 'NT$0';
+        focusMeta.textContent = '輸入金額與目的地，看看哪張卡淨回饋最高';
+      }
+      rankList.innerHTML = rows.map(function (row, i) {
+        return '<li' + (i === 0 ? ' class="best"' : '') + '>'
+          + '<div class="rank-head"><span class="rank-no">' + String(i + 1).padStart(2, '0') + '</span><strong>' + esc(row.bank) + ' ' + esc(row.name) + '</strong>'
+          + '<span class="rank-scope">' + (row.scopes.indexOf('global') !== -1 ? '不限國家' : '限定國家專屬') + '</span>'
+          + (i === 0 ? '<span class="rank-badge">淨回饋最高</span>' : '') + '</div>'
+          + '<div class="rank-net">淨回饋 ' + formatTWD(row.net) + '<span>淨 ' + row.netRate.toFixed(1) + '%</span></div>'
+          + '<div class="rank-math">回饋率 ' + row.rate.toFixed(1) + '%・回饋 ' + formatTWD(row.rebate) + '・手續費 −' + formatTWD(row.fee) + '</div>'
+          + '<p class="rank-note">' + esc(row.note) + '</p></li>';
+      }).join('');
+    }
+
+    amountInput.addEventListener('input', render);
+    feeInput.addEventListener('input', render);
+    destGroup.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-dest]');
+      if (!btn) return;
+      destination = btn.getAttribute('data-dest');
+      var btns = destGroup.querySelectorAll('.seg-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i] === btn);
+      render();
+    });
+    render();
+
+    // 供自動化驗算：window.__overseasCalc.computeRows(amount, feeRate, destination)
+    window.__overseasCalc = { computeRows: computeRows };
+  })();
+  </script>
+</body>
+</html>
