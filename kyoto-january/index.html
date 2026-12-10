@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/assets/app.75fabf03.css" />
+  <link rel="stylesheet" href="/assets/app.109cc8f8.css" />
   <!-- Travelpayouts Drive 追蹤碼（Project 612675） -->
   <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
     (function () {
@@ -46,6 +46,17 @@
       <p class="subtitle">避開當地連假與旺季溢價，一眼鎖定最佳出發窗口</p>
     </header>
 
+    <!-- CATEGORY NAV：長頁一點就跳，不用一直滑 -->
+    <nav class="cat-nav" id="catNav" aria-label="頁面分類導覽">
+      <a class="cat-chip active" href="#sec-calendar" data-sec="sec-calendar">選日期</a>
+      <a class="cat-chip" href="#sec-result" data-sec="sec-result">評估結果</a>
+      <a class="cat-chip" href="#pkSection" data-sec="pkSection">方案 PK</a>
+      <a class="cat-chip" href="#monthGuide" data-sec="monthGuide">當月提案</a>
+      <a class="cat-chip" href="#sec-compare" data-sec="sec-compare">8 城對照</a>
+      <a class="cat-chip" href="#sec-column" data-sec="sec-column">旅人專欄</a>
+      <a class="cat-chip" href="#sec-cities" data-sec="sec-cities">城市總覽</a>
+    </nav>
+
     <!-- DESTINATION SELECTOR -->
     <nav class="city-bar" id="cityBar" aria-label="選擇目的地"></nav>
 
@@ -63,7 +74,7 @@
     <!-- MAIN CALENDAR + DOSSIER CARD -->
     <main class="main-grid">
       <!-- LEFT: HEATMAP CALENDAR -->
-      <section class="cal-box" aria-label="年度旅期月曆">
+      <section class="cal-box" id="sec-calendar" aria-label="年度旅期月曆">
         <div class="cal-top">
           <div class="cal-month-wrap">
             <div id="monthLabel" class="cal-month-label">2027 年 4 月</div>
@@ -95,7 +106,7 @@
       </section>
 
       <!-- RIGHT: EDITORIAL DOSSIER CARD -->
-      <aside class="detail-card" aria-label="旅程評估報告">
+      <aside class="detail-card" id="sec-result" aria-label="旅程評估報告">
         <div class="city-banner">
           <img
             id="cityBannerImg"
@@ -246,7 +257,7 @@
     </section>
 
     <!-- SAME-DATE 8-CITY COMPARISON MATRIX -->
-    <section class="compare-section" aria-label="同區間目的地對照">
+    <section class="compare-section" id="sec-compare" aria-label="同區間目的地對照">
       <div class="compare-head">
         <h2 id="compareTitle" class="compare-title">同區間 8 城旅期對照</h2>
         <span class="compare-sub">點擊切換目的地</span>
@@ -255,15 +266,15 @@
     </section>
 
     <!-- COLUMN_TEASER_START -->
-    <section aria-label="旅人專欄" style="padding:28px 0 8px;border-bottom:1px solid rgba(26,26,24,0.14);">
+    <section id="sec-column" aria-label="旅人專欄" style="padding:28px 0 8px;border-bottom:1px solid rgba(26,26,24,0.14);">
       <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;">
         <h2 style="font-family:'Noto Serif TC',serif;font-size:1.35rem;margin:0;letter-spacing:0.05em;">旅人專欄</h2>
         <a href="/column/" style="color:inherit;font-size:0.85rem;text-underline-offset:4px;">看全部 10 篇 →</a>
       </div>
       <p style="color:rgba(26,26,24,0.72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">旅人寫日韓，每篇綁月曆數據，告訴你該不該出發。</p>
-      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/seoul-october/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">週末快閃：首爾 10 月，全年最晴朗乾爽的週末</a><div style="font-size:0.82rem;color:rgba(26,26,24,0.48);margin-top:2px;">美食型型 · 約 443 字</div></div>
-      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/iksun-dong/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">首爾必去：益善洞韓屋街，早上 9 點前與下午是兩個地方</a><div style="font-size:0.82rem;color:rgba(26,26,24,0.48);margin-top:2px;">景觀型型 · 約 411 字</div></div>
-      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/hokkaido-snow/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">雪季倒數：北海道 2 月雪祭 2.0 倍最貴，3 月春雪 1.3 倍才是聰明選擇</a><div style="font-size:0.82rem;color:rgba(26,26,24,0.48);margin-top:2px;">風景型型 · 約 371 字</div></div>
+      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/seoul-october/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">週末快閃：首爾 10 月，全年最晴朗乾爽的週末</a><div style="font-size:0.82rem;color:rgba(26,26,24,0.48);margin-top:2px;">美食型 · 約 443 字</div></div>
+      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/iksun-dong/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">首爾必去：益善洞韓屋街，早上 9 點前與下午是兩個地方</a><div style="font-size:0.82rem;color:rgba(26,26,24,0.48);margin-top:2px;">景觀型 · 約 411 字</div></div>
+      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/hokkaido-snow/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">雪季倒數：北海道 2 月雪祭 2.0 倍最貴，3 月春雪 1.3 倍才是聰明選擇</a><div style="font-size:0.82rem;color:rgba(26,26,24,0.48);margin-top:2px;">風景型 · 約 371 字</div></div>
     </section>
     <!-- COLUMN_TEASER_END -->
 
@@ -300,7 +311,7 @@
   </div>
 
   <script>window.__DEFAULT_CITY__="kyoto";window.__DEFAULT_YEAR__=2027;window.__DEFAULT_MONTH__=0;</script>
-  <script src="/assets/app.61311f4b.js" defer></script>
+  <script src="/assets/app.b9fc30e6.js" defer></script>
 
   
   <article class="wrap" style="padding:0 22px 56px;font-size:0.84rem;color:rgba(26,26,24,0.72);line-height:1.85;">

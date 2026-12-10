@@ -3233,10 +3233,31 @@
       }
     }
 
+    // 分類導覽 scroll-spy：滑到哪一段，導覽列就亮哪一顆。
+    function initCatNav() {
+      const chips = [...document.querySelectorAll("#catNav .cat-chip")];
+      if (!chips.length || !("IntersectionObserver" in window)) return;
+      const map = new Map(chips.map(c => [c.dataset.sec, c]));
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const chip = map.get(e.target.id);
+          if (!chip) continue;
+          chips.forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+        }
+      }, { rootMargin: "-40% 0px -55% 0px" });
+      for (const id of map.keys()) {
+        const el = document.getElementById(id);
+        if (el) io.observe(el);
+      }
+    }
+
     // =========================================================================
     // 7. INIT
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
+      initCatNav();
       renderLeaveBar();
       loadLiveFx();
       const q = new URLSearchParams(window.location.search);

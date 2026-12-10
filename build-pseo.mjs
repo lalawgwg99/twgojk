@@ -787,7 +787,7 @@ try {
       <a href="/">首頁</a> / <a href="/column/">旅人專欄</a> / <span>${escHtml(a.title)}</span>
     </nav>
     <header style="padding:12px 0 8px;">
-      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · TRAVEL COLUMN · ${escHtml(a.angle)}型</div>
+      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · TRAVEL COLUMN · ${escHtml(a.angle)}</div>
       <h1>${escHtml(a.title)}</h1>
       <p class="meta">發布 ${COLUMN_PUBLISH_DATE} · 約 ${a.wordCount} 字 · 關鍵字：${escHtml(a.keywords)}</p>
       <figure class="img-ph">
@@ -859,7 +859,7 @@ try {
           <span class="col-main">
             <strong>${escHtml(a.title)}</strong>
             <span class="col-sum">${escHtml(a.summary)}</span>
-            <span class="col-tag">${escHtml(a.angle)}型 · 約 ${a.wordCount} 字 · ${COLUMN_PUBLISH_DATE}</span>
+            <span class="col-tag">${escHtml(a.angle)} · 約 ${a.wordCount} 字 · ${COLUMN_PUBLISH_DATE}</span>
           </span>
         </a>
       </li>`).join("")}
@@ -882,13 +882,13 @@ try {
   // --- Homepage teaser: latest 3 articles, injected between markers (idempotent) ---
   const latest = [...articles].slice(-3).reverse();
   const teaser = `<!-- COLUMN_TEASER_START -->
-    <section aria-label="旅人專欄" style="padding:28px 0 8px;border-bottom:1px solid rgba(26,26,24,0.14);">
+    <section id="sec-column" aria-label="旅人專欄" style="padding:28px 0 8px;border-bottom:1px solid rgba(26,26,24,0.14);">
       <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;">
         <h2 style="font-family:'Noto Serif TC',serif;font-size:1.35rem;margin:0;letter-spacing:0.05em;">旅人專欄</h2>
         <a href="/column/" style="color:inherit;font-size:0.85rem;text-underline-offset:4px;">看全部 ${articles.length} 篇 →</a>
       </div>
       <p style="color:rgba(26,26,24,0.72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">旅人寫日韓，每篇綁月曆數據，告訴你該不該出發。</p>
-      ${latest.map(a => `<div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/${a.slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">${escHtml(a.title)}</a><div style="font-size:0.82rem;color:rgba(26,26,24,0.48);margin-top:2px;">${escHtml(a.angle)}型 · 約 ${a.wordCount} 字</div></div>`).join("\n      ")}
+      ${latest.map(a => `<div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/${a.slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">${escHtml(a.title)}</a><div style="font-size:0.82rem;color:rgba(26,26,24,0.48);margin-top:2px;">${escHtml(a.angle)} · 約 ${a.wordCount} 字</div></div>`).join("\n      ")}
     </section>
     <!-- COLUMN_TEASER_END -->`;
   const indexPath = path.resolve("index.html");
@@ -899,6 +899,18 @@ try {
     indexHtml = indexHtml.replace("<!-- HOME_CITY_GRID_START -->", teaser + "\n\n    <!-- HOME_CITY_GRID_START -->");
   }
   fs.writeFileSync(indexPath, indexHtml, "utf8");
+
+  // 月份頁是用 build 開頭讀到的舊 template 生成的，teaser 會落後一個 build：
+  // 在此把新 teaser 直接補進 96 頁月份頁，否則舊文案／錯字會一直殘留在月份頁上。
+  const teaserRe = /<!-- COLUMN_TEASER_START -->[\s\S]*?<!-- COLUMN_TEASER_END -->/;
+  for (const cityId of Object.keys(CITIES)) {
+    for (const s of MONTH_SLUGS) {
+      const fp = path.join(`${cityId}-${s}`, "index.html");
+      if (!fs.existsSync(fp)) continue;
+      const html = fs.readFileSync(fp, "utf8");
+      if (teaserRe.test(html)) fs.writeFileSync(fp, html.replace(teaserRe, teaser), "utf8");
+    }
+  }
 } catch (e) {
   console.warn(`COLUMN_SKIP: content/column sources not available (${e.message}); existing column pages kept.`);
 }

@@ -28,7 +28,10 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { font-size: 16px; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    /* 分類導覽錨點：不被 sticky 導覽列蓋住 */
+    #sec-calendar, #sec-result, #pkSection, #monthGuide, #sec-compare, #sec-column, #sec-cities { scroll-margin-top: 68px; }
     body {
       margin: 0;
       background: var(--paper);
@@ -113,6 +116,51 @@
       border-color: var(--ink);
       color: var(--surface);
       font-weight: 500;
+    }
+
+    /* =========================================================================
+       CATEGORY NAV（分類導覽：長頁一點就跳，不用一直滑）
+       ========================================================================= */
+    .cat-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 0;
+      margin: 0 -16px;
+      padding-left: 16px;
+      padding-right: 16px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--ink-12);
+    }
+    .cat-nav::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border: 1px solid var(--ink-12);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-72);
+      font-size: 0.86rem;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .cat-chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+      font-weight: 500;
+    }
+    @media (min-width: 768px) {
+      .cat-nav { justify-content: center; margin: 0; padding-left: 0; padding-right: 0; }
     }
 
     .leave-bar {
