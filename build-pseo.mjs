@@ -507,6 +507,7 @@ ${TOP_NAV_CSS}
 
     <footer class="footer">
       FUNGO365 · EAST ASIA TRAVEL TIMING INDEX｜<a href="/" class="link">返回日韓旅期指數月曆</a>
+      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
     </footer>
   </div>
   <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
@@ -731,6 +732,7 @@ ${TOP_NAV_CSS}
     <footer class="footer">
       <div><strong>其他日韓城市全年總覽：</strong>${otherHubs}</div>
       <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
     </footer>
   </div>
   <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
@@ -947,6 +949,7 @@ try {
     </nav>
     <footer class="footer">
       <div><a class="link" href="/column/">旅人專欄總覽</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
     </footer>
   </div>
   <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
@@ -999,6 +1002,7 @@ try {
     </ul>
     <footer class="footer">
       <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
     </footer>
   </div>
   <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
@@ -1439,6 +1443,7 @@ ${TOP_NAV_CSS}
       <div><strong>同連假其他城市：</strong>${otherCityLinks}</div>
       <div><strong>${city.name}其他連假：</strong>${otherHolLinks}</div>
       <div>${monthLinks.join(" · ")} · <a class="link" href="/${cityId}/">${city.name}全年總覽</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
     </footer>
   </div>
   <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
