@@ -840,7 +840,7 @@ try {
     ]
   };
   const colSchema = `<script type="application/ld+json">${JSON.stringify(colCrumb)}</script>`;
-  const colHtml = columnHead("旅人專欄｜第一人稱日韓旅記｜FunGo365", "FunGo365 旅人專欄：第一人稱旅人視角寫日韓，黃金週避雷、櫻花追櫻、福岡冬天、東京下町、沖繩暖冬——每篇綁 2027 月曆數據。", colIndexUrl, colSchema) + `
+  const colHtml = columnHead("旅人專欄｜FunGo365", "旅人寫日韓，每篇綁月曆數據，告訴你該不該出發。", colIndexUrl, colSchema) + `
 <body>
   <div class="wrap">
     <nav class="crumb" aria-label="麵包屑導覽">
@@ -849,7 +849,7 @@ try {
     <header style="padding:12px 0 24px;">
       <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · TRAVEL COLUMN</div>
       <h1>旅人專欄</h1>
-      <p style="color:var(--ink-72);font-size:0.94rem;margin:0;max-width:680px;">第一人稱旅人視角寫日韓，美食、風景、景觀、感覺四種切角輪用——每篇都綁著站上月曆數據，幫你判斷該不該出發。共 ${articles.length} 篇，持續新增。</p>
+      <p style="color:var(--ink-72);font-size:0.94rem;margin:0;max-width:680px;">旅人寫日韓，每篇綁月曆數據，告訴你該不該出發。共 ${articles.length} 篇。</p>
     </header>
     <ul class="col-list">
       ${articles.map(a => `
@@ -887,7 +887,7 @@ try {
         <h2 style="font-family:'Noto Serif TC',serif;font-size:1.35rem;margin:0;letter-spacing:0.05em;">旅人專欄</h2>
         <a href="/column/" style="color:inherit;font-size:0.85rem;text-underline-offset:4px;">看全部 ${articles.length} 篇 →</a>
       </div>
-      <p style="color:rgba(26,26,24,0.72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">第一人稱旅人視角寫日韓，美食、風景、景觀、感覺四種切角輪用——每篇都綁著站上月曆數據，幫你判斷該不該出發。</p>
+      <p style="color:rgba(26,26,24,0.72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">旅人寫日韓，每篇綁月曆數據，告訴你該不該出發。</p>
       ${latest.map(a => `<div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/${a.slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">${escHtml(a.title)}</a><div style="font-size:0.82rem;color:rgba(26,26,24,0.48);margin-top:2px;">${escHtml(a.angle)}型 · 約 ${a.wordCount} 字</div></div>`).join("\n      ")}
     </section>
     <!-- COLUMN_TEASER_END -->`;
