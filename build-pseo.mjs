@@ -619,6 +619,291 @@ for (const [cityId, city] of Object.entries(CITIES)) {
 }
 
 // ============================================================================
+// 2C. GENERATE COLUMN PAGES: /column/ + /column/<slug>/ (batch 1+2, 10 articles)
+//    Source: ./content/column/*.md (in repo; missing -> skip, keep existing pages)
+//    Homepage teaser: injected into index.html between COLUMN_TEASER markers.
+// ============================================================================
+const COLUMN_PUBLISH_DATE = "2026-12-10";
+const COLUMN_SLUG_OVERRIDES = { "golden-week": "golden-week-2027" };
+const COLUMN_EDITOR_NOTES = {};
+const escHtml = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function columnSlug(file) {
+  const base = file.replace(/^\d+-/, "").replace(/\.md$/, "");
+  return COLUMN_SLUG_OVERRIDES[base] || base;
+}
+function parseColumnMd(text) {
+  const lines = text.split(/\r?\n/);
+  const titleLine = lines.find(l => l.startsWith("# ")) || "";
+  const title = titleLine.replace(/^#\s*\d+｜/, "").trim();
+  const meta = {};
+  for (const l of lines) {
+    const m = l.match(/^-\s*(目標關鍵字|切角|內鏈)：(.*)$/);
+    if (m) meta[m[1]] = m[2].trim();
+  }
+  const sections = {};
+  let cur = null;
+  for (const l of lines) {
+    const h = l.match(/^##\s+(.+)$/);
+    if (h) { cur = h[1].trim(); sections[cur] = []; continue; }
+    if (cur) sections[cur].push(l);
+  }
+  const bodyParas = (sections["正文"] || []).join("\n").split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  const dataRows = (sections["旅期數據卡"] || []).filter(l => l.trim().startsWith("- ")).map(l => {
+    const t = l.replace(/^-\s*/, "").trim();
+    const i = t.indexOf("：");
+    return i >= 0 ? { k: t.slice(0, i), v: t.slice(i + 1) } : { k: t, v: "" };
+  });
+  const briefScene = (sections["配圖 brief"] || []).map(l => l.trim()).find(l => l.startsWith("- 畫面：")) || "";
+  const links = (meta["內鏈"] || "").split("、").map(s => s.trim()).filter(Boolean);
+  return { title, keywords: meta["目標關鍵字"] || "", angle: meta["切角"] || "", links, bodyParas, dataRows, briefScene: briefScene.replace(/^-\s*畫面：/, "").trim() };
+}
+function columnLinkLabel(p) {
+  if (p === "/2027-holidays/") return "2027 台日韓連假總表";
+  const m = p.match(/^\/([a-z]+)-([a-z]+)\/$/);
+  if (m) { const c = CITIES[m[1]]; const mi = MONTH_SLUGS.indexOf(m[2]); if (c && mi >= 0) return `${c.name}${mi + 1}月月曆`; }
+  const h = p.match(/^\/([a-z]+)\/$/);
+  if (h && CITIES[h[1]]) return `${CITIES[h[1]].name}全年總覽`;
+  return p;
+}
+function columnParaToHtml(p) {
+  let t = escHtml(p);
+  t = t.replace(/https:\/\/fungo365\.com(\/[^\s）)）]*)/g, (m, path) => `<a href="${path}" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">${m}</a>`);
+  return `<p style="margin:0 0 16px;">${t}</p>`;
+}
+const columnHead = (pageTitle, pageDesc, pageUrl, extraSchema) => `<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="uzIEgHhX5gjLepmAdURqjD2dY5Izp80ZyjIs9dw4qco" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1A1A18" />
+  <title>${escHtml(pageTitle)}</title>
+  <meta name="description" content="${escHtml(pageDesc)}" />
+  <link rel="canonical" href="${pageUrl}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="${escHtml(pageTitle)}" />
+  <meta property="og:description" content="${escHtml(pageDesc)}" />
+  <meta property="og:url" content="${pageUrl}" />
+  <meta property="og:image" content="${SITE_URL}/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  ${extraSchema}
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHX7DJHBJK"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YHX7DJHBJK');</script>
+  <script data-noptimize="1" data-cfasync="false" data-wpfc-render="false">
+    (function () {
+      var script = document.createElement("script");
+      script.async = 1;
+      script.src = 'https://emrldtp.com/NjEyNjc1.js?t=612675';
+      document.head.appendChild(script);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --paper:#F5F2EB; --surface:#FDFCF9; --ink:#1A1A18; --ink-72:rgba(26,26,24,0.72); --ink-48:rgba(26,26,24,0.48); --ink-14:rgba(26,26,24,0.14); --opt-bg:#E5EFE8; --opt-ink:#1D5233; --std-bg:#F6EFE0; --std-ink:#7D5410; --peak-bg:#F6E3DF; --peak-ink:#9E382A; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans TC',sans-serif; font-size:16px; line-height:1.75; letter-spacing:0.03em; }
+    .wrap { max-width:960px; margin:0 auto; padding:0 16px; }
+    @media (min-width:768px) { .wrap { padding:0 36px; } }
+    .crumb { padding:24px 0 12px; font-size:0.8rem; color:var(--ink-48); }
+    .crumb a { color:var(--ink-72); text-decoration:underline; text-underline-offset:4px; }
+    .eyebrow { font-family:'DM Mono',monospace; font-size:0.72rem; letter-spacing:0.18em; color:var(--ink-48); margin-bottom:8px; }
+    h1 { font-family:'Noto Serif TC',serif; font-size:clamp(1.65rem,4vw,2.2rem); margin:0 0 12px; line-height:1.35; letter-spacing:0.04em; }
+    h2 { font-family:'Noto Serif TC',serif; font-size:1.2rem; margin:0 0 16px; letter-spacing:0.05em; }
+    .meta { font-size:0.82rem; color:var(--ink-48); margin:0 0 24px; }
+    .img-ph { margin:0 0 28px; }
+    .img-ph-box { aspect-ratio:16/9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:var(--std-bg); border:1px dashed rgba(26,26,24,0.32); border-radius:6px; color:var(--ink-72); font-size:0.92rem; }
+    .img-ph-box small { font-size:0.78rem; color:var(--ink-48); }
+    .img-ph figcaption { font-size:0.78rem; color:var(--ink-48); margin-top:8px; line-height:1.6; }
+    .data-row { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--ink-14); font-size:0.9rem; }
+    .data-row:first-of-type { border-top:1px solid var(--ink-14); }
+    .data-row span:first-child { font-weight:700; white-space:nowrap; }
+    .data-row span:last-child { text-align:right; color:var(--ink-72); }
+    .sec { padding:32px 0 8px; border-bottom:1px solid var(--ink-14); }
+    .cta-btn { display:inline-flex; align-items:center; min-height:44px; padding:0 22px; background:var(--ink); color:var(--surface); text-decoration:none; border-radius:4px; font-size:0.88rem; letter-spacing:0.06em; }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .col-list { list-style:none; margin:0; padding:0; }
+    .col-list li { border-bottom:1px solid var(--ink-14); }
+    .col-list li:first-child { border-top:1px solid var(--ink-14); }
+    .col-row { display:flex; gap:16px; align-items:baseline; padding:20px 0; text-decoration:none; color:inherit; min-height:44px; }
+    .col-num { font-family:'DM Mono',monospace; font-size:0.85rem; color:var(--ink-48); }
+    .col-main strong { display:block; font-size:1.05rem; line-height:1.5; margin-bottom:4px; }
+    .col-main .col-sum { display:block; font-size:0.88rem; color:var(--ink-72); line-height:1.7; }
+    .col-tag { font-size:0.76rem; color:var(--ink-48); margin-top:6px; display:block; }
+    .prevnext { display:flex; flex-wrap:wrap; gap:8px 32px; padding:20px 0; }
+    .prevnext .link { white-space:normal; line-height:1.7; }
+    .footer { padding:28px 0 44px; font-size:0.78rem; color:var(--ink-48); line-height:1.9; }
+    @media (max-width:640px) {
+      .data-row { flex-direction:column; gap:2px; }
+      .data-row span:last-child { text-align:left; }
+    }
+  </style>
+</head>`;
+
+let columnCount = 0;
+try {
+  const columnSrcDir = new URL("./content/column/", import.meta.url);
+  const mdFiles = fs.readdirSync(columnSrcDir).filter(f => f.endsWith(".md")).sort();
+  const articles = mdFiles.map((f, i) => {
+    const a = parseColumnMd(fs.readFileSync(new URL(f, columnSrcDir), "utf8"));
+    const slug = columnSlug(f);
+    const firstSentence = (a.bodyParas[0] || "").split("。")[0];
+    const summary = (firstSentence ? firstSentence + "。" : a.title).slice(0, 90);
+    return { ...a, slug, num: String(i + 1).padStart(2, "0"), summary, wordCount: a.bodyParas.join("").replace(/\s/g, "").length, url: `${SITE_URL}/column/${slug}/` };
+  });
+
+  // --- /column/<slug>/ single article pages ---
+  articles.forEach((a, idx) => {
+    const prev = articles[idx - 1] || null;
+    const next = articles[idx + 1] || null;
+    const articleJson = {
+      "@context": "https://schema.org", "@type": "Article",
+      "headline": a.title, "description": a.summary,
+      "author": { "@type": "Organization", "name": "FunGo365", "url": SITE_URL },
+      "publisher": { "@type": "Organization", "name": "FunGo365", "url": SITE_URL, "logo": { "@type": "ImageObject", "url": `${SITE_URL}/icon-512.png` } },
+      "datePublished": COLUMN_PUBLISH_DATE, "dateModified": COLUMN_PUBLISH_DATE,
+      "mainEntityOfPage": a.url, "inLanguage": "zh-Hant-TW"
+    };
+    const crumbJson = {
+      "@context": "https://schema.org", "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首頁", "item": `${SITE_URL}/` },
+        { "@type": "ListItem", "position": 2, "name": "旅人專欄", "item": `${SITE_URL}/column/` },
+        { "@type": "ListItem", "position": 3, "name": a.title, "item": a.url }
+      ]
+    };
+    const schema = `<script type="application/ld+json">${JSON.stringify(articleJson)}</script>\n  <script type="application/ld+json">${JSON.stringify(crumbJson)}</script>`;
+    const pageTitle = `${a.title}｜FunGo365 旅人專欄`;
+    const note = COLUMN_EDITOR_NOTES[a.slug] ? `<p style="font-size:0.82rem;color:var(--ink-48);margin:0 0 16px;">${escHtml(COLUMN_EDITOR_NOTES[a.slug])}</p>` : "";
+    const html = columnHead(pageTitle, a.summary, a.url, schema) + `
+<body>
+  <div class="wrap">
+    <nav class="crumb" aria-label="麵包屑導覽">
+      <a href="/">首頁</a> / <a href="/column/">旅人專欄</a> / <span>${escHtml(a.title)}</span>
+    </nav>
+    <header style="padding:12px 0 8px;">
+      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · TRAVEL COLUMN · ${escHtml(a.angle)}型</div>
+      <h1>${escHtml(a.title)}</h1>
+      <p class="meta">發布 ${COLUMN_PUBLISH_DATE} · 約 ${a.wordCount} 字 · 關鍵字：${escHtml(a.keywords)}</p>
+      <figure class="img-ph">
+        <div class="img-ph-box">配圖製作中<small>Nano Banana 生成後補上</small></div>
+        ${a.briefScene ? `<figcaption>配圖方向：${escHtml(a.briefScene)}</figcaption>` : ""}
+      </figure>
+    </header>
+    <article style="font-size:1rem;max-width:720px;">
+      ${a.bodyParas.map(columnParaToHtml).join("\n      ")}
+      ${note}
+    </article>
+    <section class="sec" aria-label="旅期數據卡">
+      <h2>旅期數據卡</h2>
+      ${a.dataRows.map(r => `<div class="data-row"><span>${escHtml(r.k)}</span><span>${escHtml(r.v)}</span></div>`).join("\n      ")}
+      <p style="font-size:0.78rem;color:var(--ink-48);margin:16px 0 0;">倍率與試算為 FunGo365 站上月曆數據，非官方報價；花期、營業時間以官方公告為準。</p>
+    </section>
+    <section class="sec" aria-label="相關月曆">
+      <h2>查相關月份月曆</h2>
+      <p style="margin:0 0 20px;">${a.links.map(p => `<a class="link" href="${p}">${escHtml(columnLinkLabel(p))}</a>`).join(" · ")}</p>
+      <p style="margin:0 0 20px;"><a href="${a.links[0] || "/"}" class="cta-btn">開啟${escHtml(columnLinkLabel(a.links[0] || "/"))} →</a></p>
+    </section>
+    <nav class="prevnext" aria-label="上下篇">
+      ${prev ? `<a class="link" href="/column/${prev.slug}/">← 上一篇：${escHtml(prev.title)}</a>` : `<span style="color:var(--ink-48);font-size:0.88rem;">已是第一篇</span>`}
+      ${next ? `<a class="link" href="/column/${next.slug}/">下一篇：${escHtml(next.title)} →</a>` : `<span style="color:var(--ink-48);font-size:0.88rem;">已是最新一篇</span>`}
+    </nav>
+    <footer class="footer">
+      <div><a class="link" href="/column/">旅人專欄總覽</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+    </footer>
+  </div>
+  <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
+  <script>var ConverlyCustomData = {channelId: null};</script>
+  <script async defer src="https://cdn.adotone.com/production/adlinks/4ea56ffe4bad67dafd901913775122aea1146c6fa54272db72d29a95b0e9190f.js"></script>
+</body>
+</html>
+`;
+    const outDir = path.resolve("column", a.slug);
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, "index.html"), html, "utf8");
+    urls.push(a.url);
+    columnCount++;
+  });
+
+  // --- /column/ index page ---
+  const colIndexUrl = `${SITE_URL}/column/`;
+  const colCrumb = {
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "首頁", "item": `${SITE_URL}/` },
+      { "@type": "ListItem", "position": 2, "name": "旅人專欄", "item": colIndexUrl }
+    ]
+  };
+  const colSchema = `<script type="application/ld+json">${JSON.stringify(colCrumb)}</script>`;
+  const colHtml = columnHead("旅人專欄｜第一人稱日韓旅記｜FunGo365", "FunGo365 旅人專欄：第一人稱旅人視角寫日韓，黃金週避雷、櫻花追櫻、福岡冬天、東京下町、沖繩暖冬——每篇綁 2027 月曆數據。", colIndexUrl, colSchema) + `
+<body>
+  <div class="wrap">
+    <nav class="crumb" aria-label="麵包屑導覽">
+      <a href="/">首頁</a> / <span>旅人專欄</span>
+    </nav>
+    <header style="padding:12px 0 24px;">
+      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · TRAVEL COLUMN</div>
+      <h1>旅人專欄</h1>
+      <p style="color:var(--ink-72);font-size:0.94rem;margin:0;max-width:680px;">第一人稱旅人視角寫日韓，美食、風景、景觀、感覺四種切角輪用——每篇都綁著站上月曆數據，幫你判斷該不該出發。共 ${articles.length} 篇，持續新增。</p>
+    </header>
+    <ul class="col-list">
+      ${articles.map(a => `
+      <li>
+        <a class="col-row" href="/column/${a.slug}/">
+          <span class="col-num">${a.num}</span>
+          <span class="col-main">
+            <strong>${escHtml(a.title)}</strong>
+            <span class="col-sum">${escHtml(a.summary)}</span>
+            <span class="col-tag">${escHtml(a.angle)}型 · 約 ${a.wordCount} 字 · ${COLUMN_PUBLISH_DATE}</span>
+          </span>
+        </a>
+      </li>`).join("")}
+    </ul>
+    <footer class="footer">
+      <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+    </footer>
+  </div>
+  <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
+  <script>var ConverlyCustomData = {channelId: null};</script>
+  <script async defer src="https://cdn.adotone.com/production/adlinks/4ea56ffe4bad67dafd901913775122aea1146c6fa54272db72d29a95b0e9190f.js"></script>
+</body>
+</html>
+`;
+  const colDir = path.resolve("column");
+  fs.mkdirSync(colDir, { recursive: true });
+  fs.writeFileSync(path.join(colDir, "index.html"), colHtml, "utf8");
+  urls.push(colIndexUrl);
+
+  // --- Homepage teaser: latest 3 articles, injected between markers (idempotent) ---
+  const latest = [...articles].slice(-3).reverse();
+  const teaser = `<!-- COLUMN_TEASER_START -->
+    <section aria-label="旅人專欄" style="padding:28px 0 8px;border-bottom:1px solid rgba(26,26,24,0.14);">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+        <h2 style="font-family:'Noto Serif TC',serif;font-size:1.35rem;margin:0;letter-spacing:0.05em;">旅人專欄</h2>
+        <a href="/column/" style="color:inherit;font-size:0.85rem;text-underline-offset:4px;">看全部 ${articles.length} 篇 →</a>
+      </div>
+      <p style="color:rgba(26,26,24,0.72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">第一人稱旅人視角寫日韓，美食、風景、景觀、感覺四種切角輪用——每篇都綁著站上月曆數據，幫你判斷該不該出發。</p>
+      ${latest.map(a => `<div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/${a.slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">${escHtml(a.title)}</a><div style="font-size:0.82rem;color:rgba(26,26,24,0.48);margin-top:2px;">${escHtml(a.angle)}型 · 約 ${a.wordCount} 字</div></div>`).join("\n      ")}
+    </section>
+    <!-- COLUMN_TEASER_END -->`;
+  const indexPath = path.resolve("index.html");
+  let indexHtml = fs.readFileSync(indexPath, "utf8");
+  if (/<!-- COLUMN_TEASER_START -->[\s\S]*?<!-- COLUMN_TEASER_END -->/.test(indexHtml)) {
+    indexHtml = indexHtml.replace(/<!-- COLUMN_TEASER_START -->[\s\S]*?<!-- COLUMN_TEASER_END -->/, teaser);
+  } else if (indexHtml.includes("<!-- HOME_CITY_GRID_START -->")) {
+    indexHtml = indexHtml.replace("<!-- HOME_CITY_GRID_START -->", teaser + "\n\n    <!-- HOME_CITY_GRID_START -->");
+  }
+  fs.writeFileSync(indexPath, indexHtml, "utf8");
+} catch (e) {
+  console.warn(`COLUMN_SKIP: content/column sources not available (${e.message}); existing column pages kept.`);
+}
+
+// ============================================================================
 // 3. GENERATE SITEMAP.XML (106 URLs) & ROBOTS.TXT
 // ============================================================================
 const today = new Date().toISOString().slice(0, 10);
@@ -628,7 +913,7 @@ ${urls.map((u, idx) => `  <url>
     <loc>${u}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>${idx === 0 ? "1.0" : (idx === 1 ? "0.95" : (u.match(/\/(tokyo|osaka|kyoto|fukuoka|hokkaido|okinawa|seoul|busan)\/$/) ? "0.9" : "0.8"))}</priority>
+    <priority>${idx === 0 ? "1.0" : (idx === 1 ? "0.95" : (u.match(/\/(tokyo|osaka|kyoto|fukuoka|hokkaido|okinawa|seoul|busan)\/$/) ? "0.9" : (u === `${SITE_URL}/column/` ? "0.85" : "0.8")))}</priority>
   </url>`).join("\n")}
 </urlset>
 `;
@@ -641,4 +926,4 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `;
 fs.writeFileSync(path.resolve("robots.txt"), robots, "utf8");
 
-console.log(`PSEO_BUILD_OK: generated ${hubCount} city hubs + ${count} city-month pages + /2027-holidays/, sitemap.xml (${urls.length} URLs), robots.txt`);
+console.log(`PSEO_BUILD_OK: generated ${hubCount} city hubs + ${count} city-month pages + /2027-holidays/ + ${columnCount} column articles, sitemap.xml (${urls.length} URLs), robots.txt`);
