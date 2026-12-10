@@ -3146,14 +3146,24 @@
         : "fungo365.com";
       ctx.fillText(`日韓旅期指數完整月曆  →  ${host}`, 96, 998);
 
-      const link = document.createElement("a");
-      link.download = `FunGo365-${city.id}-${state.startStr}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-
+      const dataUrl = canvas.toDataURL("image/png");
+      const fileName = `FunGo365-${city.id}-${state.startStr}.png`;
       const el = document.getElementById("copyMsg");
-      el.textContent = "已下載高畫質評估圖卡，可直接傳到 LINE 群組。";
-      setTimeout(() => { el.textContent = ""; }, 3000);
+      // iOS Safari 不支援 <a download> 觸發下載，點了會沒反應：改開新分頁顯示圖片，長按即可儲存。
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (isIOS) {
+        const w = window.open(dataUrl, "_blank");
+        el.textContent = w ? "圖卡已在新分頁開啟，長按圖片即可儲存到照片。" : "瀏覽器擋住了新分頁，請允許彈出視窗後再點一次。";
+      } else {
+        const link = document.createElement("a");
+        link.download = fileName;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        el.textContent = "已下載高畫質評估圖卡，可直接傳到 LINE 群組。";
+      }
+      setTimeout(() => { el.textContent = ""; }, 5000);
     }
 
     async function copyShare() {
