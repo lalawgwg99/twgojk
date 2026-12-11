@@ -60,10 +60,10 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, LINKS, tpKlook };",
+  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, LINKS, tpKlook, agodaTrack };",
   sandbox
 );
-const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, LINKS, tpKlook } = sandbox.__EXPORTS__;
+const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, LINKS, tpKlook, agodaTrack } = sandbox.__EXPORTS__;
 
 // ============================================================================
 // SHARED MINIMAL TOP NAV & AFFILIATE TEXT STRIP (少框規格・單一分潤來源)
@@ -115,6 +115,7 @@ function affiliateTextStrip(cityId, placement) {
   const sim6Url = isKR ? LINKS.simopt_kr : LINKS.simopt_jp;
 
   const linksHtml = [
+    `<a href="${agodaTrack(LINKS[city.id] || LINKS.tokyo)}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_agoda',{city:'${city.id}',placement:'${placement}'})">Agoda ${city.name}訂房比價 →</a>`,
     `<a href="${klookAct}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'${city.id}',placement:'${placement}_act'})">Klook ${city.name}門票體驗 →</a>`,
     `<a href="${klookTour}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'${city.id}',placement:'${placement}_tour'})">Klook ${city.name}一日遊 →</a>`,
     `<a href="${kkdayUrl}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_kkday',{city:'${city.id}',placement:'${placement}'})">KKday ${countryLabel}行程 →</a>`,

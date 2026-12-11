@@ -2,8 +2,10 @@
     // 1. SINGLE MONETIZATION & ANALYTICS CONFIG (申請好帳號後只要改這裡，再跑 npm run build)
     // =========================================================================
     const SITE_CONFIG = {
-      agodaCid: "",       // 填入 Agoda Partners CID，例如 "1923456"
-      klookAid: "",       // 填入 Klook Affiliate AID，例如 "56789"
+      // Agoda 訂房分潤：聯盟網 offer 5968（大中華區，4.2% CPS，2026-12-11 接線）
+      agodaTrackBase: "https://afftck.site/track/clicks/8682/c627c2bc9b0727d9fc83ec23d62e9e44256645c863b2a0f90f66ba0771401de3c021e7e5593c99616c",
+      // Aviasales 機票分潤：Travelpayouts 已開通，marker 格式比照連結產生器產出（2026-12-11 接線）
+      aviasalesMarker: "817861.Zz430d1fef5dd044f3b6835f8-817861",
       tripAllianceId: "", // 填入 Trip.com Alliance ID（填入後「查詢航班」自動切為分潤連結）
       tripSid: "",        // 填入 Trip.com SID
       ga4Id: "G-YHX7DJHBJK", // Google Analytics 4 評估 ID（2026-12-07 建立）
@@ -83,6 +85,15 @@
       return "https://tp.media/r?campaign_id=137&marker=" + SITE_CONFIG.tpMarker + "&p=4110&trs=" + SITE_CONFIG.tpTrs + "&u=" + encodeURIComponent(dest);
     }
 
+    // 聯盟網追蹤連結：目的地雙重編碼放 t 參數（與 KKday 產出格式相同，2026-12-11 實測產出比對）
+    function agodaTrack(dest) {
+      return SITE_CONFIG.agodaTrackBase + "?t=" + encodeURIComponent(encodeURIComponent(dest));
+    }
+    function aviasalesSearchUrl(iata, startStr, retStr) {
+      const ddmm = d => d.slice(8, 10) + d.slice(5, 7);
+      return `https://www.aviasales.com/search/TPE${ddmm(startStr)}${iata}${ddmm(retStr)}1?marker=${SITE_CONFIG.aviasalesMarker}`;
+    }
+
     const LINKS = {
       esim_jp: tpKlook("https://www.klook.com/zh-TW/activity/109393-japan-esim-high-speed-internet-qr-code-voucher/"),
       esim_kr: tpKlook("https://www.klook.com/zh-TW/activity/109398-south-korea-esim-high-speed-internet-qr-code-voucher/"),
@@ -92,14 +103,14 @@
       simopt_jp: "https://afftkr.site/track/clicks/8866/c627c2bc9b0727d9ff8eec23d62e9e44256645c863b2a0f90f68b40371401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.esimpass.net%252Fpages%252Fjapan-esim",
       simopt_kr: "https://afftkr.site/track/clicks/8866/c627c2bc9b0727d9ff8eec23d62e9e44256645c863b2a0f90f68b40371401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.esimpass.net%252Fpages%252Fkorea-sim-esim",
       tocoo: "https://abzcoupon.com/track/clicks/8918/c627c2bc9b0727d9ff88ec23d62e9e44256645c863b2a0f90f69b30d71401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.tocoo.jp%252Fcn%252F",
-      tokyo:    withParam("https://www.agoda.com/zh-tw/city/tokyo-jp.html", "cid", SITE_CONFIG.agodaCid),
-      osaka:    withParam("https://www.agoda.com/zh-tw/city/osaka-jp.html", "cid", SITE_CONFIG.agodaCid),
-      kyoto:    withParam("https://www.agoda.com/zh-tw/city/kyoto-jp.html", "cid", SITE_CONFIG.agodaCid),
-      fukuoka:  withParam("https://www.agoda.com/zh-tw/city/fukuoka-jp.html", "cid", SITE_CONFIG.agodaCid),
-      hokkaido: withParam("https://www.agoda.com/zh-tw/city/sapporo-jp.html", "cid", SITE_CONFIG.agodaCid),
-      okinawa:  withParam("https://www.agoda.com/zh-tw/city/okinawa-main-island-jp.html", "cid", SITE_CONFIG.agodaCid),
-      seoul:    withParam("https://www.agoda.com/zh-tw/city/seoul-kr.html", "cid", SITE_CONFIG.agodaCid),
-      busan:    withParam("https://www.agoda.com/zh-tw/city/busan-kr.html", "cid", SITE_CONFIG.agodaCid)
+      tokyo:    "https://www.agoda.com/zh-tw/city/tokyo-jp.html",
+      osaka:    "https://www.agoda.com/zh-tw/city/osaka-jp.html",
+      kyoto:    "https://www.agoda.com/zh-tw/city/kyoto-jp.html",
+      fukuoka:  "https://www.agoda.com/zh-tw/city/fukuoka-jp.html",
+      hokkaido: "https://www.agoda.com/zh-tw/city/sapporo-jp.html",
+      okinawa:  "https://www.agoda.com/zh-tw/city/okinawa-main-island-jp.html",
+      seoul:    "https://www.agoda.com/zh-tw/city/seoul-kr.html",
+      busan:    "https://www.agoda.com/zh-tw/city/busan-kr.html"
     };
 
     const MONTH_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -2858,7 +2869,7 @@
         u.searchParams.set("los", String(Math.min(14, r.nights)));
         agodaUrl = u.toString();
       } catch {}
-      document.getElementById("agodaBtn").href = agodaUrl;
+      document.getElementById("agodaBtn").href = agodaTrack(agodaUrl);
 
       const retStr = state.startStr === state.endStr
         ? fmtDate(new Date(parseDate(state.startStr).getTime() + r.nights * 86400000))
@@ -2874,8 +2885,7 @@
         if (SITE_CONFIG.tripSid) tripUrl.searchParams.set("SID", SITE_CONFIG.tripSid);
         document.getElementById("flightBtn").href = tripUrl.toString();
       } else {
-        document.getElementById("flightBtn").href =
-          `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from TPE to ${city.iata} on ${state.startStr} through ${retStr}`)}`;
+        document.getElementById("flightBtn").href = aviasalesSearchUrl(city.iata, state.startStr, retStr);
       }
 
       document.getElementById("esimLink").href = city.country === "KR" ? LINKS.esim_kr : LINKS.esim_jp;
