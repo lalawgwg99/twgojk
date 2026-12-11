@@ -93,6 +93,9 @@ function siteTopNav(activeKey) {
     </nav>`;
 }
 
+// 全站子頁頁尾聯絡列（單一來源：聯絡信箱＋關於／隱私連結）
+const FOOTER_CONTACT = `<div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a> · <a class="link" href="/about/">關於 FunGo365</a> · <a class="link" href="/privacy/">隱私政策</a></div>`;
+
 function detectCityFromLinks(links) {
   for (const p of (links || [])) {
     const m = p.match(/^\/(tokyo|osaka|kyoto|fukuoka|hokkaido|okinawa|seoul|busan)(?:[-/]|$)/);
@@ -507,7 +510,7 @@ ${TOP_NAV_CSS}
 
     <footer class="footer">
       FUNGO365 · EAST ASIA TRAVEL TIMING INDEX｜<a href="/" class="link">返回日韓旅期指數月曆</a>
-      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
+      ${FOOTER_CONTACT}
     </footer>
   </div>
   <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
@@ -732,7 +735,7 @@ ${TOP_NAV_CSS}
     <footer class="footer">
       <div><strong>其他日韓城市全年總覽：</strong>${otherHubs}</div>
       <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
-      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
+      ${FOOTER_CONTACT}
     </footer>
   </div>
   <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
@@ -757,6 +760,21 @@ ${TOP_NAV_CSS}
 const COLUMN_PUBLISH_DATE = "2026-12-10";
 const COLUMN_SLUG_OVERRIDES = { "golden-week": "golden-week-2027" };
 const COLUMN_EDITOR_NOTES = {};
+// 專欄封面城市插畫對照（key = 文章 slug；查不到 fallback 東京，不讓 build 炸）
+const COLUMN_COVER_CITY = {
+  "golden-week-2027": "tokyo",
+  "fukuoka-winter": "fukuoka",
+  "sakura-countdown": "kyoto",
+  "kiyosumi-shirakawa": "tokyo",
+  "okinawa-december": "okinawa",
+  "korea-new-year": "seoul",
+  "osaka-february": "osaka",
+  "hokkaido-snow": "hokkaido",
+  "iksun-dong": "seoul",
+  "seoul-october": "seoul",
+  "golden-week-guide": "tokyo"
+};
+const columnCoverCity = slug => COLUMN_COVER_CITY[slug] || "tokyo";
 const escHtml = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 function columnSlug(file) {
   const base = file.replace(/^\d+-/, "").replace(/\.md$/, "");
@@ -801,7 +819,7 @@ function columnParaToHtml(p) {
   t = t.replace(/https:\/\/fungo365\.com(\/[^\s）)）]*)/g, (m, path) => `<a href="${path}" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">${m}</a>`);
   return `<p style="margin:0 0 16px;">${t}</p>`;
 }
-const columnHead = (pageTitle, pageDesc, pageUrl, extraSchema) => `<!DOCTYPE html>
+const columnHead = (pageTitle, pageDesc, pageUrl, extraSchema, ogImage = `${SITE_URL}/og-cover.png`, ogType = "article") => `<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8" />
@@ -815,11 +833,11 @@ const columnHead = (pageTitle, pageDesc, pageUrl, extraSchema) => `<!DOCTYPE htm
   <title>${escHtml(pageTitle)}</title>
   <meta name="description" content="${escHtml(pageDesc)}" />
   <link rel="canonical" href="${pageUrl}" />
-  <meta property="og:type" content="article" />
+  <meta property="og:type" content="${ogType}" />
   <meta property="og:title" content="${escHtml(pageTitle)}" />
   <meta property="og:description" content="${escHtml(pageDesc)}" />
   <meta property="og:url" content="${pageUrl}" />
-  <meta property="og:image" content="${SITE_URL}/og-cover.png" />
+  <meta property="og:image" content="${ogImage}" />
   <meta name="twitter:card" content="summary_large_image" />
   ${extraSchema}
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHX7DJHBJK"></script>
@@ -847,11 +865,12 @@ const columnHead = (pageTitle, pageDesc, pageUrl, extraSchema) => `<!DOCTYPE htm
     h1 { font-family:'Noto Serif TC',serif; font-size:clamp(1.65rem,4vw,2.2rem); margin:0 0 12px; line-height:1.35; letter-spacing:0.04em; }
     h2 { font-family:'Noto Serif TC',serif; font-size:1.2rem; margin:0 0 16px; letter-spacing:0.05em; }
     .meta { font-size:0.82rem; color:var(--ink-48); margin:0 0 24px; }
-    .img-ph { margin:0 0 28px; }
-    .img-ph-box { aspect-ratio:16/9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:var(--std-bg); border:1px dashed rgba(26,26,24,0.32); border-radius:6px; color:var(--ink-72); font-size:0.92rem; }
-    .img-ph-box small { font-size:0.78rem; color:var(--ink-48); }
+    .col-hero { margin:0 0 28px; }
+    .col-hero img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:50% 42%; border-radius:6px; }
+    .col-hero figcaption { font-size:0.78rem; color:var(--ink-48); margin-top:8px; line-height:1.6; }
+    .col-thumb { width:112px; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:50% 42%; border-radius:6px; flex:none; }
+    @media (max-width:640px) { .col-thumb { width:84px; } }
 ${TOP_NAV_CSS}
-    .img-ph figcaption { font-size:0.78rem; color:var(--ink-48); margin-top:8px; line-height:1.6; }
     .data-row { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--ink-14); font-size:0.9rem; }
     .data-row:first-of-type { border-top:1px solid var(--ink-14); }
     .data-row span:first-child { font-weight:700; white-space:nowrap; }
@@ -862,7 +881,7 @@ ${TOP_NAV_CSS}
     .col-list { list-style:none; margin:0; padding:0; }
     .col-list li { border-bottom:1px solid var(--ink-14); }
     .col-list li:first-child { border-top:1px solid var(--ink-14); }
-    .col-row { display:flex; gap:16px; align-items:baseline; padding:20px 0; text-decoration:none; color:inherit; min-height:44px; }
+    .col-row { display:flex; gap:16px; align-items:center; padding:20px 0; text-decoration:none; color:inherit; min-height:44px; }
     .col-num { font-family:'DM Mono',monospace; font-size:0.85rem; color:var(--ink-48); }
     .col-main strong { display:block; font-size:1.05rem; line-height:1.5; margin-bottom:4px; }
     .col-main .col-sum { display:block; font-size:0.88rem; color:var(--ink-72); line-height:1.7; }
@@ -886,7 +905,7 @@ try {
     const slug = columnSlug(f);
     const firstSentence = (a.bodyParas[0] || "").split("。")[0];
     const summary = (firstSentence ? firstSentence + "。" : a.title).slice(0, 90);
-    return { ...a, slug, num: String(i + 1).padStart(2, "0"), summary, wordCount: a.bodyParas.join("").replace(/\s/g, "").length, url: `${SITE_URL}/column/${slug}/` };
+    return { ...a, slug, num: String(i + 1).padStart(2, "0"), summary, wordCount: a.bodyParas.join("").replace(/\s/g, "").length, coverCity: columnCoverCity(slug), url: `${SITE_URL}/column/${slug}/` };
   });
 
   // --- /column/<slug>/ single article pages ---
@@ -899,7 +918,7 @@ try {
       "author": { "@type": "Organization", "name": "FunGo365", "url": SITE_URL },
       "publisher": { "@type": "Organization", "name": "FunGo365", "url": SITE_URL, "logo": { "@type": "ImageObject", "url": `${SITE_URL}/icon-512.png` } },
       "datePublished": COLUMN_PUBLISH_DATE, "dateModified": COLUMN_PUBLISH_DATE,
-      "mainEntityOfPage": a.url, "inLanguage": "zh-Hant-TW"
+      "mainEntityOfPage": a.url, "inLanguage": "zh-Hant-TW", "image": `${SITE_URL}/assets/og-${a.coverCity}.jpg`
     };
     const crumbJson = {
       "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -912,7 +931,7 @@ try {
     const schema = `<script type="application/ld+json">${JSON.stringify(articleJson)}</script>\n  <script type="application/ld+json">${JSON.stringify(crumbJson)}</script>`;
     const pageTitle = `${a.title}｜FunGo365 旅人專欄`;
     const note = COLUMN_EDITOR_NOTES[a.slug] ? `<p style="font-size:0.82rem;color:var(--ink-48);margin:0 0 16px;">${escHtml(COLUMN_EDITOR_NOTES[a.slug])}</p>` : "";
-    const html = columnHead(pageTitle, a.summary, a.url, schema) + `
+    const html = columnHead(pageTitle, a.summary, a.url, schema, `${SITE_URL}/assets/og-${a.coverCity}.jpg`) + `
 <body>
   <div class="wrap">
     ${siteTopNav("column")}
@@ -923,9 +942,9 @@ try {
       <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · TRAVEL COLUMN · ${escHtml(a.angle)}</div>
       <h1>${escHtml(a.title)}</h1>
       <p class="meta">發布 ${COLUMN_PUBLISH_DATE} · 約 ${a.wordCount} 字 · 關鍵字：${escHtml(a.keywords)}</p>
-      <figure class="img-ph">
-        <div class="img-ph-box">配圖製作中<small>Nano Banana 生成後補上</small></div>
-        ${a.briefScene ? `<figcaption>配圖方向：${escHtml(a.briefScene)}</figcaption>` : ""}
+      <figure class="col-hero">
+        <img src="/assets/city-${a.coverCity}.webp" alt="${CITIES[a.coverCity].name}城市插畫" width="1200" height="1591" loading="eager" fetchpriority="high" />
+        <figcaption>${CITIES[a.coverCity].name}城市插畫</figcaption>
       </figure>
     </header>
     <article style="font-size:1rem;max-width:720px;">
@@ -949,7 +968,7 @@ try {
     </nav>
     <footer class="footer">
       <div><a class="link" href="/column/">旅人專欄總覽</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
-      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
+      ${FOOTER_CONTACT}
     </footer>
   </div>
   <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
@@ -991,6 +1010,7 @@ try {
       ${articles.map(a => `
       <li>
         <a class="col-row" href="/column/${a.slug}/">
+          <img class="col-thumb" src="/assets/city-${a.coverCity}.webp" alt="${CITIES[a.coverCity].name}城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">${a.num}</span>
           <span class="col-main">
             <strong>${escHtml(a.title)}</strong>
@@ -1002,7 +1022,7 @@ try {
     </ul>
     <footer class="footer">
       <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
-      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
+      ${FOOTER_CONTACT}
     </footer>
   </div>
   <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
@@ -1443,7 +1463,7 @@ ${TOP_NAV_CSS}
       <div><strong>同連假其他城市：</strong>${otherCityLinks}</div>
       <div><strong>${city.name}其他連假：</strong>${otherHolLinks}</div>
       <div>${monthLinks.join(" · ")} · <a class="link" href="/${cityId}/">${city.name}全年總覽</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
-      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
+      ${FOOTER_CONTACT}
     </footer>
   </div>
   <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
@@ -1470,7 +1490,108 @@ ${TOP_NAV_CSS}
 }
 
 // ============================================================================
-// 3. GENERATE SITEMAP.XML (106 URLs) & ROBOTS.TXT
+// 2E. GENERATE /about/ + /privacy/ (信任頁：站是什麼、倍率怎麼算、隱私與分潤揭露)
+// ============================================================================
+const STATIC_PAGES = [
+  {
+    slug: "about",
+    title: "關於 FunGo365｜2027 日韓旅期指數",
+    desc: "FunGo365 是什麼、房價倍率與機酒預算怎麼算、專欄怎麼寫。2027 日韓 8 城 × 12 月旅期月曆，先避開連假撞期與旺季溢價，再決定出發日。",
+    eyebrow: "FUNGO365 · ABOUT",
+    h1: "關於 FunGo365",
+    sections: [
+      ["這站是做什麼的", [
+        "FunGo365 是 2027 年的日韓旅期指數。台灣人去日本、韓國自由行，最怕兩件事：撞到當地連假，人擠人又排隊；房價被旺季抬上去，同樣的房間貴一倍。",
+        "我們把東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山 8 個城市、2027 年 12 個月的旅期攤開成月曆：哪幾天撞台灣連假、哪幾天撞日韓當地連假、房價大概是平季的幾倍、機票加住宿要抓多少預算。先看完月曆，再決定出發日，順序不要反過來。"
+      ]],
+      ["倍率和預算怎麼算", [
+        "房價倍率是本站模型試算的水位指標：拿平季房價當 1.0，依當地連假、賞櫻、滑雪等旺季因素往上調。它是用來比較「哪一段時間去比較不痛」，不是旅行社報價，也不是即時房價。",
+        "機酒預算同理，是抓一個量級讓你編預算、比方案用的。下訂之前，實際價格一律以訂房與機票平台當下顯示為準——看到比我們估的便宜，就下手，不用等。"
+      ]],
+      ["專欄怎麼寫", [
+        "旅人專欄用旅人的眼睛寫日韓：吃到的、看到的、踩過的雷，每篇都綁月曆數據，告訴你那個時間點到底該不該出發。",
+        "站上的城市圖是插畫，不是實拍照，我們會標清楚，不拿示意圖假裝去過。"
+      ]],
+      ["聯絡我們", [
+        "有問題、發現數據怪怪的、想許願新城市，寫信到 <a class=\"link\" href=\"mailto:mumu9988@muse.ai\">mumu9988@muse.ai</a>，我們看到會回。"
+      ]]
+    ]
+  },
+  {
+    slug: "privacy",
+    title: "隱私政策｜FunGo365",
+    desc: "FunGo365 如何使用 Google Analytics 4、分潤連結如何運作、「我的旅期清單」存在哪裡。本站不要求註冊，不收集姓名電話。",
+    eyebrow: "FUNGO365 · PRIVACY",
+    h1: "隱私政策",
+    sections: [
+      ["流量統計", [
+        "本站使用 Google Analytics 4 統計瀏覽量與熱門頁面，讓我們知道哪些城市、哪些月份有人在查，下一篇文章該寫什麼。GA 會在你的瀏覽器放 cookie 來辨識訪客；不想被統計，可以在瀏覽器封鎖 cookie，或用無痕模式瀏覽，網站功能不受影響。"
+      ]],
+      ["分潤連結", [
+        "站上有 Klook、KKday、TOCOO 租車、eSIM 等分潤連結。你透過這些連結購買門票、行程或租車，本站可能獲得佣金——你的價格不會因此變貴，平台給我們的錢是從它的行銷預算出的。點不點、買不買，完全看你，我們把連結放在那裡當作實用比價入口。"
+      ]],
+      ["我的旅期清單", [
+        "首頁「我的清單」存在你自己瀏覽器的 localStorage 裡，不會上傳到任何伺服器。換一台裝置、或清掉瀏覽器資料，清單就不見了。這是設計如此：我們根本沒有地方存你的資料，也不想存。"
+      ]],
+      ["我們不收集什麼", [
+        "本站不要求註冊，不收集姓名、電話、身分證字號。你寫信給我們時，信箱只用來回信，不會拿去做別的。"
+      ]],
+      ["聯絡我們", [
+        "對隱私或分潤有任何疑問，寫信到 <a class=\"link\" href=\"mailto:mumu9988@muse.ai\">mumu9988@muse.ai</a>。"
+      ]]
+    ]
+  }
+];
+for (const p of STATIC_PAGES) {
+  const pageUrl = `${SITE_URL}/${p.slug}/`;
+  const pageSchema = `<script type="application/ld+json">${JSON.stringify({
+    "@context": "https://schema.org", "@type": "WebPage",
+    "name": p.title, "description": p.desc, "url": pageUrl, "inLanguage": "zh-Hant-TW",
+    "isPartOf": { "@type": "WebSite", "name": "FunGo365", "url": SITE_URL }
+  })}</script>
+  <script type="application/ld+json">${JSON.stringify({
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "首頁", "item": `${SITE_URL}/` },
+      { "@type": "ListItem", "position": 2, "name": p.h1, "item": pageUrl }
+    ]
+  })}</script>`;
+  const html = columnHead(p.title, p.desc, pageUrl, pageSchema, `${SITE_URL}/og-cover.png`, "website") + `
+<body>
+  <div class="wrap">
+    ${siteTopNav("")}
+    <nav class="crumb" aria-label="麵包屑導覽">
+      <a href="/">首頁</a> / <span>${p.h1}</span>
+    </nav>
+    <header style="padding:12px 0 8px;">
+      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />${p.eyebrow}</div>
+      <h1>${p.h1}</h1>
+    </header>
+    <article style="font-size:1rem;max-width:720px;">
+      ${p.sections.map(([h, paras]) => `<section class="sec" aria-label="${h}">
+        <h2>${h}</h2>
+        ${paras.map(t => `<p style="margin:0 0 16px;">${t}</p>`).join("\n        ")}
+      </section>`).join("\n      ")}
+    </article>
+    <footer class="footer">
+      <div><a class="link" href="/column/">旅人專欄</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+      ${FOOTER_CONTACT}
+    </footer>
+  </div>
+  <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
+  <script>var ConverlyCustomData = {channelId: null};</script>
+  <script async defer src="https://cdn.adotone.com/production/adlinks/4ea56ffe4bad67dafd901913775122aea1146c6fa54272db72d29a95b0e9190f.js"></script>
+</body>
+</html>
+`;
+  const outDir = path.resolve(p.slug);
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, "index.html"), html, "utf8");
+  urls.push(pageUrl);
+}
+
+// ============================================================================
+// 3. GENERATE SITEMAP.XML & ROBOTS.TXT
 // ============================================================================
 const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -1492,4 +1613,4 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `;
 fs.writeFileSync(path.resolve("robots.txt"), robots, "utf8");
 
-console.log(`PSEO_BUILD_OK: generated ${hubCount} city hubs + ${count} city-month pages + /2027-holidays/ + ${columnCount} column articles + ${holPageCount} holiday x city pages, sitemap.xml (${urls.length} URLs), robots.txt`);
+console.log(`PSEO_BUILD_OK: generated ${hubCount} city hubs + ${count} city-month pages + /2027-holidays/ + ${columnCount} column articles + ${holPageCount} holiday x city pages + /about/ + /privacy/, sitemap.xml (${urls.length} URLs), robots.txt`);

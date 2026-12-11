@@ -2717,6 +2717,14 @@
         btn.className = `day-cell lvl-${info.level} ${inRange ? "in-range" : ""} ${isEdge ? "is-edge" : ""}`;
         btn.onclick = () => handleDayClick(info.dateStr);
         btn.innerHTML = `<span class="day-num">${d}</span><span class="day-tag">${info.tag}</span>`;
+        // 無障礙標籤：只念 innerHTML 會變成「17 適宜」，聽不出星期、貴不貴、是不是連假。
+        // 等級文案沿用站上既有 lblMap（最佳窗口／季節常態／高峰警戒），不另創一套；
+        // info.tag 若與連假 tag 相同就不重複念，改念連假全名（info.hits[].name）。
+        const lvlLabel = { green: "最佳窗口", yellow: "季節常態", red: "高峰警戒" }[info.level];
+        const tagPart = info.tag && !info.hits.some(h => h.tag === info.tag) ? `，${info.tag}` : "";
+        const hitPart = info.hits.length ? `，${info.hits.map(h => h.name).join("；")}` : "";
+        btn.setAttribute("aria-label",
+          `${state.year}年${state.month + 1}月${d}日，星期${"日一二三四五六"[dt.getDay()]}，${lvlLabel}${tagPart}${hitPart}${inRange ? "，已選取" : ""}`);
         grid.appendChild(btn);
       }
     }

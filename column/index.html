@@ -44,9 +44,11 @@
     h1 { font-family:'Noto Serif TC',serif; font-size:clamp(1.65rem,4vw,2.2rem); margin:0 0 12px; line-height:1.35; letter-spacing:0.04em; }
     h2 { font-family:'Noto Serif TC',serif; font-size:1.2rem; margin:0 0 16px; letter-spacing:0.05em; }
     .meta { font-size:0.82rem; color:var(--ink-48); margin:0 0 24px; }
-    .img-ph { margin:0 0 28px; }
-    .img-ph-box { aspect-ratio:16/9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:var(--std-bg); border:1px dashed rgba(26,26,24,0.32); border-radius:6px; color:var(--ink-72); font-size:0.92rem; }
-    .img-ph-box small { font-size:0.78rem; color:var(--ink-48); }
+    .col-hero { margin:0 0 28px; }
+    .col-hero img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:50% 42%; border-radius:6px; }
+    .col-hero figcaption { font-size:0.78rem; color:var(--ink-48); margin-top:8px; line-height:1.6; }
+    .col-thumb { width:112px; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:50% 42%; border-radius:6px; flex:none; }
+    @media (max-width:640px) { .col-thumb { width:84px; } }
 
     .site-nav { display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid rgba(26,26,24,0.12); padding:10px 0; overflow-x:auto; scrollbar-width:none; }
     .site-nav::-webkit-scrollbar { display:none; }
@@ -57,7 +59,6 @@
     .aff-list a { display:inline-flex; align-items:center; min-height:44px; color:#1A1A18; text-decoration:underline; text-underline-offset:4px; font-size:0.88rem; }
     .aff-list a:hover { opacity:0.72; }
     .aff-disc { font-size:0.74rem; color:rgba(26,26,24,0.48); margin:0 0 18px; line-height:1.65; }
-    .img-ph figcaption { font-size:0.78rem; color:var(--ink-48); margin-top:8px; line-height:1.6; }
     .data-row { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--ink-14); font-size:0.9rem; }
     .data-row:first-of-type { border-top:1px solid var(--ink-14); }
     .data-row span:first-child { font-weight:700; white-space:nowrap; }
@@ -68,7 +69,7 @@
     .col-list { list-style:none; margin:0; padding:0; }
     .col-list li { border-bottom:1px solid var(--ink-14); }
     .col-list li:first-child { border-top:1px solid var(--ink-14); }
-    .col-row { display:flex; gap:16px; align-items:baseline; padding:20px 0; text-decoration:none; color:inherit; min-height:44px; }
+    .col-row { display:flex; gap:16px; align-items:center; padding:20px 0; text-decoration:none; color:inherit; min-height:44px; }
     .col-num { font-family:'DM Mono',monospace; font-size:0.85rem; color:var(--ink-48); }
     .col-main strong { display:block; font-size:1.05rem; line-height:1.5; margin-bottom:4px; }
     .col-main .col-sum { display:block; font-size:0.88rem; color:var(--ink-72); line-height:1.7; }
@@ -98,12 +99,13 @@
     <header style="padding:12px 0 24px;">
       <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · TRAVEL COLUMN</div>
       <h1>旅人專欄</h1>
-      <p style="color:var(--ink-72);font-size:0.94rem;margin:0;max-width:680px;">旅人寫日韓，每篇綁月曆數據，告訴你該不該出發。共 10 篇。</p>
+      <p style="color:var(--ink-72);font-size:0.94rem;margin:0;max-width:680px;">旅人寫日韓，每篇綁月曆數據，告訴你該不該出發。共 11 篇。</p>
     </header>
     <ul class="col-list">
       
       <li>
         <a class="col-row" href="/column/golden-week-2027/">
+          <img class="col-thumb" src="/assets/city-tokyo.webp" alt="東京城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">01</span>
           <span class="col-main">
             <strong>黃金週撞期：台灣勞動連假 4/30–5/2，正撞日本黃金週核心段</strong>
@@ -114,6 +116,7 @@
       </li>
       <li>
         <a class="col-row" href="/column/fukuoka-winter/">
+          <img class="col-thumb" src="/assets/city-fukuoka.webp" alt="福岡城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">02</span>
           <span class="col-main">
             <strong>最便宜窗口：福岡 1–2 月住宿 1.0 倍，全站最甜的冬天</strong>
@@ -124,6 +127,7 @@
       </li>
       <li>
         <a class="col-row" href="/column/sakura-countdown/">
+          <img class="col-thumb" src="/assets/city-kyoto.webp" alt="京都城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">03</span>
           <span class="col-main">
             <strong>櫻花季倒數：福岡三月底最早滿開，東京接棒的時間差怎麼用</strong>
@@ -134,6 +138,7 @@
       </li>
       <li>
         <a class="col-row" href="/column/kiyosumi-shirakawa/">
+          <img class="col-thumb" src="/assets/city-tokyo.webp" alt="東京城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">04</span>
           <span class="col-main">
             <strong>東京下町：清澄白河，我在咖啡街躲開人潮的那個下午</strong>
@@ -144,6 +149,7 @@
       </li>
       <li>
         <a class="col-row" href="/column/okinawa-december/">
+          <img class="col-thumb" src="/assets/city-okinawa.webp" alt="沖繩城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">05</span>
           <span class="col-main">
             <strong>週末快閃：沖繩 12 月，90 分鐘直飛的暖冬海島</strong>
@@ -154,6 +160,7 @@
       </li>
       <li>
         <a class="col-row" href="/column/korea-new-year/">
+          <img class="col-thumb" src="/assets/city-seoul.webp" alt="首爾城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">06</span>
           <span class="col-main">
             <strong>春節撞期：台灣春節 7 日幾乎整段疊上韓國春節 2/6–2/9</strong>
@@ -164,6 +171,7 @@
       </li>
       <li>
         <a class="col-row" href="/column/osaka-february/">
+          <img class="col-thumb" src="/assets/city-osaka.webp" alt="大阪城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">07</span>
           <span class="col-main">
             <strong>最便宜窗口：大阪 2 月 1.0 倍，全年旅宿價格低點</strong>
@@ -174,6 +182,7 @@
       </li>
       <li>
         <a class="col-row" href="/column/hokkaido-snow/">
+          <img class="col-thumb" src="/assets/city-hokkaido.webp" alt="北海道城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">08</span>
           <span class="col-main">
             <strong>雪季倒數：北海道 2 月雪祭 2.0 倍最貴，3 月春雪 1.3 倍才是聰明選擇</strong>
@@ -184,6 +193,7 @@
       </li>
       <li>
         <a class="col-row" href="/column/iksun-dong/">
+          <img class="col-thumb" src="/assets/city-seoul.webp" alt="首爾城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">09</span>
           <span class="col-main">
             <strong>首爾必去：益善洞韓屋街，早上 9 點前與下午是兩個地方</strong>
@@ -194,6 +204,7 @@
       </li>
       <li>
         <a class="col-row" href="/column/seoul-october/">
+          <img class="col-thumb" src="/assets/city-seoul.webp" alt="首爾城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">10</span>
           <span class="col-main">
             <strong>週末快閃：首爾 10 月，全年最晴朗乾爽的週末</strong>
@@ -202,10 +213,21 @@
           </span>
         </a>
       </li>
+      <li>
+        <a class="col-row" href="/column/golden-week-guide/">
+          <img class="col-thumb" src="/assets/city-tokyo.webp" alt="東京城市插畫" width="112" height="63" loading="lazy" />
+          <span class="col-num">11</span>
+          <span class="col-main">
+            <strong>2027 黃金週完全避雷指南：台灣勞動連假正撞日本黃金週，8 城房價漲幅與 5/6 後便宜窗口全對照</strong>
+            <span class="col-sum">我在上野車站的月台上被一個行李箱撞了一下膝蓋，抬頭一看，整個月台全是拖著行李箱的人。</span>
+            <span class="col-tag">感覺型 · 約 4928 字 · 2026-12-10</span>
+          </span>
+        </a>
+      </li>
     </ul>
     <footer class="footer">
       <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
-      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
+      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a> · <a class="link" href="/about/">關於 FunGo365</a> · <a class="link" href="/privacy/">隱私政策</a></div>
     </footer>
   </div>
   <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
