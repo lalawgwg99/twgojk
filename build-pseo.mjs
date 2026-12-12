@@ -773,8 +773,22 @@ const COLUMN_COVER_CITY = {
   "hokkaido-snow": "hokkaido",
   "iksun-dong": "seoul",
   "seoul-october": "seoul",
-  "golden-week-guide": "tokyo"
+  "golden-week-guide": "tokyo",
+  "qingming-9-days": "kyoto",
+  "busan-winter": "busan",
+  "hokkaido-june": "hokkaido",
+  "ohara-sanzenin": "kyoto",
+  "fukuoka-october": "fukuoka"
 };
+// 各篇發布日（未列者用 COLUMN_PUBLISH_DATE）
+const COLUMN_PUBLISH_DATES = {
+  "qingming-9-days": "2026-12-12",
+  "busan-winter": "2026-12-12",
+  "hokkaido-june": "2026-12-12",
+  "ohara-sanzenin": "2026-12-12",
+  "fukuoka-october": "2026-12-12"
+};
+const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 const columnCoverCity = slug => COLUMN_COVER_CITY[slug] || "tokyo";
 const escHtml = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 function columnSlug(file) {
@@ -906,7 +920,7 @@ try {
     const slug = columnSlug(f);
     const firstSentence = (a.bodyParas[0] || "").split("。")[0];
     const summary = (firstSentence ? firstSentence + "。" : a.title).slice(0, 90);
-    return { ...a, slug, num: String(i + 1).padStart(2, "0"), summary, wordCount: a.bodyParas.join("").replace(/\s/g, "").length, coverCity: columnCoverCity(slug), url: `${SITE_URL}/column/${slug}/` };
+    return { ...a, slug, num: String(i + 1).padStart(2, "0"), summary, wordCount: a.bodyParas.join("").replace(/\s/g, "").length, coverCity: columnCoverCity(slug), publishDate: columnPublishDate(slug), url: `${SITE_URL}/column/${slug}/` };
   });
 
   // --- /column/<slug>/ single article pages ---
@@ -918,7 +932,7 @@ try {
       "headline": a.title, "description": a.summary,
       "author": { "@type": "Organization", "name": "FunGo365", "url": SITE_URL },
       "publisher": { "@type": "Organization", "name": "FunGo365", "url": SITE_URL, "logo": { "@type": "ImageObject", "url": `${SITE_URL}/icon-512.png` } },
-      "datePublished": COLUMN_PUBLISH_DATE, "dateModified": COLUMN_PUBLISH_DATE,
+      "datePublished": a.publishDate, "dateModified": a.publishDate,
       "mainEntityOfPage": a.url, "inLanguage": "zh-Hant-TW", "image": `${SITE_URL}/assets/og-${a.coverCity}.jpg`
     };
     const crumbJson = {
@@ -942,7 +956,7 @@ try {
     <header style="padding:12px 0 8px;">
       <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · TRAVEL COLUMN · ${escHtml(a.angle)}</div>
       <h1>${escHtml(a.title)}</h1>
-      <p class="meta">發布 ${COLUMN_PUBLISH_DATE} · 約 ${a.wordCount} 字 · 關鍵字：${escHtml(a.keywords)}</p>
+      <p class="meta">發布 ${a.publishDate} · 約 ${a.wordCount} 字 · 關鍵字：${escHtml(a.keywords)}</p>
       <figure class="col-hero">
         <img src="/assets/city-${a.coverCity}.webp" alt="${CITIES[a.coverCity].name}城市插畫" width="1200" height="1591" loading="eager" fetchpriority="high" />
         <figcaption>${CITIES[a.coverCity].name}城市插畫</figcaption>
@@ -1016,7 +1030,7 @@ try {
           <span class="col-main">
             <strong>${escHtml(a.title)}</strong>
             <span class="col-sum">${escHtml(a.summary)}</span>
-            <span class="col-tag">${escHtml(a.angle)} · 約 ${a.wordCount} 字 · ${COLUMN_PUBLISH_DATE}</span>
+            <span class="col-tag">${escHtml(a.angle)} · 約 ${a.wordCount} 字 · ${a.publishDate}</span>
           </span>
         </a>
       </li>`).join("")}
