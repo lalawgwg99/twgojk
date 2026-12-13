@@ -778,7 +778,12 @@ const COLUMN_COVER_CITY = {
   "busan-winter": "busan",
   "hokkaido-june": "hokkaido",
   "ohara-sanzenin": "kyoto",
-  "fukuoka-october": "fukuoka"
+  "fukuoka-october": "fukuoka",
+  "dragon-boat-june": "hokkaido",
+  "tokyo-june": "tokyo",
+  "hokkaido-lavender": "hokkaido",
+  "osaka-castle": "osaka",
+  "kyoto-october": "kyoto"
 };
 // 各篇發布日（未列者用 COLUMN_PUBLISH_DATE）
 const COLUMN_PUBLISH_DATES = {
@@ -786,7 +791,12 @@ const COLUMN_PUBLISH_DATES = {
   "busan-winter": "2026-12-12",
   "hokkaido-june": "2026-12-12",
   "ohara-sanzenin": "2026-12-12",
-  "fukuoka-october": "2026-12-12"
+  "fukuoka-october": "2026-12-12",
+  "dragon-boat-june": "2026-12-13",
+  "tokyo-june": "2026-12-13",
+  "hokkaido-lavender": "2026-12-13",
+  "osaka-castle": "2026-12-13",
+  "kyoto-october": "2026-12-13"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 const columnCoverCity = slug => COLUMN_COVER_CITY[slug] || "tokyo";
