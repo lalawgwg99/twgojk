@@ -2800,6 +2800,36 @@
       if (img.complete && img.naturalWidth > 0) img.style.opacity = "0.78";
       document.getElementById("bannerEn").textContent = city.en;
 
+      // Magazine cover sync（V2 首屏：跟著城市與選取區間走）
+      const coverImg = document.getElementById("coverImg");
+      if (coverImg) {
+        coverImg.alt = `${city.name}城市實景`;
+        coverImg.srcset = `${city.photo640} 640w, ${city.photo} 1200w`;
+        coverImg.src = city.photo;
+        const mNames = ["一","二","三","四","五","六","七","八","九","十","十一","十二"];
+        const mNum = Number(state.startStr.slice(5, 7));
+        const seal = document.getElementById("coverSeal");
+        const title = document.getElementById("coverTitle");
+        if (r.level === "red") {
+          seal.textContent = "高峰警戒";
+          title.innerHTML = `${city.name}，<br />${mNames[mNum - 1]}月先避開`;
+        } else if (r.level === "yellow") {
+          seal.textContent = "季節常態";
+          title.innerHTML = `${city.name}，<br />${mNames[mNum - 1]}月平季水位`;
+        } else {
+          seal.textContent = "最佳窗口";
+          title.innerHTML = `${city.name}，<br />${mNames[mNum - 1]}月去最划算`;
+        }
+        document.getElementById("coverKicker").textContent =
+          `${city.en.toUpperCase()} · ${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}`;
+        document.getElementById("coverLede").textContent = r.allHits.length
+          ? `這段撞上${r.allHits.map(h => h.name).join("、")}，${r.dayInfos.length}天${r.nights}夜，${r.mid.low}–${r.mid.high}°C，降雨機率 ${r.mid.rainPct}%。`
+          : `避開當地連假，房價還在平季水位。${r.dayInfos.length}天${r.nights}夜，${r.mid.low}–${r.mid.high}°C，降雨機率 ${r.mid.rainPct}%。`;
+        document.getElementById("coverStatPrice").textContent = `${r.avgPrice}×`;
+        document.getElementById("coverStatRain").textContent = `${r.mid.rainPct}%`;
+        document.getElementById("coverStatDays").textContent = `${r.dayInfos.length}天`;
+      }
+
       const rangeText = state.startStr === state.endStr
         ? `${city.name}・${state.startStr.replaceAll("-", "/")}`
         : `${city.name}・${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}（${r.dayInfos.length}天${r.nights}夜）`;

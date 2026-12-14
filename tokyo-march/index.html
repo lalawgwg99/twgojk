@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/assets/app.8014e1b5.css" />
+  <link rel="stylesheet" href="/assets/app.04253ae6.css" />
   <!-- Travelpayouts Drive 追蹤碼（Project 612675） -->
   <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
     (function () {
@@ -38,13 +38,31 @@
 </head>
 <body>
 
+  <!-- MAGAZINE COVER（V2 定案 2026-12-14）：答案當主角，城市圖滿版 -->
+  <section class="cover" aria-label="最佳出發窗口">
+    <img id="coverImg" src="/assets/cities/tokyo-1200.webp" srcset="/assets/cities/tokyo-640.webp 640w, /assets/cities/tokyo-1200.webp 1200w" sizes="100vw" alt="東京城市實景" fetchpriority="high" />
+    <div class="cover-mast">
+      <span class="cover-brand"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FunGo365　日韓旅期指數</span>
+      <nav class="cover-nav" aria-label="主要導覽">
+        <a href="#sec-calendar">選日期</a><a href="#sec-compare">8 城對照</a><a href="#sec-column">旅人專欄</a><a href="/2027-holidays/">2027 連假</a>
+      </nav>
+    </div>
+    <div class="cover-seal" id="coverSeal">最佳窗口</div>
+    <div class="cover-txt">
+      <p class="cover-kicker" id="coverKicker">TOKYO · 1/17 – 1/21</p>
+      <h1 class="cover-title" id="coverTitle">東京，<br />一月去最划算</h1>
+    </div>
+  </section>
+
   <div class="wrap">
-    <!-- EDITORIAL HEADER -->
-    <header class="header">
-      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · EAST ASIA TRAVEL TIMING INDEX</div>
-      <h1 class="title">日韓旅期指數</h1>
-      <p class="subtitle">避開當地連假與旺季溢價，一眼鎖定最佳出發窗口</p>
-    </header>
+    <div class="cover-meta">
+      <p class="cover-lede" id="coverLede">避開當地連假與旺季溢價，一眼鎖定最佳出發窗口。</p>
+      <div class="cover-stats">
+        <div><div class="cover-stat-n" id="coverStatPrice">1.1×</div><div class="cover-stat-l">住宿倍率</div></div>
+        <div><div class="cover-stat-n" id="coverStatRain">14%</div><div class="cover-stat-l">降雨機率</div></div>
+        <div><div class="cover-stat-n" id="coverStatDays">5天</div><div class="cover-stat-l">建議天數</div></div>
+      </div>
+    </div>
 
     <!-- CATEGORY NAV：長頁一點就跳，不用一直滑 -->
     <nav class="cat-nav" id="catNav" aria-label="頁面分類導覽">
@@ -323,7 +341,7 @@
   </div>
 
   <script>window.__DEFAULT_CITY__="tokyo";window.__DEFAULT_YEAR__=2027;window.__DEFAULT_MONTH__=2;</script>
-  <script src="/assets/app.b87d97cb.js" defer></script>
+  <script src="/assets/app.b823cf67.js" defer></script>
 
   
   <article class="wrap" style="padding:0 22px 56px;font-size:0.84rem;color:rgba(26,26,24,0.72);line-height:1.85;">
