@@ -788,7 +788,11 @@ const COLUMN_COVER_CITY = {
   "okinawa-whale": "okinawa",
   "kyoto-maple": "kyoto",
   "itoshima-coast": "fukuoka",
-  "busan-october": "busan"
+  "busan-october": "busan",
+  "fukuoka-228": "fukuoka",
+  "tokyo-december-lights": "tokyo",
+  "gamcheon-village": "busan",
+  "hokkaido-november": "hokkaido"
 };
 // 各篇發布日（未列者用 COLUMN_PUBLISH_DATE）
 const COLUMN_PUBLISH_DATES = {
@@ -806,7 +810,11 @@ const COLUMN_PUBLISH_DATES = {
   "okinawa-whale": "2026-12-14",
   "kyoto-maple": "2026-12-14",
   "itoshima-coast": "2026-12-14",
-  "busan-october": "2026-12-14"
+  "busan-october": "2026-12-14",
+  "fukuoka-228": "2026-12-15",
+  "tokyo-december-lights": "2026-12-15",
+  "gamcheon-village": "2026-12-15",
+  "hokkaido-november": "2026-12-15"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 const columnCoverCity = slug => COLUMN_COVER_CITY[slug] || "tokyo";
