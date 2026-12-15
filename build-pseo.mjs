@@ -642,6 +642,17 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     .cta-btn { display:inline-flex; align-items:center; min-height:44px; padding:0 22px; background:var(--ink); color:var(--surface); text-decoration:none; border-radius:4px; font-size:0.88rem; letter-spacing:0.06em; }
     .cta-btn:hover { opacity:0.86; }
     .sec { padding:32px 0 8px; border-bottom:1px solid var(--ink-14); }
+    .rate-def { font-size:0.9rem; color:var(--ink-72); margin:0 0 4px; }
+    .rate-legend { font-size:0.82rem; color:var(--ink-48); margin:0 0 12px; }
+    .rate-legend .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin:0 4px 0 10px; vertical-align:baseline; }
+    .rate-legend .dot:first-child { margin-left:0; }
+    .rate-table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 0 8px; }
+    .rate-table { border-collapse:collapse; width:100%; min-width:600px; font-size:14px; }
+    .rate-table th, .rate-table td { padding:8px 6px; text-align:center; border-bottom:1px solid var(--ink-14); font-variant-numeric:tabular-nums; }
+    .rate-table thead th { font-weight:500; color:var(--ink-48); border-top:1px solid var(--ink-14); }
+    .rate-table th.city { text-align:left; font-weight:700; white-space:nowrap; position:sticky; left:0; background:var(--paper); padding-right:14px; }
+    .rate-table td.low { background:var(--opt-bg); color:var(--opt-ink); font-weight:700; }
+    .rate-table td.high { background:var(--peak-bg); color:var(--peak-ink); font-weight:700; }
     h2 { font-family:'Noto Serif TC',serif; font-size:1.2rem; margin:0 0 16px; letter-spacing:0.05em; }
     .top3-list { list-style:none; margin:0 0 24px; padding:0; }
     .top3-list li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px 16px; padding:14px 0; border-bottom:1px solid var(--ink-14); }
@@ -866,6 +877,34 @@ function columnParaToHtml(p) {
   t = t.replace(/https:\/\/fungo365\.com(\/[^\s）)）]*)/g, (m, path) => `<a href="${path}" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">${m}</a>`);
   return `<p style="margin:0 0 16px;">${t}</p>`;
 }
+function renderDataCard(rows) {
+  const isRateRow = r => / 12 月倍率$/.test(r.k) && (r.v.match(/\d+月\s*[\d.]+/g) || []).length === 12;
+  let html = "", i = 0;
+  while (i < rows.length) {
+    if (isRateRow(rows[i])) {
+      const group = [];
+      while (i < rows.length && isRateRow(rows[i])) { group.push(rows[i]); i++; }
+      const trs = group.map(r => {
+        const city = r.k.replace(/ 12 月倍率$/, "");
+        const vals = [...r.v.matchAll(/(\d+)月\s*([\d.]+)/g)].map(m => parseFloat(m[2]));
+        const min = Math.min(...vals);
+        const tds = vals.map(v => `<td class="${v === min ? "low" : v >= 1.9 ? "high" : ""}">${v.toFixed(1)}</td>`).join("");
+        return `<tr><th class="city" scope="row">${escHtml(city)}</th>${tds}</tr>`;
+      }).join("\n        ");
+      html += `<h3 style="font-family:'Noto Serif TC',serif;font-size:1.05rem;margin:8px 0 8px;">全年 12 個月住宿倍率</h3>
+      <p class="rate-legend"><span class="dot" style="background:var(--opt-ink);"></span>該城全年最低<span class="dot" style="background:var(--peak-ink);"></span>1.9 以上，旺季高峰</p>
+      <div class="rate-table-wrap"><table class="rate-table">
+        <thead><tr><th class="city" scope="col">城市</th>${Array.from({length:12},(_,m)=>`<th scope="col">${m+1}月</th>`).join("")}</tr></thead>
+        <tbody>
+        ${trs}
+        </tbody></table></div>\n      `;
+    } else {
+      html += `<div class="data-row"><span>${escHtml(rows[i].k)}</span><span>${escHtml(rows[i].v)}</span></div>\n      `;
+      i++;
+    }
+  }
+  return html;
+}
 const columnHead = (pageTitle, pageDesc, pageUrl, extraSchema, ogImage = `${SITE_URL}/og-cover.png`, ogType = "article") => `<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
@@ -923,6 +962,17 @@ ${TOP_NAV_CSS}
     .data-row span:first-child { font-weight:700; white-space:nowrap; }
     .data-row span:last-child { text-align:right; color:var(--ink-72); }
     .sec { padding:32px 0 8px; border-bottom:1px solid var(--ink-14); }
+    .rate-def { font-size:0.9rem; color:var(--ink-72); margin:0 0 4px; }
+    .rate-legend { font-size:0.82rem; color:var(--ink-48); margin:0 0 12px; }
+    .rate-legend .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin:0 4px 0 10px; vertical-align:baseline; }
+    .rate-legend .dot:first-child { margin-left:0; }
+    .rate-table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 0 8px; }
+    .rate-table { border-collapse:collapse; width:100%; min-width:600px; font-size:14px; }
+    .rate-table th, .rate-table td { padding:8px 6px; text-align:center; border-bottom:1px solid var(--ink-14); font-variant-numeric:tabular-nums; }
+    .rate-table thead th { font-weight:500; color:var(--ink-48); border-top:1px solid var(--ink-14); }
+    .rate-table th.city { text-align:left; font-weight:700; white-space:nowrap; position:sticky; left:0; background:var(--paper); padding-right:14px; }
+    .rate-table td.low { background:var(--opt-bg); color:var(--opt-ink); font-weight:700; }
+    .rate-table td.high { background:var(--peak-bg); color:var(--peak-ink); font-weight:700; }
     .cta-btn { display:inline-flex; align-items:center; min-height:44px; padding:0 22px; background:var(--ink); color:var(--surface); text-decoration:none; border-radius:4px; font-size:0.88rem; letter-spacing:0.06em; }
     .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
     .col-list { list-style:none; margin:0; padding:0; }
@@ -1000,7 +1050,8 @@ try {
     </article>
     <section class="sec" aria-label="旅期數據卡">
       <h2>旅期數據卡</h2>
-      ${a.dataRows.map(r => `<div class="data-row"><span>${escHtml(r.k)}</span><span>${escHtml(r.v)}</span></div>`).join("\n      ")}
+      <p class="rate-def">倍率是跟平季比的住宿價格水位：平季價當 1.0，1.4 就是貴四成，2.0 是兩倍。</p>
+      ${renderDataCard(a.dataRows)}
       <p style="font-size:0.78rem;color:var(--ink-48);margin:16px 0 0;">倍率與試算為 FunGo365 站上月曆數據，非官方報價；花期、營業時間以官方公告為準。</p>
     </section>
     <section class="sec" aria-label="相關月曆">
@@ -1425,6 +1476,17 @@ const HOLIDAY_COUNTRY = {
     .focus-meta { font-size:0.88rem; color:var(--ink-72); }
     .cta-btn { display:inline-flex; align-items:center; min-height:44px; padding:0 22px; background:var(--ink); color:var(--surface); text-decoration:none; border-radius:4px; font-size:0.88rem; letter-spacing:0.06em; }
     .sec { padding:32px 0 8px; border-bottom:1px solid var(--ink-14); }
+    .rate-def { font-size:0.9rem; color:var(--ink-72); margin:0 0 4px; }
+    .rate-legend { font-size:0.82rem; color:var(--ink-48); margin:0 0 12px; }
+    .rate-legend .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin:0 4px 0 10px; vertical-align:baseline; }
+    .rate-legend .dot:first-child { margin-left:0; }
+    .rate-table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 0 8px; }
+    .rate-table { border-collapse:collapse; width:100%; min-width:600px; font-size:14px; }
+    .rate-table th, .rate-table td { padding:8px 6px; text-align:center; border-bottom:1px solid var(--ink-14); font-variant-numeric:tabular-nums; }
+    .rate-table thead th { font-weight:500; color:var(--ink-48); border-top:1px solid var(--ink-14); }
+    .rate-table th.city { text-align:left; font-weight:700; white-space:nowrap; position:sticky; left:0; background:var(--paper); padding-right:14px; }
+    .rate-table td.low { background:var(--opt-bg); color:var(--opt-ink); font-weight:700; }
+    .rate-table td.high { background:var(--peak-bg); color:var(--peak-ink); font-weight:700; }
     h2 { font-family:'Noto Serif TC',serif; font-size:1.2rem; margin:0 0 16px; letter-spacing:0.05em; }
     p { margin:0 0 14px; font-size:0.92rem; }
     table { width:100%; border-collapse:collapse; text-align:left; font-size:0.88rem; margin-bottom:24px; }
