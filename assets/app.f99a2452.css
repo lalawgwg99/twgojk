@@ -967,6 +967,12 @@
     .cover-stats { display: flex; gap: 40px; margin-top: 26px; }
     .cover-stat-n { font-family: 'Noto Serif TC', serif; font-size: 40px; font-weight: 700; color: var(--opt-ink); line-height: 1.1; }
     .cover-stat-l { font-size: 14px; color: var(--ink-48); margin-top: 4px; }
+    /* 首屏引導列：收藏 → PK，文字式不加框 */
+    .cover-guide { display: flex; flex-wrap: wrap; gap: 4px 40px; margin-top: 20px; padding-top: 8px; border-top: 1px solid var(--ink-12); }
+    .cover-guide-btn { background: none; border: none; padding: 0 2px; min-height: 44px; font-size: 16px; font-weight: 700; color: var(--ink); cursor: pointer; font-family: inherit; }
+    .cover-guide-btn:hover { color: #9E382A; }
+    .cover-guide-btn.is-saved { color: var(--opt-ink); }
+    .cover-guide-pk { color: #9E382A; }
 
     /* 去膠囊框：導覽與城市改文字＋朱紅底線/印點，字級 ≥15px */
     .cat-nav { gap: 4px 26px; padding-top: 6px; padding-bottom: 6px; }
@@ -994,5 +1000,6 @@
       .cover-lede { font-size: 19px; }
       .cover-stats { margin-top: 2px; gap: 60px; }
       .cover-stat-n { font-size: 56px; }
+      .cover-guide { grid-column: 1 / -1; margin-top: 6px; }
       .cat-nav { justify-content: flex-start; }
     }

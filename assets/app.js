@@ -2828,6 +2828,7 @@
         document.getElementById("coverStatPrice").textContent = `${r.avgPrice}×`;
         document.getElementById("coverStatRain").textContent = `${r.mid.rainPct}%`;
         document.getElementById("coverStatDays").textContent = `${r.dayInfos.length}天`;
+        syncCoverGuide();
       }
 
       const rangeText = state.startStr === state.endStr
@@ -3081,7 +3082,32 @@
     function removeFav(id) {
       saveFavs(loadFavs().filter(f => f.id !== id));
       renderFavs();
+      syncCoverGuide();
       showMsg("已從清單移除。", 2000);
+    }
+    // 首屏引導列：收藏目前窗口 / 鎖定為方案 A 再選一組 PK（接既有邏輯，不另做一套）
+    function syncCoverGuide() {
+      const btn = document.getElementById("coverFavBtn");
+      if (!btn) return;
+      const key = `${state.cityId}|${state.startStr}|${state.endStr}`;
+      const saved = loadFavs().some(f => `${f.cityId}|${f.startStr}|${f.endStr}` === key);
+      btn.textContent = saved ? "✓ 已收藏，去看我的清單" : "＋ 收藏這個窗口";
+      btn.classList.toggle("is-saved", saved);
+    }
+    function coverFav() {
+      const key = `${state.cityId}|${state.startStr}|${state.endStr}`;
+      if (loadFavs().some(f => `${f.cityId}|${f.startStr}|${f.endStr}` === key)) {
+        document.getElementById("sec-fav").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      trackEvent("fav_add", { city: state.cityId, placement: "cover" });
+      addCurrentFav();
+      syncCoverGuide();
+    }
+    function coverPkGuide() {
+      trackEvent("click_pk_guide", { city: state.cityId });
+      pinAsPlanA();
+      document.getElementById("sec-calendar").scrollIntoView({ behavior: "smooth" });
     }
     function applyFav(id) {
       const f = loadFavs().find(x => x.id === id);
