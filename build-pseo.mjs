@@ -81,7 +81,7 @@ const TOP_NAV_CSS = `
 
 function siteTopNav(activeKey) {
   const items = [
-    ["home", "/", "旅期月曆"],
+    ["home", "/", "挑日期"],
     ["holidays", "/2027-holidays/", "2027 連假總表"],
     ["column", "/column/", "旅人專欄"],
     ["card", "/tools/overseas-card-calculator/", "刷卡試算"]
@@ -120,16 +120,16 @@ function affiliateTextStrip(cityId, placement) {
     `<a href="${klookTour}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'${city.id}',placement:'${placement}_tour'})">Klook ${city.name}一日遊 →</a>`,
     `<a href="${kkdayUrl}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_kkday',{city:'${city.id}',placement:'${placement}'})">KKday ${countryLabel}行程 →</a>`,
     !isKR ? `<a href="${LINKS.tocoo}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_tocoo',{city:'${city.id}',placement:'${placement}'})">日本自駕租車比價（TOCOO）→</a>` : "",
-    `<a href="${esimUrl}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_esim',{city:'${city.id}',placement:'${placement}'})">${countryLabel}高速 eSIM（Klook）→</a>`,
+    `<a href="${esimUrl}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_esim',{city:'${city.id}',placement:'${placement}'})">${countryLabel}上網 eSIM（Klook）→</a>`,
     `<a href="${sim6Url}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_esim6',{city:'${city.id}',placement:'${placement}'})">eSIM 比價（六仔電訊）→</a>`
   ].filter(Boolean).join("\n        ");
 
-  return `<section class="sec" aria-label="出發前實用比價">
-      <h2>${city.name}出發前實用比價</h2>
+  return `<section class="sec" aria-label="出發前先比價">
+      <h2>去${city.name}之前，先比價看看</h2>
       <div class="aff-list">
         ${linksHtml}
       </div>
-      <p class="aff-disc">本站部分連結為分潤連結，透過連結購票或租車，本站可能獲得佣金，不影響你的價格。</p>
+      <p class="aff-disc">先說清楚：下面有些是分潤連結。你點了買票或租車，我們可能拿到一點佣金，你的價錢不會變貴。</p>
     </section>`;
 }
 
@@ -179,12 +179,12 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     const guide = (MONTH_GUIDES[cityId] && MONTH_GUIDES[cityId][mIdx]) || SEASON_GUIDES[cityId][sk];
     const monthHolidays = getHolidaysForMonth(city.country, TARGET_YEAR, mIdx);
 
-    const pageTitle = `${TARGET_YEAR} ${city.name} ${mNum} 月旅遊避雷日曆｜連假、房價水位、必遊景點與 3 日行程｜FunGo365`;
-    const pageDesc = `${TARGET_YEAR} 年 ${mNum} 月去${city.name}會撞連假或買貴嗎？平均氣溫 ${low}–${high}°C、降雨率 ${rainPct}%、基準住宿約平季 ${basePrice} 倍。附當季必遊景點、3 日行程與機酒預算試算。`;
+    const pageTitle = `${TARGET_YEAR} ${city.name} ${mNum} 月旅遊避雷日曆｜會不會撞連假、房價幾倍、景點與 3 日行程｜FunGo365`;
+    const pageDesc = `${TARGET_YEAR} 年 ${mNum} 月去${city.name}會撞連假或買貴嗎？平均氣溫 ${low}–${high}°C、下雨機率 ${rainPct}%、住宿約平常價錢的 ${basePrice} 倍（平季就是不旺不淡的平常時候，價錢當 1.0）。還有這個季節好玩的景點、3 天怎麼玩、機票加住宿大概抓多少。`;
 
     const holidaySummary = monthHolidays.length
       ? monthHolidays.map(h => `${h.range} ${h.name}`).join("；")
-      : `本月份沒有重疊大型${countryLabel}或台灣國定連假，旅遊步調與房價相對平穩。`;
+      : `這個月沒有碰上${countryLabel}或台灣的大連假，人不會特別多，房價也比較穩。`;
 
     const faqJson = {
       "@context": "https://schema.org",
@@ -197,13 +197,13 @@ for (const [cityId, city] of Object.entries(CITIES)) {
         },
         {
           "@type": "Question",
-          "name": `${city.name} ${mNum} 月天氣與穿衣怎麼準備？`,
-          "acceptedAnswer": { "@type": "Answer", "text": `${city.name} ${mNum} 月平均氣溫 ${low}–${high}°C，降雨機率約 ${rainPct}%，建議準備「${wear}」。` }
+          "name": `${city.name} ${mNum} 月天氣怎樣？衣服怎麼帶？`,
+          "acceptedAnswer": { "@type": "Answer", "text": `${city.name} ${mNum} 月平均氣溫 ${low}–${high}°C，下雨機率約 ${rainPct}%，衣服這樣帶就好：「${wear}」。` }
         },
         {
           "@type": "Question",
-          "name": `${city.name} ${mNum} 月有哪些必遊景點與限定看點？`,
-          "acceptedAnswer": { "@type": "Answer", "text": `當季看點包含：${bonus}。推薦必訪：${guide.spots.map(s => s[0]).join("、")}。${guide.note ? ` ${guide.note}` : ""}` }
+          "name": `${city.name} ${mNum} 月有什麼好玩的？這個月限定的呢？`,
+          "acceptedAnswer": { "@type": "Answer", "text": `這個月限定的有：${bonus}。我會去這幾個：${guide.spots.map(s => s[0]).join("、")}。${guide.note ? ` ${guide.note}` : ""}` }
         }
       ]
     };
@@ -213,7 +213,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       "@type": "BreadcrumbList",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "首頁", "item": `${SITE_URL}/` },
-        { "@type": "ListItem", "position": 2, "name": `${city.name} ${TARGET_YEAR} 全年旅期`, "item": `${SITE_URL}/${cityId}/` },
+        { "@type": "ListItem", "position": 2, "name": `${city.name} ${TARGET_YEAR} 全年怎麼挑`, "item": `${SITE_URL}/${cityId}/` },
         { "@type": "ListItem", "position": 3, "name": `${city.name} ${mNum} 月`, "item": pageUrl }
       ]
     };
@@ -233,23 +233,23 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     const seoContent = `
   <article class="wrap" style="padding:0 22px 56px;font-size:0.84rem;color:rgba(26,26,24,0.72);line-height:1.85;">
     <div style="border-top:1px solid rgba(26,26,24,0.12);padding-top:32px;max-width:860px;margin:0 auto;">
-      <h2 class="font-serif" style="font-size:1.15rem;color:#1A1A18;margin:0 0 12px;">${TARGET_YEAR} 年 ${mNum} 月${city.name}旅遊完整避雷與行程摘要</h2>
-      <p style="margin:0 0 14px;">計畫在 <strong>${TARGET_YEAR} 年 ${mNum} 月</strong>前往${countryLabel}${city.name}自由行？本月歷史平均氣溫為 <strong>${low}–${high}°C</strong>（著裝建議：${wear}），降雨機率約 <strong>${rainPct}%</strong>，基準住宿水位約為平季 <strong>${basePrice} 倍</strong>。當季限定看點：<strong>${bonus}</strong>。</p>
-      <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">一、${TARGET_YEAR} 年 ${mNum} 月台／${countryLabel}連假提醒</h3>
+      <h2 class="font-serif" style="font-size:1.15rem;color:#1A1A18;margin:0 0 12px;">${TARGET_YEAR} 年 ${mNum} 月去${city.name}，先看這幾件事</h2>
+      <p style="margin:0 0 14px;">打算 <strong>${TARGET_YEAR} 年 ${mNum} 月</strong>去${countryLabel}${city.name}玩？先講重點：平均氣溫 <strong>${low}–${high}°C</strong>，衣服這樣帶：${wear}。下雨機率約 <strong>${rainPct}%</strong>，住宿大概是平常價錢的 <strong>${basePrice} 倍</strong>（平季就是不旺不淡的平常時候，價錢當 1.0；1.1 就是貴約一成）。這個月限定的：<strong>${bonus}</strong>。</p>
+      <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">一、${TARGET_YEAR} 年 ${mNum} 月，會不會撞上連假？（撞期就是台灣放假、當地也放假，人擠人又貴）</h3>
       <p style="margin:0 0 14px;">${holidaySummary}</p>
-      <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">二、${city.name} ${mNum} 月必追限定與必遊景點</h3>
-      ${guide.note ? `<p style="margin:0 0 10px;"><strong>${mNum} 月提醒：</strong>${guide.note}</p>` : ""}
+      <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">二、${city.name} ${mNum} 月好玩的</h3>
+      ${guide.note ? `<p style="margin:0 0 10px;"><strong>${mNum} 月先提醒你：</strong>${guide.note}</p>` : ""}
       <ul style="margin:0 0 14px;padding-left:20px;">
         ${guide.highlights.map(([k, v]) => `<li><strong>${k}</strong>：${v}</li>`).join("\n        ")}
-        ${guide.spots.map(([k, v]) => `<li><strong>必遊地標｜${k}</strong>：${v}</li>`).join("\n        ")}
+        ${guide.spots.map(([k, v]) => `<li><strong>值得去｜${k}</strong>：${v}</li>`).join("\n        ")}
       </ul>
-      <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">三、${city.name} ${mNum} 月建議 3 日行程節奏</h3>
+      <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">三、${city.name} ${mNum} 月，3 天這樣玩剛好</h3>
       <ul style="margin:0 0 20px;padding-left:20px;">
         ${guide.itinerary.map(([d, v]) => `<li><strong>${d}</strong>：${v}</li>`).join("\n        ")}
       </ul>
       <div style="padding-top:16px;border-top:1px dashed rgba(26,26,24,0.14);font-size:0.8rem;">
-        <div style="margin-bottom:8px;"><strong>${city.name}全年指南：</strong><a href="/${cityId}/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">${city.name}全年總覽</a> · ${monthLinks}</div>
-        <div><strong>${mNum} 月其他日韓城市：</strong>${otherCityLinks} · <a href="/2027-holidays/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">2027連假總表</a> · <a href="/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">返回首頁</a></div>
+        <div style="margin-bottom:8px;"><strong>${city.name}其他月份：</strong><a href="/${cityId}/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">${city.name}全年怎麼挑</a> · ${monthLinks}</div>
+        <div><strong>同一個月，其他城市：</strong>${otherCityLinks} · <a href="/2027-holidays/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">2027連假總表</a> · <a href="/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">回首頁</a></div>
       </div>
     </div>
   </article>`;
@@ -285,28 +285,28 @@ for (const [cityId, city] of Object.entries(CITIES)) {
 // ============================================================================
 const holidaysPageUrl = `${SITE_URL}/2027-holidays/`;
 const twRows = [
-  ["元旦跨年", "1/1（五）– 1/3（日）", "3 日", "重疊日本新年假期（多數個人店休）", "red", "/?city=tokyo&start=2027-01-01&end=2027-01-03"],
-  ["農曆春節", "2/4（四）– 2/10（三）", "7 日（請2休11）", "撞韓國春節 2/6–2/9（多店休）；日本平穩但機票貴", "red", "/?city=tokyo&start=2027-02-04&end=2027-02-10"],
-  ["228 和平紀念日", "2/27（六）– 3/1（一）", "3 日", "避開日韓大連假，九州／關西賞梅高 CP", "green", "/?city=fukuoka&start=2027-02-27&end=2027-03-01"],
-  ["兒童與清明節", "4/3（六）– 4/6（二）", "4 日（請3休9）", "正逢日韓櫻花高峰，首爾性價比優於京都", "yellow", "/?city=seoul&start=2027-04-03&end=2027-04-07"],
-  ["勞動節連假", "4/30（五）– 5/2（日）", "3 日", "正面撞擊日本黃金週（4/29–5/5），極度不建議飛日本", "red", "/?city=tokyo&start=2027-04-30&end=2027-05-02"],
-  ["端午節（週三）", "6/9（三）", "1 日（請2休5）", "避開所有日韓連假；北海道 6 月無梅雨季首選", "green", "/?city=hokkaido&start=2027-06-05&end=2027-06-09"],
-  ["中秋節（週三）", "9/15（三）", "1 日（請2休5）", "正面撞擊韓國中秋（9/14–9/16，多店休）；飛日本較穩", "red", "/?city=seoul&start=2027-09-14&end=2027-09-16"],
-  ["國慶日連假", "10/9（六）– 10/11（一）", "3 日", "撞日本體育日三連休（10/9–10/11），建議提早鎖房", "yellow", "/?city=osaka&start=2027-10-09&end=2027-10-11"],
-  ["光復節連假", "10/23（六）– 10/25（一）", "3 日", "未撞日韓連假！北海道／首爾秋楓銀杏神級窗口", "green", "/?city=hokkaido&start=2027-10-23&end=2027-10-25"],
-  ["行憲紀念日", "12/24（五）– 12/26（日）", "3 日", "聖誕點燈高峰但尚未進入日本新年大休，氣氛極佳", "yellow", "/?city=tokyo&start=2027-12-24&end=2027-12-26"]
+  ["元旦跨年", "1/1（五）– 1/3（日）", "3 日", "碰上日本新年，很多小店休息", "red", "/?city=tokyo&start=2027-01-01&end=2027-01-03"],
+  ["農曆春節", "2/4（四）– 2/10（三）", "7 日（請2休11）", "碰上韓國春節 2/6–2/9，很多店休息；去日本還好，就是機票貴", "red", "/?city=tokyo&start=2027-02-04&end=2027-02-10"],
+  ["228 和平紀念日", "2/27（六）– 3/1（一）", "3 日", "沒碰上日韓大連假，去九州、關西看梅花很划算", "green", "/?city=fukuoka&start=2027-02-27&end=2027-03-01"],
+  ["兒童與清明節", "4/3（六）– 4/6（二）", "4 日（請3休9）", "正好櫻花開最滿的時候，看櫻花首爾比京都便宜", "yellow", "/?city=seoul&start=2027-04-03&end=2027-04-07"],
+  ["勞動節連假", "4/30（五）– 5/2（日）", "3 日", "正好撞上日本黃金週（4/29–5/5），這時候別飛日本", "red", "/?city=tokyo&start=2027-04-30&end=2027-05-02"],
+  ["端午節（週三）", "6/9（三）", "1 日（請2休5）", "沒碰上日韓連假；北海道 6 月沒有梅雨，很適合去", "green", "/?city=hokkaido&start=2027-06-05&end=2027-06-09"],
+  ["中秋節（週三）", "9/15（三）", "1 日（請2休5）", "撞上韓國中秋（9/14–9/16），很多店休息；這時候飛日本比較好", "red", "/?city=seoul&start=2027-09-14&end=2027-09-16"],
+  ["國慶日連假", "10/9（六）– 10/11（一）", "3 日", "碰上日本體育日三連休（10/9–10/11），房間要提早訂", "yellow", "/?city=osaka&start=2027-10-09&end=2027-10-11"],
+  ["光復節連假", "10/23（六）– 10/25（一）", "3 日", "沒碰上日韓連假！北海道、首爾看楓葉銀杏，這段時間最棒", "green", "/?city=hokkaido&start=2027-10-23&end=2027-10-25"],
+  ["行憲紀念日", "12/24（五）– 12/26（日）", "3 日", "聖誕點燈最熱鬧，日本還沒開始新年大休息，氣氛很好", "yellow", "/?city=tokyo&start=2027-12-24&end=2027-12-26"]
 ];
 
 const jpRows = [
-  ["新年假期", "1/1 – 1/3", "全國返鄉，1/1–1/2 個人餐飲大量公休"],
-  ["成人之日三連休", "1/9 – 1/11", "滑雪場與溫泉區人潮增加"],
-  ["春分三連休", "3/20 – 3/22", "緊鄰櫻花前線開跑，週末住宿偏貴"],
-  ["日本黃金週（GW）", "4/29 – 5/5", "全年最嚴重大塞車與天價旅宿，務必避開"],
-  ["海之日三連休", "7/17 – 7/19", "暑假開跑＋富良野薰衣草高峰"],
-  ["盂蘭盆節", "8/13 – 8/16", "境內大移動＋高溫酷暑，交通與飯店皆貴"],
-  ["敬老之日三連休", "9/18 – 9/20", "2027 無 5 天白銀週，但此三日人潮偏多"],
+  ["新年假期", "1/1 – 1/3", "大家都返鄉，1/1–1/2 很多小餐廳休息"],
+  ["成人之日三連休", "1/9 – 1/11", "滑雪場和溫泉區人會變多"],
+  ["春分三連休", "3/20 – 3/22", "櫻花快開了，週末住宿偏貴"],
+  ["日本黃金週（GW）", "4/29 – 5/5", "全年塞車最嚴重、住宿最貴的一週，先避開"],
+  ["海之日三連休", "7/17 – 7/19", "暑假開始，富良野薰衣草也開最滿"],
+  ["盂蘭盆節", "8/13 – 8/16", "日本國內大移動，又熱，車票和飯店都貴"],
+  ["敬老之日三連休", "9/18 – 9/20", "2027 沒有 5 天長假，但這三天人還是偏多"],
   ["體育之日三連休", "10/9 – 10/11", "與台灣國慶連假完全重疊"],
-  ["勤勞感謝賞楓週", "11/21 – 11/23", "京都／東京紅葉最高峰，旅宿全年最難訂"]
+  ["勤勞感謝賞楓週", "11/21 – 11/23", "京都、東京紅葉最紅的時候，住宿全年最難訂"]
 ];
 
 const holidaysFaq = {
@@ -316,12 +316,12 @@ const holidaysFaq = {
     {
       "@type": "Question",
       "name": "2027 年去日本旅遊最應該避開哪些日期？",
-      "acceptedAnswer": { "@type": "Answer", "text": "務必避開日本黃金週（4/29–5/5）、盂蘭盆節（8/13–8/16）、新年假期（12/29–1/3）以及與台灣國慶重疊的體育日三連休（10/9–10/11）。" }
+      "acceptedAnswer": { "@type": "Answer", "text": "這幾段先避開：日本黃金週（4/29–5/5）、盂蘭盆節（8/13–8/16）、新年假期（12/29–1/3），還有跟台灣國慶重疊的體育日三連休（10/9–10/11）。" }
     },
     {
       "@type": "Question",
       "name": "2027 年去韓國旅遊要避開哪幾天？",
-      "acceptedAnswer": { "@type": "Answer", "text": "2027 年韓國春節（2/6–2/9）與韓國中秋（9/14–9/16）當地會有大量餐廳與傳統市場公休，KTX 車票也極難搶，建議錯開。" }
+      "acceptedAnswer": { "@type": "Answer", "text": "2027 年韓國春節（2/6–2/9）和韓國中秋（9/14–9/16），很多餐廳和傳統市場會休息，KTX 火車票也很難搶，能錯開就錯開。" }
     }
   ]
 };
@@ -331,7 +331,7 @@ const holidaysBreadcrumb = {
   "@type": "BreadcrumbList",
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "首頁", "item": `${SITE_URL}/` },
-    { "@type": "ListItem", "position": 2, "name": "2027 台日韓連假避雷總表", "item": holidaysPageUrl }
+    { "@type": "ListItem", "position": 2, "name": "2027 台日韓連假總表", "item": holidaysPageUrl }
   ]
 };
 
@@ -355,11 +355,11 @@ const holidaysHtml = `<!DOCTYPE html>
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#1A1A18" />
   <title>2027 台灣×日本×韓國 連假避雷總表與請假攻略（116年行事曆）｜FunGo365</title>
-  <meta name="description" content="完整核對 2027（民國 116 年）台灣、日本、韓國官方連假！一眼看穿哪些台灣連假會撞日本黃金週、韓國中秋與日本三連休，附請假攻略與月曆連結。" />
+  <meta name="description" content="2027（民國 116 年）台灣、日本、韓國的連假都整理好了。台灣放假時，哪幾段會撞上日本黃金週、韓國中秋？哪幾段去最划算？還有請假怎麼請、月曆連結。" />
   <link rel="canonical" href="${holidaysPageUrl}" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="2027 台灣×日本×韓國 連假避雷總表與請假攻略｜FunGo365" />
-  <meta property="og:description" content="一次對照 2027 台日韓官方連假，避開黃金週、盂蘭盆節與韓國中秋店休潮。" />
+  <meta property="og:description" content="2027 台日韓連假一次對照：哪幾段會撞上黃金週、盂蘭盆節、韓國中秋，先看清楚再訂票。" />
   <meta property="og:image" content="${SITE_URL}/og-cover.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">${JSON.stringify(holidaysFaq)}</script>
@@ -423,13 +423,13 @@ ${TOP_NAV_CSS}
     <header class="header">
       <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · 2027 OFFICIAL HOLIDAY CROSS-CHECK</div>
       <h1><span class="seg">2027 台・日・韓</span> <span class="seg">連假避雷總表</span></h1>
-      <p class="sub">依行政院人事行政總處 116 年行事曆與日韓官方祝日核對（全年無補班日）</p>
-      <a href="/" class="back-btn">← 開啟互動月曆挑最佳出發日</a>
+      <p class="sub">日期照行政院人事行政總處 116 年行事曆和日韓官方假期對過了（2027 全年不用補班）</p>
+      <a href="/" class="back-btn">← 打開月曆，挑最划算的出發日</a>
     </header>
 
     <section class="card" id="ics-subscribe" aria-label="訂閱 2027 連假行事曆">
       <h2>訂閱 2027 連假行事曆</h2>
-      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 14px;">訂一次，全年台日韓連假自動進你的行事曆，出發前打開手機就看得到撞期提醒。</p>
+      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 14px;">訂一次就好，2027 台日韓連假會自己進你的手機行事曆。出發前看一眼，就知道會不會撞上當地連假。</p>
       <div>
         <a class="sub-btn" href="webcal://${SITE_URL.replace(/^https?:\/\//, "")}/2027-holidays.ics">訂閱行事曆（iPhone / Mac 點此）</a>
         <a class="sub-btn ghost" href="${SITE_URL}/2027-holidays.ics">下載 .ics 檔案</a>
@@ -441,7 +441,7 @@ ${TOP_NAV_CSS}
       function copyIcsUrl() {
         var url = "${SITE_URL}/2027-holidays.ics";
         var msg = document.getElementById("icsMsg");
-        function done(ok) { msg.textContent = ok ? "已複製訂閱網址，貼到行事曆即可訂閱。" : "複製失敗，請直接長按網址複製。"; }
+        function done(ok) { msg.textContent = ok ? "已複製，貼進行事曆就能訂閱。" : "複製失敗，請直接長按網址複製。"; }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(url).then(function(){ done(true); }, function(){ fallback(); });
         } else { fallback(); }
@@ -459,10 +459,10 @@ ${TOP_NAV_CSS}
     </section>
 
     <section class="card">
-      <h2>一、2027 台灣連假與請假攻略（對照日韓撞期風險）</h2>
+      <h2>一、2027 台灣連假：去日韓會不會撞上當地連假？</h2>
       <table>
         <thead>
-          <tr><th>台灣連假</th><th>放假日期</th><th>天數／攻略</th><th>日韓撞期風險提示</th><th>操作</th></tr>
+          <tr><th>台灣連假</th><th>放假日期</th><th>天數／請假怎麼請</th><th>去日韓要注意什麼</th><th>月曆</th></tr>
         </thead>
         <tbody>
           ${twRows.map(([name, dt, days, note, lvl, href]) => `
@@ -470,7 +470,7 @@ ${TOP_NAV_CSS}
             <td><strong>${name}</strong></td>
             <td style="font-family:'DM Mono',monospace;">${dt}</td>
             <td>${days}</td>
-            <td><span class="pill p-${lvl}">${lvl === "red" ? "高峰警戒" : (lvl === "yellow" ? "留意溢價" : "推薦出發")}</span> ${note}</td>
+            <td><span class="pill p-${lvl}">${lvl === "red" ? "人多又貴" : (lvl === "yellow" ? "比平常貴一點" : "這段去不錯")}</span> ${note}</td>
             <td><a class="link" href="${href}">看月曆 →</a></td>
           </tr>`).join("")}
         </tbody>
@@ -478,10 +478,10 @@ ${TOP_NAV_CSS}
     </section>
 
     <section class="card">
-      <h2>二、2027 日本官方連假與三連休清單（建議錯開）</h2>
+      <h2>二、2027 日本連假清單（這幾段盡量錯開）</h2>
       <table>
         <thead>
-          <tr><th>日本假期</th><th>日期</th><th>旅遊影響說明</th></tr>
+          <tr><th>日本假期</th><th>日期</th><th>對旅行的影響</th></tr>
         </thead>
         <tbody>
           ${jpRows.map(([n, d, desc]) => `
@@ -491,26 +491,26 @@ ${TOP_NAV_CSS}
     </section>
 
     <section class="card">
-      <h2>三、2027 韓國大型連假（避開餐廳大量公休）</h2>
+      <h2>三、2027 韓國大連假（很多餐廳會休息）</h2>
       <table>
-        <thead><tr><th>韓國假期</th><th>日期</th><th>旅遊影響說明</th></tr></thead>
+        <thead><tr><th>韓國假期</th><th>日期</th><th>對旅行的影響</th></tr></thead>
         <tbody>
-          <tr><td><strong>韓國農曆新年（Seollal）</strong></td><td style="font-family:'DM Mono',monospace;">2/6 – 2/9</td><td>與台灣春節重疊，多數在地食堂與傳統市場公休 2–3 日，KTX 一票難求。</td></tr>
-          <tr><td><strong>韓國五月連假</strong></td><td style="font-family:'DM Mono',monospace;">5/1 – 5/5</td><td>勞動節與兒童節家庭出遊潮，首爾／釜山觀光區人潮增加。</td></tr>
-          <tr><td><strong>韓國中秋（Chuseok）</strong></td><td style="font-family:'DM Mono',monospace;">9/14 – 9/16</td><td>與台灣中秋重疊，大量在地美食老店公休，出發前務必確認營業日。</td></tr>
-          <tr><td><strong>韓國十月連假週</strong></td><td style="font-family:'DM Mono',monospace;">10/3 – 10/9</td><td>開天節與韓文節密集，飯店價格微幅上揚。</td></tr>
+          <tr><td><strong>韓國農曆新年（Seollal）</strong></td><td style="font-family:'DM Mono',monospace;">2/6 – 2/9</td><td>跟台灣春節重疊，很多在地食堂和傳統市場休息 2–3 天，KTX 火車票很難買。</td></tr>
+          <tr><td><strong>韓國五月連假</strong></td><td style="font-family:'DM Mono',monospace;">5/1 – 5/5</td><td>勞動節加兒童節，韓國家庭都出門玩，首爾、釜山觀光區人會變多。</td></tr>
+          <tr><td><strong>韓國中秋（Chuseok）</strong></td><td style="font-family:'DM Mono',monospace;">9/14 – 9/16</td><td>跟台灣中秋重疊，很多在地老店休息，出發前先確認有沒有開。</td></tr>
+          <tr><td><strong>韓國十月連假週</strong></td><td style="font-family:'DM Mono',monospace;">10/3 – 10/9</td><td>開天節和韓文節擠在一起，飯店會貴一點。</td></tr>
         </tbody>
       </table>
     </section>
 
     <section class="card">
-      <h2>四、連假 × 城市深度評估（56 頁）</h2>
-      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 8px;">每個台灣連假 × 8 個城市，逐一算過撞期、房價倍率、機酒預算與最佳替代日，點城市直接看完整評估。</p>
+      <h2>四、每個連假去哪個城市好？（56 頁）</h2>
+      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 8px;">台灣每個連假，配上 8 個城市，一頁一頁算給你看：會不會撞上當地連假、房價是平常的幾倍、機票加住宿大概多少、改哪幾天去更便宜。點城市就看得到。</p>
       ${holCityLinks}
     </section>
 
     <footer class="footer">
-      FUNGO365 · EAST ASIA TRAVEL TIMING INDEX｜<a href="/" class="link">返回日韓旅期指數月曆</a>
+      FUNGO365 · EAST ASIA TRAVEL TIMING INDEX｜<a href="/" class="link">回月曆挑日期</a>
       ${FOOTER_CONTACT}
     </footer>
   </div>
@@ -535,7 +535,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
 
   const monthData = city.m.map(([low, high, rainPct, basePrice, wear, bonus], idx) => {
     const level = basePrice >= 1.9 ? "red" : ((basePrice >= 1.5 || rainPct >= 42 || high >= 33) ? "yellow" : "green");
-    const levelLabel = level === "red" ? "高峰警戒" : (level === "yellow" ? "季節常態" : "最佳窗口");
+    const levelLabel = level === "red" ? "人多又貴" : (level === "yellow" ? "價格普通" : "最划算");
     return { idx, mNum: idx + 1, slug: MONTH_SLUGS[idx], low, high, rainPct, basePrice, wear, bonus, level, levelLabel };
   });
 
@@ -549,7 +549,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
   const wettest = [...monthData].sort((a, b) => b.rainPct - a.rainPct)[0];
 
   const hubTitle = `${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 月房價倍數、氣溫與避雷總表｜FunGo365`;
-  const hubDesc = `${TARGET_YEAR} ${countryLabel}${city.name}全年旅期指南：最划算月份為 ${best3.map(x => `${x.mNum}月（${x.basePrice}x）`).join("、")}，最貴高峰為 ${peak2.map(x => `${x.mNum}月（${x.basePrice}x）`).join("、")}。一次看完 12 個月房價倍數、氣溫降雨與連假避雷。`;
+  const hubDesc = `${TARGET_YEAR} ${countryLabel}${city.name}全年怎麼挑：最便宜的是 ${best3.map(x => `${x.mNum}月（${x.basePrice}x）`).join("、")}，最貴的是 ${peak2.map(x => `${x.mNum}月（${x.basePrice}x）`).join("、")}。12 個月房價是平常的幾倍、天氣怎樣、哪幾段會撞連假，一頁看完。`;
 
   const hubFaq = {
     "@context": "https://schema.org",
@@ -557,18 +557,18 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     "mainEntity": [
       {
         "@type": "Question",
-        "name": `${TARGET_YEAR} 年去${city.name}幾月最便宜、CP 值最高？`,
-        "acceptedAnswer": { "@type": "Answer", "text": `依 FunGo365 全年倍率模型，${city.name}最划算的前 3 個月份為 ${best3.map(x => `${x.mNum}月（基準住宿 ${x.basePrice} 倍、降雨率 ${x.rainPct}%）`).join("、")}，最低約平季 ${minPrice} 倍。` }
+        "name": `${TARGET_YEAR} 年去${city.name}幾月最便宜、最划算？`,
+        "acceptedAnswer": { "@type": "Answer", "text": `照我們算的房價倍率，${city.name}最便宜的 3 個月是 ${best3.map(x => `${x.mNum}月（住宿約平常價錢的 ${x.basePrice} 倍，下雨機率 ${x.rainPct}%）`).join("、")}，最便宜只要平常價錢的 ${minPrice} 倍。` }
       },
       {
         "@type": "Question",
         "name": `${TARGET_YEAR} 年去${city.name}哪幾個月房價最貴、最容易人擠人？`,
-        "acceptedAnswer": { "@type": "Answer", "text": `${city.name}全年住宿最高峰落在 ${peak2.map(x => `${x.mNum}月（約平季 ${x.basePrice} 倍，${x.bonus}）`).join("與")}，最高達基準 ${maxPrice} 倍；若疊加當地大型連假溢價會更高。` }
+        "acceptedAnswer": { "@type": "Answer", "text": `${city.name}全年住宿最貴的是 ${peak2.map(x => `${x.mNum}月（約平常價錢的 ${x.basePrice} 倍，${x.bonus}）`).join("和")}，最高到 ${maxPrice} 倍；要是再撞上當地大連假，還會更貴。` }
       },
       {
         "@type": "Question",
-        "name": `${city.name}全年氣溫與雨季怎麼避開？`,
-        "acceptedAnswer": { "@type": "Answer", "text": `${city.name}最冷月份為 ${coldest.mNum} 月（${coldest.low}–${coldest.high}°C），最熱為 ${hottest.mNum} 月（${hottest.low}–${hottest.high}°C），降雨機率最高落在 ${wettest.mNum} 月（約 ${wettest.rainPct}%）。` }
+        "name": `${city.name}什麼時候最冷、最熱、最多雨？`,
+        "acceptedAnswer": { "@type": "Answer", "text": `${city.name}最冷是 ${coldest.mNum} 月（${coldest.low}–${coldest.high}°C），最熱是 ${hottest.mNum} 月（${hottest.low}–${hottest.high}°C），雨下最多的是 ${wettest.mNum} 月（下雨機率約 ${wettest.rainPct}%）。` }
       }
     ]
   };
@@ -578,7 +578,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "首頁", "item": `${SITE_URL}/` },
-      { "@type": "ListItem", "position": 2, "name": `${city.name} ${TARGET_YEAR} 全年旅期`, "item": hubUrl }
+      { "@type": "ListItem", "position": 2, "name": `${city.name} ${TARGET_YEAR} 全年怎麼挑`, "item": hubUrl }
     ]
   };
 
@@ -684,41 +684,41 @@ ${TOP_NAV_CSS}
   <div class="wrap">
     ${siteTopNav("")}
     <nav class="crumb" aria-label="麵包屑導覽">
-      <a href="/">首頁</a> / <span>${city.name} ${TARGET_YEAR} 全年旅期</span>
+      <a href="/">首頁</a> / <span>${city.name} ${TARGET_YEAR} 全年怎麼挑</span>
     </nav>
 
     <header class="hero">
       <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · ${city.en} · ${TARGET_YEAR} ANNUAL INDEX</div>
-      <h1>${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 月旅期總表</h1>
-      <p class="hero-sub">依據 FunGo365 全年住宿基準倍率、歷史氣候與當地連假模型整理，一眼挑出${city.name}全年性價比最高的出發月份。</p>
+      <h1>${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 個月怎麼挑</h1>
+      <p class="hero-sub">我們把${city.name}全年的房價、天氣和當地連假都整理好了。房價倍率就是跟平常比：平季（不旺不淡的平常時候）當 1.0，1.1 就是貴約一成。看完這頁，就知道幾月去最划算。</p>
       <figure class="city-hero"><img src="/assets/city-${cityId}.webp" alt="${city.name}城市插畫" width="1200" height="1591" loading="eager" fetchpriority="high" /></figure>
       <div class="focus-row">
         <div class="focus-num">${minPrice}x</div>
-        <div class="focus-meta">全年最低基準房價倍率（${best3[0].mNum} 月）｜最高峰 ${peak2[0].mNum} 月達 ${maxPrice}x</div>
+        <div class="focus-meta">${best3[0].mNum} 月最便宜｜最貴是 ${peak2[0].mNum} 月，到 ${maxPrice}x</div>
       </div>
-      <a href="/?city=${cityId}" class="cta-btn">開啟 ${city.name} 互動避雷月曆 →</a>
+      <a href="/?city=${cityId}" class="cta-btn">打開月曆，挑去${city.name}的日期 →</a>
     </header>
 
     <section class="sec" aria-label="最佳 3 個月推薦">
-      <h2>${TARGET_YEAR} ${city.name}最推薦的 3 個月份</h2>
+      <h2>${TARGET_YEAR} 我最推薦這 3 個月去${city.name}</h2>
       <ul class="top3-list">
         ${best3.map((x, i) => `
         <li>
           <div>
             <strong>0${i + 1} · ${city.name} ${x.mNum} 月</strong>
             <span class="pill p-${x.level}" style="margin-left:8px;">${x.levelLabel}</span>
-            <div style="font-size:0.85rem;color:var(--ink-72);margin-top:4px;">基準住宿 ${x.basePrice}x · 氣溫 ${x.low}–${x.high}°C · 降雨率 ${x.rainPct}%｜${x.bonus}</div>
+            <div style="font-size:0.85rem;color:var(--ink-72);margin-top:4px;">住宿約平常的 ${x.basePrice} 倍 · 氣溫 ${x.low}–${x.high}°C · 下雨機率 ${x.rainPct}%｜${x.bonus}</div>
           </div>
-          <a class="link" href="/${cityId}-${x.slug}/" style="min-height:44px;display:inline-flex;align-items:center;">看 ${x.mNum} 月詳細月曆 →</a>
+          <a class="link" href="/${cityId}-${x.slug}/" style="min-height:44px;display:inline-flex;align-items:center;">看 ${x.mNum} 月怎麼玩 →</a>
         </li>`).join("")}
       </ul>
     </section>
 
     <section class="sec" aria-label="全年 12 月對照表">
-      <h2>${city.name} 1–12 月房價倍數與氣候對照</h2>
+      <h2>${city.name} 1 到 12 月，房價和天氣一次看</h2>
       <table>
         <thead>
-          <tr><th>月份</th><th>旅期水位</th><th>基準房價</th><th>平均氣溫</th><th>降雨率</th><th>當季看點</th><th>操作</th></tr>
+          <tr><th>月份</th><th>貴不貴</th><th>房價（平常的幾倍）</th><th>氣溫</th><th>下雨機率</th><th>這個月有什麼</th><th>月曆</th></tr>
         </thead>
         <tbody>
           ${monthData.map(x => `
@@ -736,7 +736,7 @@ ${TOP_NAV_CSS}
     </section>
 
     <section class="sec" aria-label="常見問題">
-      <h2>${city.name}旅遊規劃常見問題</h2>
+      <h2>大家最常問的</h2>
       ${hubFaq.mainEntity.map(q => `
       <div class="faq-item">
         <p class="faq-q">${q.name}</p>
@@ -745,8 +745,8 @@ ${TOP_NAV_CSS}
     </section>
 
     <footer class="footer">
-      <div><strong>其他日韓城市全年總覽：</strong>${otherHubs}</div>
-      <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+      <div><strong>其他城市全年怎麼挑：</strong>${otherHubs}</div>
+      <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">回 FunGo365 首頁</a></div>
       ${FOOTER_CONTACT}
     </footer>
   </div>
@@ -867,9 +867,9 @@ function parseColumnMd(text) {
 function columnLinkLabel(p) {
   if (p === "/2027-holidays/") return "2027 台日韓連假總表";
   const m = p.match(/^\/([a-z]+)-([a-z]+)\/$/);
-  if (m) { const c = CITIES[m[1]]; const mi = MONTH_SLUGS.indexOf(m[2]); if (c && mi >= 0) return `${c.name}${mi + 1}月月曆`; }
+  if (m) { const c = CITIES[m[1]]; const mi = MONTH_SLUGS.indexOf(m[2]); if (c && mi >= 0) return `${c.name}${mi + 1}月怎麼玩`; }
   const h = p.match(/^\/([a-z]+)\/$/);
-  if (h && CITIES[h[1]]) return `${CITIES[h[1]].name}全年總覽`;
+  if (h && CITIES[h[1]]) return `${CITIES[h[1]].name}全年怎麼挑`;
   return p;
 }
 function columnParaToHtml(p) {
@@ -891,15 +891,20 @@ function renderDataCard(rows) {
         const tds = vals.map(v => `<td class="${v === min ? "low" : v >= 1.9 ? "high" : ""}">${v.toFixed(1)}</td>`).join("");
         return `<tr><th class="city" scope="row">${escHtml(city)}</th>${tds}</tr>`;
       }).join("\n        ");
-      html += `<h3 style="font-family:'Noto Serif TC',serif;font-size:1.05rem;margin:8px 0 8px;">全年 12 個月住宿倍率</h3>
-      <p class="rate-legend"><span class="dot" style="background:var(--opt-ink);"></span>該城全年最低<span class="dot" style="background:var(--peak-ink);"></span>1.9 以上，旺季高峰</p>
+      html += `<h3 style="font-family:'Noto Serif TC',serif;font-size:1.05rem;margin:8px 0 8px;">全年 12 個月，住宿是平常價錢的幾倍</h3>
+      <p class="rate-legend"><span class="dot" style="background:var(--opt-ink);"></span>這城市全年最便宜的月<span class="dot" style="background:var(--peak-ink);"></span>1.9 以上，旺季很貴</p>
       <div class="rate-table-wrap"><table class="rate-table">
         <thead><tr><th class="city" scope="col">城市</th>${Array.from({length:12},(_,m)=>`<th scope="col">${m+1}月</th>`).join("")}</tr></thead>
         <tbody>
         ${trs}
         </tbody></table></div>\n      `;
     } else {
-      html += `<div class="data-row"><span>${escHtml(rows[i].k)}</span><span>${escHtml(rows[i].v)}</span></div>\n      `;
+      const plain = s => s.replace(/ 12 月倍率$/, " 全年 12 個月倍率")
+        .replaceAll("機票基準", "機票平常價錢").replaceAll("住宿基準", "住宿平常價錢")
+        .replaceAll("旅宿", "住宿").replaceAll("溢價", "比平常貴的價錢")
+        .replaceAll("均溫", "平均氣溫").replace(/降雨 (\d+%)/g, "下雨機率 $1")
+        .replaceAll("核心段", "最擠的幾天");
+      html += `<div class="data-row"><span>${escHtml(plain(rows[i].k))}</span><span>${escHtml(plain(rows[i].v))}</span></div>\n      `;
       i++;
     }
   }
@@ -1038,26 +1043,26 @@ try {
     <header style="padding:12px 0 8px;">
       <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · TRAVEL COLUMN · ${escHtml(a.angle)}</div>
       <h1>${escHtml(a.title)}</h1>
-      <p class="meta">發布 ${a.publishDate} · 約 ${a.wordCount} 字 · 關鍵字：${escHtml(a.keywords)}</p>
+      <p class="meta">發布 ${a.publishDate} · 讀完約 ${a.wordCount} 字</p>
       <figure class="col-hero">
         <img src="/assets/city-${a.coverCity}.webp" alt="${CITIES[a.coverCity].name}城市插畫" width="1200" height="1591" loading="eager" fetchpriority="high" />
-        <figcaption>${CITIES[a.coverCity].name}城市插畫</figcaption>
+        <figcaption>${CITIES[a.coverCity].name}插畫（不是實拍照）</figcaption>
       </figure>
     </header>
     <article style="font-size:1rem;max-width:720px;">
       ${a.bodyParas.map(columnParaToHtml).join("\n      ")}
       ${note}
     </article>
-    <section class="sec" aria-label="旅期數據卡">
-      <h2>旅期數據卡</h2>
-      <p class="rate-def">倍率是跟平季比的住宿價格水位：平季價當 1.0，1.4 就是貴四成，2.0 是兩倍。</p>
+    <section class="sec" aria-label="這篇的數字">
+      <h2>這篇的數字</h2>
+      <p class="rate-def">先講倍率是什麼：就是跟平常比，住宿貴多少。平季是不旺不淡的平常時候，價錢當 1.0；1.1 貴約一成，1.4 貴四成，2.0 就是兩倍。</p>
       ${renderDataCard(a.dataRows)}
-      <p style="font-size:0.78rem;color:var(--ink-48);margin:16px 0 0;">倍率與試算為 FunGo365 站上月曆數據，非官方報價；花期、營業時間以官方公告為準。</p>
+      <p style="font-size:0.78rem;color:var(--ink-48);margin:16px 0 0;">這些數字是我們月曆自己算的，不是官方報價。花什麼時候開、店幾點開，還是以官方公告為準。</p>
     </section>
     <section class="sec" aria-label="相關月曆">
-      <h2>查相關月份月曆</h2>
+      <h2>想去的話，先看月曆</h2>
       <p style="margin:0 0 20px;">${a.links.map(p => `<a class="link" href="${p}">${escHtml(columnLinkLabel(p))}</a>`).join(" · ")}</p>
-      <p style="margin:0 0 20px;"><a href="${a.links[0] || "/"}" class="cta-btn">開啟${escHtml(columnLinkLabel(a.links[0] || "/"))} →</a></p>
+      <p style="margin:0 0 20px;"><a href="${a.links[0] || "/"}" class="cta-btn">打開${escHtml(columnLinkLabel(a.links[0] || "/"))}看看 →</a></p>
     </section>
     ${affiliateTextStrip(detectCityFromLinks(a.links), "column")}
     <nav class="prevnext" aria-label="上下篇">
@@ -1065,7 +1070,7 @@ try {
       ${next ? `<a class="link" href="/column/${next.slug}/">下一篇：${escHtml(next.title)} →</a>` : `<span style="color:var(--ink-48);font-size:0.88rem;">已是最新一篇</span>`}
     </nav>
     <footer class="footer">
-      <div><a class="link" href="/column/">旅人專欄總覽</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+      <div><a class="link" href="/column/">旅人專欄全部文章</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">回 FunGo365 首頁</a></div>
       ${FOOTER_CONTACT}
     </footer>
   </div>
@@ -1092,7 +1097,7 @@ try {
     ]
   };
   const colSchema = `<script type="application/ld+json">${JSON.stringify(colCrumb)}</script>`;
-  const colHtml = columnHead("旅人專欄｜FunGo365", "旅人寫日韓，每篇綁月曆數據，告訴你該不該出發。", colIndexUrl, colSchema) + `
+  const colHtml = columnHead("旅人專欄｜FunGo365", "寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷這個時間去划不划算。", colIndexUrl, colSchema) + `
 <body>
   <div class="wrap">
     ${siteTopNav("column")}
@@ -1102,7 +1107,7 @@ try {
     <header style="padding:12px 0 24px;">
       <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · TRAVEL COLUMN</div>
       <h1>旅人專欄</h1>
-      <p style="color:var(--ink-72);font-size:0.94rem;margin:0;max-width:680px;">旅人寫日韓，每篇綁月曆數據，告訴你該不該出發。共 ${articles.length} 篇。</p>
+      <p style="color:var(--ink-72);font-size:0.94rem;margin:0;max-width:680px;">寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷：這個時間去，划不划算。共 ${articles.length} 篇。</p>
     </header>
     <ul class="col-list">
       ${articles.map(a => `
@@ -1113,13 +1118,13 @@ try {
           <span class="col-main">
             <strong>${escHtml(a.title)}</strong>
             <span class="col-sum">${escHtml(a.summary)}</span>
-            <span class="col-tag">${escHtml(a.angle)} · 約 ${a.wordCount} 字 · ${a.publishDate}</span>
+            <span class="col-tag">${escHtml(a.angle)} · 讀完約 ${a.wordCount} 字 · ${a.publishDate}</span>
           </span>
         </a>
       </li>`).join("")}
     </ul>
     <footer class="footer">
-      <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+      <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">回 FunGo365 首頁</a></div>
       ${FOOTER_CONTACT}
     </footer>
   </div>
@@ -1142,8 +1147,8 @@ try {
         <h2 style="font-family:'Noto Serif TC',serif;font-size:1.35rem;margin:0;letter-spacing:0.05em;">旅人專欄</h2>
         <a href="/column/" style="color:inherit;font-size:0.85rem;text-underline-offset:4px;">看全部 ${articles.length} 篇 →</a>
       </div>
-      <p style="color:rgba(26,26,24,0.72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">旅人寫日韓，每篇綁月曆數據，告訴你該不該出發。</p>
-      ${latest.map(a => `<div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/${a.slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">${escHtml(a.title)}</a><div style="font-size:0.82rem;color:rgba(26,26,24,0.48);margin-top:2px;">${escHtml(a.angle)} · 約 ${a.wordCount} 字</div></div>`).join("\n      ")}
+      <p style="color:rgba(26,26,24,0.72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷：這個時間去，划不划算。</p>
+      ${latest.map(a => `<div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/${a.slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">${escHtml(a.title)}</a><div style="font-size:0.82rem;color:rgba(26,26,24,0.48);margin-top:2px;">${escHtml(a.angle)} · 讀完約 ${a.wordCount} 字</div></div>`).join("\n      ")}
     </section>
     <!-- COLUMN_TEASER_END -->`;
   const indexPath = path.resolve("index.html");
@@ -1233,7 +1238,7 @@ function icsDate(d) {
         `DTSTART;VALUE=DATE:${icsDate(hs)}`,
         `DTEND;VALUE=DATE:${icsDate(endExcl)}`,
         `SUMMARY:${icsEscape(`【${countryLabel[h.country]}】${h.name}`)}`,
-        `DESCRIPTION:${icsEscape(`${h.name}\n查看撞期評估與請假攻略：${SITE_URL}/2027-holidays/`)}`,
+        `DESCRIPTION:${icsEscape(`${h.name}\n看會不會撞上當地連假、請假怎麼請：${SITE_URL}/2027-holidays/`)}`,
         "END:VEVENT"
       ].map(foldIcsLine).join("\r\n"));
     }
@@ -1266,7 +1271,7 @@ const HOLIDAY_CORE = {
   "228": "228 只有三天，我不會為它請假去太遠的地方——重點是這三天剛好卡在一個很划算的空檔。",
   "qingming": "清明請三休九很誘人，但這九天正好是櫻花季最貴的那段，假放得多、錢也花得多。",
   "labor-day": "勞動節三天假看似普通，但它正好撞上日本全年最可怕的一週，選錯目的地整趟就毀了。",
-  "dragon-boat": "端午請二休五，日期卡在六月初——這是我心裡最被低估的一個出國窗口。",
+  "dragon-boat": "端午請二休五，日期卡在六月初——這是我心裡最被低估的一段出國空檔。",
   "mid-autumn": "中秋請二休五很划算，但九月中的韓國有個大坑，飛首爾之前一定要先看這篇。",
   "national-day": "國慶三天假不長，但十月是全年最舒服的季節之一，問題只在你有沒有撞上日本的連假。"
 };
@@ -1284,7 +1289,7 @@ const HOLIDAY_COUNTRY = {
     KR: "韓國四月初也沒有大型連假，首爾櫻花比京都晚一週開，住宿明顯便宜一截，同樣是賞櫻，我會先看首爾。"
   },
   "labor-day": {
-    JP: "日本黃金週 4/29–5/5 是全年最可怕的一週：新幹線一位難求，熱門飯店翻倍還訂不到。勞動節三天全在黃金週核心段，我不會在這個時間去日本。",
+    JP: "日本黃金週 4/29–5/5 是全年最可怕的一週：新幹線票很難買，熱門飯店翻倍還訂不到。勞動節三天全在黃金週最擠的那幾天，我不會在這個時間去日本。",
     KR: "韓國五月連假 5/1–5/5 也在同一週，首爾和釜山觀光區人潮會明顯增加，但比起日本黃金週還算能忍——真的非去不可，我會選韓國不選日本。"
   },
   "dragon-boat": {
@@ -1362,17 +1367,17 @@ const HOLIDAY_COUNTRY = {
       const alt2 = Math.round(rAlt.perPerson * 2 / 100) * 100;
       const altCheaper = alt2 < cur2 - 500;
 
-      const lvlLabel = rCur.level === "red" ? "高峰警戒" : (rCur.level === "yellow" ? "季節常態" : "最佳窗口");
+      const lvlLabel = rCur.level === "red" ? "人多又貴" : (rCur.level === "yellow" ? "價格普通" : "最划算");
       const lvlClass = rCur.level === "red" ? "p-red" : (rCur.level === "yellow" ? "p-yellow" : "p-green");
       const h0 = guide.highlights && guide.highlights[0];
       const citySentence = rCur.level === "red"
-        ? `${city.name} ${pmIdx + 1} 月住宿約平季 ${basePrice} 倍，已經是高峰水位；氣溫 ${low}–${high}°C，${wear}。`
+        ? `${city.name} ${pmIdx + 1} 月住宿約平常價錢的 ${basePrice} 倍，已經很貴了；氣溫 ${low}–${high}°C，${wear}。`
         : (rCur.level === "yellow"
-          ? `${city.name} ${pmIdx + 1} 月住宿約平季 ${basePrice} 倍，算是季節常態；氣溫 ${low}–${high}°C，${wear}。`
-          : `${city.name} ${pmIdx + 1} 月住宿只要平季 ${basePrice} 倍，是全年最划算的幾週之一；氣溫 ${low}–${high}°C，${wear}。`);
+          ? `${city.name} ${pmIdx + 1} 月住宿約平常價錢的 ${basePrice} 倍，價格普通；氣溫 ${low}–${high}°C，${wear}。`
+          : `${city.name} ${pmIdx + 1} 月住宿只要平常價錢的 ${basePrice} 倍，是全年最便宜的幾週之一；氣溫 ${low}–${high}°C，${wear}。`);
       const altSentence = altCheaper
-        ? `如果日期能挪，我會改到 ${altIdx + 1} 月（例如 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}，同樣 ${days} 天），住宿約 ${altPrice} 倍，兩人機酒大概能省 ${fmtTWD2(cur2 - alt2)}——同樣的${city.name}，只是換個週末出發。`
-        : `這個連假本身就是前後兩個月裡最便宜的窗口，${altIdx + 1} 月住宿也要 ${altPrice} 倍，硬要挪反而更貴；與其換時間，不如把心力放在提早訂房。`;
+        ? `如果日期能挪，我會改到 ${altIdx + 1} 月（例如 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}，同樣 ${days} 天），住宿約平常價錢的 ${altPrice} 倍，兩人機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}——同樣的${city.name}，只是換個週末出發。`
+        : `這段時間本來就是前後兩個月裡最便宜的，${altIdx + 1} 月住宿也要平常價錢的 ${altPrice} 倍，硬挪反而更貴。別換了，提早訂房比較實在。`;
       const verdict = `${HOLIDAY_CORE[hp.slug]}${HOLIDAY_COUNTRY[hp.slug][country]}${citySentence}${h0 ? `這個月我最想追的是「${h0[0]}」——${h0[1]}。` : ""}${altSentence}`;
       if (verdictParas.has(verdict)) dupParas.push(`${hp.slug}-${cityId}`);
       verdictParas.add(verdict);
@@ -1384,8 +1389,8 @@ const HOLIDAY_COUNTRY = {
         ? `2027 勞動節撞日本黃金週，去${city.name}好嗎？房價倍率與最佳替代日｜FunGo365`
         : `2027 ${hp.name}去${city.name}好嗎？撞期、房價倍率與最佳替代日｜FunGo365`;
       const pageDesc = isGwJp
-        ? `2027 年勞動節連假（${mdShort(hack.start)}–${mdShort(hack.end)}）正撞日本黃金週（4/29–5/5），去${city.name}住宿約平季 ${rCur.avgPrice} 倍，兩人 ${days} 天機酒約 ${fmtTWD2(cur2)}。附撞期對照、5/6 後便宜窗口與 3 日行程。`
-        : `2027 年${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）去${city.name}會撞當地連假嗎？${city.name} ${pmIdx + 1} 月住宿約平季 ${basePrice} 倍，兩人 ${days} 天機酒約 ${fmtTWD2(cur2)}。附撞期對照、最佳替代日與 3 日行程。`;
+        ? `2027 年勞動節連假（${mdShort(hack.start)}–${mdShort(hack.end)}）正撞日本黃金週（4/29–5/5），去${city.name}住宿約平常價錢的 ${rCur.avgPrice} 倍，兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}。還有撞期對照、5/6 之後便宜的那段時間、3 天怎麼玩。`
+        : `2027 年${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）去${city.name}會撞當地連假嗎？${city.name} ${pmIdx + 1} 月住宿約平常價錢的 ${basePrice} 倍，兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}。還有會不會撞上當地連假、改哪幾天更便宜、3 天怎麼玩。`;
 
       const monthRows = [];
       for (let m = pmIdx; m <= emIdx; m++) {
@@ -1393,10 +1398,10 @@ const HOLIDAY_COUNTRY = {
         monthRows.push(`<tr><td><strong>${m + 1} 月</strong></td><td>${p2} 倍</td><td>${l2}–${h2}°C</td><td>${r2}%</td><td>${w2}</td></tr>`);
       }
       const collisionBlock = collisions.length
-        ? `<table><thead><tr><th>撞上的當地連假</th><th>日期</th><th>影響</th></tr></thead><tbody>
-          ${collisions.map(c => `<tr><td><strong>${c.name}</strong></td><td style="font-family:'DM Mono',monospace;">${mdShort(fmtD(c.hs))}–${mdShort(fmtD(c.he))}</td><td><span class="pill ${c.lvl === "red" ? "p-red" : "p-yellow"}">${c.lvl === "red" ? "高峰警戒" : "留意溢價"}</span> ${c.tag}</td></tr>`).join("")}
+        ? `<table><thead><tr><th>會撞上的當地連假</th><th>日期</th><th>要注意什麼</th></tr></thead><tbody>
+          ${collisions.map(c => `<tr><td><strong>${c.name}</strong></td><td style="font-family:'DM Mono',monospace;">${mdShort(fmtD(c.hs))}–${mdShort(fmtD(c.he))}</td><td><span class="pill ${c.lvl === "red" ? "p-red" : "p-yellow"}">${c.lvl === "red" ? "人多又貴" : "比平常貴一點"}</span> ${c.tag}</td></tr>`).join("")}
           </tbody></table>`
-        : `<p style="color:var(--ink-72);font-size:0.9rem;">這個連假沒有撞上${countryLabel[country]}大型連假，當地人潮就是平常週末的水準，貴不貴只看季節倍率。</p>`;
+        : `<p style="color:var(--ink-72);font-size:0.9rem;">好消息：這段時間沒撞上${countryLabel[country]}大連假，當地人潮跟平常週末差不多。貴不貴，就看這個季節房價高不高。</p>`;
 
       const otherCityLinks = Object.entries(CITIES).filter(([id]) => id !== cityId)
         .map(([id, c]) => `<a class="link" href="/holidays/${hp.slug}-${id}/">${c.name}</a>`).join(" · ");
@@ -1408,10 +1413,10 @@ const HOLIDAY_COUNTRY = {
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
-          { "@type": "Question", name: `2027 年${hp.name}連假去${city.name}會撞當地連假嗎？`, acceptedAnswer: { "@type": "Answer", text: collisions.length ? `會撞上${collisions.map(c => c.name).join("、")}，${collisions[0].lvl === "red" ? "屬於高峰警戒，建議錯開或提早鎖房。" : "屬於留意溢價，提早訂房即可。"}` : `不會撞上${countryLabel[country]}大型連假，當地人潮為平常週末水準。` } },
-          { "@type": "Question", name: `${city.name} ${pmIdx + 1} 月住宿大概是平季幾倍？`, acceptedAnswer: { "@type": "Answer", text: `${city.name} ${pmIdx + 1} 月基準住宿約平季 ${basePrice} 倍，氣溫 ${low}–${high}°C，降雨機率約 ${rainPct}%。` } },
-          { "@type": "Question", name: `2027 ${hp.name}去${city.name}會不會很貴？`, acceptedAnswer: { "@type": "Answer", text: `${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）${city.name}住宿約平季 ${rCur.avgPrice} 倍（${lvlLabel}），兩人 ${days} 天機酒約 ${fmtTWD2(cur2)}。${altCheaper ? `改到 ${altIdx + 1} 月約可省 ${fmtTWD2(cur2 - alt2)}。` : "這個連假本身就是前後兩個月裡最便宜的窗口。"}` } },
-          { "@type": "Question", name: `${hp.name}去${city.name}，改哪幾天去最划算？`, acceptedAnswer: { "@type": "Answer", text: altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}），住宿約 ${altPrice} 倍，兩人同樣 ${days} 天機酒約可省 ${fmtTWD2(cur2 - alt2)}。` : `這個連假本身就是前後兩個月裡最便宜的窗口，建議維持原日期並提早訂房。` } }
+          { "@type": "Question", name: `2027 年${hp.name}連假去${city.name}會撞當地連假嗎？`, acceptedAnswer: { "@type": "Answer", text: collisions.length ? `會撞上${collisions.map(c => c.name).join("、")}，${collisions[0].lvl === "red" ? "人會很多、房價也高，能錯開就錯開，不然就提早訂房。" : "會比平常貴一點，提早訂房就好。"}` : `不會撞上${countryLabel[country]}大連假，人潮跟平常週末差不多。` } },
+          { "@type": "Question", name: `${city.name} ${pmIdx + 1} 月住宿大概是平常價錢的幾倍？`, acceptedAnswer: { "@type": "Answer", text: `${city.name} ${pmIdx + 1} 月住宿約平常價錢的 ${basePrice} 倍，氣溫 ${low}–${high}°C，下雨機率約 ${rainPct}%。` } },
+          { "@type": "Question", name: `2027 ${hp.name}去${city.name}會不會很貴？`, acceptedAnswer: { "@type": "Answer", text: `${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）${city.name}住宿約平常價錢的 ${rCur.avgPrice} 倍（${lvlLabel}），兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}。${altCheaper ? `改到 ${altIdx + 1} 月，大概能省 ${fmtTWD2(cur2 - alt2)}。` : "這段時間本來就是前後兩個月裡最便宜的。"}` } },
+          { "@type": "Question", name: `${hp.name}去${city.name}，改哪幾天去最划算？`, acceptedAnswer: { "@type": "Answer", text: altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}），住宿約平常價錢的 ${altPrice} 倍，兩人同樣 ${days} 天，機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}。` : `這段時間本來就是前後兩個月裡最便宜的，就照原日期去，記得提早訂房。` } }
         ]
       };
       const pageBreadcrumb = {
@@ -1419,7 +1424,7 @@ const HOLIDAY_COUNTRY = {
         "@type": "BreadcrumbList",
         "itemListElement": [
           { "@type": "ListItem", position: 1, name: "首頁", item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: "2027 台日韓連假避雷總表", item: `${SITE_URL}/2027-holidays/` },
+          { "@type": "ListItem", position: 2, name: "2027 台日韓連假總表", item: `${SITE_URL}/2027-holidays/` },
           { "@type": "ListItem", position: 3, name: `${hp.name}${city.name}`, item: pageUrl }
         ]
       };
@@ -1516,18 +1521,18 @@ ${TOP_NAV_CSS}
   <div class="wrap">
     ${siteTopNav("holidays")}
     <nav class="crumb" aria-label="麵包屑導覽">
-      <a href="/">首頁</a> / <a href="/2027-holidays/">2027 台日韓連假避雷總表</a> / <span>${hp.name} × ${city.name}</span>
+      <a href="/">首頁</a> / <a href="/2027-holidays/">2027 台日韓連假總表</a> / <span>${hp.name} × ${city.name}</span>
     </nav>
 
     <header class="hero">
       <div class="eyebrow">FUNGO365 · ${hp.name.toUpperCase()} × ${city.en} · ${TARGET_YEAR} HOLIDAY CHECK</div>
       <h1>2027 ${hp.name}去${city.name}好嗎？</h1>
-      <p class="hero-sub">${hack.label}（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天）去${countryLabel[country]}${city.name}，撞期、房價倍率、機酒預算與最佳替代日一次算給你。</p>
+      <p class="hero-sub">${hack.label}（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天）去${countryLabel[country]}${city.name}，會不會撞上當地連假、房價是平常的幾倍、機票加住宿要抓多少、改哪幾天更便宜，一次算給你看。</p>
       <div class="focus-row">
         <div class="focus-num">${rCur.avgPrice}x</div>
-        <div class="focus-meta"><span class="pill ${lvlClass}">${lvlLabel}</span>　這段期間住宿約平季 ${rCur.avgPrice} 倍｜兩人 ${days} 天機酒約 ${fmtTWD2(cur2)}</div>
+        <div class="focus-meta"><span class="pill ${lvlClass}">${lvlLabel}</span>　這段時間住宿約平常價錢的 ${rCur.avgPrice} 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}</div>
       </div>
-      <a href="/?city=${cityId}&start=${hack.start}&end=${hack.end}" class="cta-btn">在互動月曆看這組日期 →</a>
+      <a href="/?city=${cityId}&start=${hack.start}&end=${hack.end}" class="cta-btn">在月曆上看這組日期 →</a>
     </header>
 
     <section class="sec" aria-label="旅人判斷">
@@ -1535,32 +1540,32 @@ ${TOP_NAV_CSS}
       <p>${verdict}</p>
     </section>
 
-    <section class="sec" aria-label="撞期對照">
-      <h2>二、撞期對照：${hp.name} × ${countryLabel[country]}連假</h2>
+    <section class="sec" aria-label="會不會撞上當地連假">
+      <h2>二、會不會撞上當地連假？</h2>
       ${collisionBlock}
     </section>
 
     <section class="sec" aria-label="房價與氣候">
-      <h2>三、${city.name}房價倍率與氣候</h2>
+      <h2>三、${city.name}房價和天氣</h2>
       <table>
-        <thead><tr><th>月份</th><th>住宿倍率</th><th>氣溫</th><th>降雨機率</th><th>穿著建議</th></tr></thead>
+        <thead><tr><th>月份</th><th>住宿（平常的幾倍）</th><th>氣溫</th><th>下雨機率</th><th>衣服怎麼帶</th></tr></thead>
         <tbody>${monthRows.join("")}</tbody>
       </table>
-      <p style="color:var(--ink-72);">當季限定看點：${bonus || "依選擇月份即時更新"}${guide.note ? `　${guide.note}` : ""}</p>
+      <p style="color:var(--ink-72);">這個月限定的：${bonus || "看你選哪個月"}${guide.note ? `　${guide.note}` : ""}</p>
     </section>
 
-    <section class="sec" aria-label="機酒預算">
-      <h2>四、機酒預算（本站模型估算）</h2>
-      <p>${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天）：每人約 ${fmtTWD2(rCur.perPerson)}，兩人同行約 ${fmtTWD2(cur2)}（往返機票＋旅宿，${rCur.nights} 晚）。${altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}）兩人約 ${fmtTWD2(alt2)}，可省 ${fmtTWD2(cur2 - alt2)}。` : `前後兩個月最便宜的替代窗口也要 ${fmtTWD2(alt2)}（兩人），沒有比較划算。`}</p>
-      <p style="color:var(--ink-48);font-size:0.82rem;">金額為本站倍率模型估算，實際機票與房價以訂購平台當下顯示為準。</p>
+    <section class="sec" aria-label="機票加住宿預算">
+      <h2>四、機票加住宿，大概要抓多少（我們估的）</h2>
+      <p>${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天）：每人約 ${fmtTWD2(rCur.perPerson)}，兩個人去約 ${fmtTWD2(cur2)}（來回機票＋住宿，${rCur.nights} 晚）。${altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}）兩人約 ${fmtTWD2(alt2)}，能省 ${fmtTWD2(cur2 - alt2)}。` : `前後兩個月裡最便宜的那段時間，兩個人也要 ${fmtTWD2(alt2)}，沒比較划算。`}</p>
+      <p style="color:var(--ink-48);font-size:0.82rem;">這是我們用倍率估的數字，抓個大概就好。真的要訂的時候，價錢以平台當下顯示的為準。</p>
     </section>
 
     <section class="sec" aria-label="3 日行程">
-      <h2>五、值得去的 3 日節奏</h2>
+      <h2>五、3 天這樣玩</h2>
       <ul style="margin:0 0 24px;padding-left:20px;font-size:0.92rem;">
         ${guide.itinerary.map(([d, v]) => `<li style="margin-bottom:8px;"><strong>${d}</strong>：${v}</li>`).join("")}
       </ul>
-      <p style="color:var(--ink-72);">必遊景點：${guide.spots.map(([k, v]) => `<strong>${k}</strong>（${v}）`).join("；")}。</p>
+      <p style="color:var(--ink-72);">值得去的地方：${guide.spots.map(([k, v]) => `<strong>${k}</strong>（${v}）`).join("；")}。</p>
     </section>
 
     ${affiliateTextStrip(cityId, "holiday")}
@@ -1575,9 +1580,9 @@ ${TOP_NAV_CSS}
     </section>
 
     <footer class="footer">
-      <div><strong>同連假其他城市：</strong>${otherCityLinks}</div>
-      <div><strong>${city.name}其他連假：</strong>${otherHolLinks}</div>
-      <div><a class="link" href="/?city=${cityId}&start=${hack.start}&end=${hack.end}">在月曆收藏這組日期（我的旅期清單）</a> · ${monthLinks.join(" · ")} · <a class="link" href="/${cityId}/">${city.name}全年總覽</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+      <div><strong>同一個連假，其他城市：</strong>${otherCityLinks}</div>
+      <div><strong>其他連假去${city.name}：</strong>${otherHolLinks}</div>
+      <div><a class="link" href="/?city=${cityId}&start=${hack.start}&end=${hack.end}">把這組日期存進我的清單</a> · ${monthLinks.join(" · ")} · <a class="link" href="/${cityId}/">${city.name}全年怎麼挑</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">回 FunGo365 首頁</a></div>
       ${FOOTER_CONTACT}
     </footer>
   </div>
@@ -1611,20 +1616,20 @@ const STATIC_PAGES = [
   {
     slug: "about",
     title: "關於 FunGo365｜2027 日韓旅期指數",
-    desc: "FunGo365 是什麼、房價倍率與機酒預算怎麼算、專欄怎麼寫。2027 日韓 8 城 × 12 月旅期月曆，先避開連假撞期與旺季溢價，再決定出發日。",
+    desc: "FunGo365 是什麼、倍率是什麼、預算怎麼估、專欄怎麼寫。2027 日韓 8 個城市、12 個月的月曆，先看哪幾天會撞上當地連假、哪幾天房價最貴，再決定哪天出發。",
     eyebrow: "FUNGO365 · ABOUT",
     h1: "關於 FunGo365",
     sections: [
       ["這站是做什麼的", [
-        "FunGo365 是 2027 年的日韓旅期指數。台灣人去日本、韓國自由行，最怕兩件事：撞到當地連假，人擠人又排隊；房價被旺季抬上去，同樣的房間貴一倍。",
-        "我們把東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山 8 個城市、2027 年 12 個月的旅期攤開成月曆：哪幾天撞台灣連假、哪幾天撞日韓當地連假、房價大概是平季的幾倍、機票加住宿要抓多少預算。先看完月曆，再決定出發日，順序不要反過來。"
+        "FunGo365 幫你挑 2027 年去日韓的好日子。台灣人去日本、韓國自由行，最怕兩件事：撞到當地連假，人擠人又排隊；房價被旺季抬上去，同樣的房間貴一倍。",
+        "我們把東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山 8 個城市、2027 年 12 個月攤開成月曆：哪幾天台灣放假、哪幾天當地也放假（兩邊撞在一起，人擠人又貴）、房價大概是平常的幾倍、機票加住宿要抓多少錢。先看完月曆，再決定哪天出發，順序不要反過來。"
       ]],
-      ["倍率和預算怎麼算", [
-        "房價倍率是本站模型試算的水位指標：拿平季房價當 1.0，依當地連假、賞櫻、滑雪等旺季因素往上調。它是用來比較「哪一段時間去比較不痛」，不是旅行社報價，也不是即時房價。",
-        "機酒預算同理，是抓一個量級讓你編預算、比方案用的。下訂之前，實際價格一律以訂房與機票平台當下顯示為準——看到比我們估的便宜，就下手，不用等。"
+      ["倍率是什麼？預算怎麼估？", [
+        "倍率就是跟平常比，房價貴多少。平季是不旺不淡的平常時候，價錢當 1.0；1.1 貴約一成，2.0 就是兩倍。碰上當地連假、櫻花季、滑雪季，我們就把倍率往上調。它是拿來比「哪段時間去比較不痛」的，不是旅行社報價，也不是你現在打開訂房網站看到的即時價錢。",
+        "機票加住宿的預算也一樣，是抓個大概，讓你先編預算、比方案。真的要訂之前，價錢以平台當下顯示的為準——看到比我們估的便宜，就下手，不用等。"
       ]],
       ["專欄怎麼寫", [
-        "旅人專欄用旅人的眼睛寫日韓：吃到的、看到的、踩過的雷，每篇都綁月曆數據，告訴你那個時間點到底該不該出發。",
+        "旅人專欄用旅人的眼睛寫日韓：吃到的、看到的、踩過的雷，每篇都附上月曆數字，幫你判斷那個時間去划不划算。",
         "站上的城市圖是插畫，不是實拍照，我們會標清楚，不拿示意圖假裝去過。"
       ]],
       ["聯絡我們", [
@@ -1635,24 +1640,24 @@ const STATIC_PAGES = [
   {
     slug: "privacy",
     title: "隱私政策｜FunGo365",
-    desc: "FunGo365 如何使用 Google Analytics 4、分潤連結如何運作、「我的旅期清單」存在哪裡。本站不要求註冊，不收集姓名電話。",
+    desc: "我們怎麼用流量統計、分潤連結是怎麼回事、你的清單存在哪裡。這站不用註冊，我們也不收集姓名電話。",
     eyebrow: "FUNGO365 · PRIVACY",
     h1: "隱私政策",
     sections: [
       ["流量統計", [
-        "本站使用 Google Analytics 4 統計瀏覽量與熱門頁面，讓我們知道哪些城市、哪些月份有人在查，下一篇文章該寫什麼。GA 會在你的瀏覽器放 cookie 來辨識訪客；不想被統計，可以在瀏覽器封鎖 cookie，或用無痕模式瀏覽，網站功能不受影響。"
+        "我們用 Google Analytics 4 看有多少人來、大家都在查哪個城市哪個月，下一篇文章就知道該寫什麼。它會在你的瀏覽器放一個 cookie（小檔案）來認訪客。不想被統計，把 cookie 擋掉或用無痕模式就好，網站照樣能用。"
       ]],
       ["分潤連結", [
-        "站上有 Klook、KKday、TOCOO 租車、eSIM 等分潤連結。你透過這些連結購買門票、行程或租車，本站可能獲得佣金——你的價格不會因此變貴，平台給我們的錢是從它的行銷預算出的。點不點、買不買，完全看你，我們把連結放在那裡當作實用比價入口。"
+        "站上有 Klook、KKday、TOCOO 租車、eSIM 這些分潤連結。你點了買門票、行程或租車，我們可能拿到一點佣金。你的價錢不會變貴，這筆錢是平台從行銷預算出的。點不點、買不買都看你，我們只是把比價的入口放在那裡，方便你用。"
       ]],
-      ["我的旅期清單", [
-        "首頁「我的清單」存在你自己瀏覽器的 localStorage 裡，不會上傳到任何伺服器。換一台裝置、或清掉瀏覽器資料，清單就不見了。這是設計如此：我們根本沒有地方存你的資料，也不想存。"
+      ["我的清單存在哪裡", [
+        "首頁「我的清單」就存在你自己的瀏覽器裡（localStorage，一個瀏覽器的小儲物格），不會上傳到任何伺服器。換手機、換電腦，或清掉瀏覽器資料，清單就不見了。我們本來就沒地方存你的資料，也不想存。"
       ]],
       ["我們不收集什麼", [
-        "本站不要求註冊，不收集姓名、電話、身分證字號。你寫信給我們時，信箱只用來回信，不會拿去做別的。"
+        "這站不用註冊，不收集姓名、電話、身分證字號。你寫信給我們時，信箱只用來回信，不會拿去做別的。"
       ]],
       ["聯絡我們", [
-        "對隱私或分潤有任何疑問，寫信到 <a class=\"link\" href=\"mailto:mumu9988@muse.ai\">mumu9988@muse.ai</a>。"
+        "對隱私或分潤有問題，寫信到 <a class=\"link\" href=\"mailto:mumu9988@muse.ai\">mumu9988@muse.ai</a>。"
       ]]
     ]
   }
@@ -1689,7 +1694,7 @@ for (const p of STATIC_PAGES) {
       </section>`).join("\n      ")}
     </article>
     <footer class="footer">
-      <div><a class="link" href="/column/">旅人專欄</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+      <div><a class="link" href="/column/">旅人專欄</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">回 FunGo365 首頁</a></div>
       ${FOOTER_CONTACT}
     </footer>
   </div>
