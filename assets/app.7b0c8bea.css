@@ -959,17 +959,17 @@
     .cover-nav a { color: rgba(245,242,235,.88); text-decoration: none; padding: 10px 0; }
     .cover-nav a:hover { color: #fff; }
     .cover-seal { position: absolute; top: 84px; right: 24px; z-index: 2; background: #9E382A; color: #F5F2EB; writing-mode: vertical-rl; font-family: 'Noto Serif TC', serif; font-size: 16px; letter-spacing: 0.34em; padding: 14px 8px; border-radius: 3px; }
-    .cover-txt { position: absolute; left: 24px; right: 24px; bottom: 30px; z-index: 2; color: #FDFCF9; }
-    .cover-kicker { margin: 0; font-size: 14px; letter-spacing: 0.3em; opacity: .88; }
+    .cover-txt { position: absolute; left: 24px; right: 24px; bottom: 30px; z-index: 2; color: #FDFCF9; text-shadow: 0 1px 14px rgba(6,12,9,.55), 0 1px 3px rgba(6,12,9,.6); }
+    .cover-kicker { margin: 0; font-size: 14px; letter-spacing: 0.22em; opacity: .96; white-space: nowrap; }
     .cover-title { margin: 10px 0 0; font-family: 'Noto Serif TC', serif; font-size: 52px; line-height: 1.16; font-weight: 700; letter-spacing: 0.02em; }
     .cover-meta { padding: 30px 0 6px; }
     .cover-lede { margin: 0; font-size: 17px; line-height: 1.8; color: var(--ink-72); }
-    .cover-stats { display: flex; gap: 40px; margin-top: 26px; }
-    .cover-stat-n { font-family: 'Noto Serif TC', serif; font-size: 40px; font-weight: 700; color: var(--opt-ink); line-height: 1.1; }
-    .cover-stat-l { font-size: 14px; color: var(--ink-48); margin-top: 4px; }
+    .cover-stats { display: flex; gap: 28px; margin-top: 26px; }
+    .cover-stat-n { font-family: 'Noto Serif TC', serif; font-size: 40px; font-weight: 700; color: var(--opt-ink); line-height: 1.1; white-space: nowrap; }
+    .cover-stat-l { font-size: 14px; color: var(--ink-48); margin-top: 4px; white-space: nowrap; }
     /* 首屏引導列：收藏 → PK，文字式不加框 */
-    .cover-guide { display: flex; flex-wrap: wrap; gap: 4px 40px; margin-top: 20px; padding-top: 8px; border-top: 1px solid var(--ink-12); }
-    .cover-guide-btn { background: none; border: none; padding: 0 2px; min-height: 44px; font-size: 16px; font-weight: 700; color: var(--ink); cursor: pointer; font-family: inherit; }
+    .cover-guide { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 20px; padding-top: 8px; border-top: 1px solid var(--ink-12); }
+    .cover-guide-btn { background: none; border: none; padding: 0 2px; min-height: 44px; white-space: nowrap; font-size: 16px; font-weight: 700; color: var(--ink); cursor: pointer; font-family: inherit; }
     .cover-guide-btn:hover { color: #9E382A; }
     .cover-guide-btn.is-saved { color: var(--opt-ink); }
     .cover-guide-pk { color: #9E382A; }
@@ -985,7 +985,7 @@
     .city-btn.active::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #9E382A; margin-right: 8px; vertical-align: 2px; }
     .leave-bar { align-items: flex-start; font-size: 14px; }
     .sub-row { justify-content: flex-start; }
-    .sub-sw-btn { font-size: 14px; padding: 9px 16px; min-height: 40px; }
+    .sub-sw-btn { font-size: 14px; padding: 9px 16px; min-height: 44px; }
     .leave-btn { font-size: 14px; min-height: 44px; padding: 10px 14px; }
 
     @media (min-width: 1100px) {
