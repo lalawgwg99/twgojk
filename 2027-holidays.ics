@@ -9,22 +9,22 @@ UID:fungo365-h0-20261229@fungo365.com
 DTSTAMP:20261210T000000Z
 DTSTART;VALUE=DATE:20261229
 DTEND;VALUE=DATE:20270104
-SUMMARY:【日本】日本新年假期（多數個人店公休、房價高
- 峰）
-DESCRIPTION:日本新年假期（多數個人店公休、房價高峰）\n
- 看會不會撞上當地連假、請假怎麼請：https://fungo365.com/20
- 27-holidays/
+SUMMARY:【日本】日本新年假期（很多小店休息、房價最貴
+ ）
+DESCRIPTION:日本新年假期（很多小店休息、房價最貴）\n看
+ 會不會撞上當地連假、請假怎麼請：https://fungo365.com/2027-
+ holidays/
 END:VEVENT
 BEGIN:VEVENT
 UID:fungo365-h0-20271229@fungo365.com
 DTSTAMP:20261210T000000Z
 DTSTART;VALUE=DATE:20271229
 DTEND;VALUE=DATE:20280104
-SUMMARY:【日本】日本新年假期（多數個人店公休、房價高
- 峰）
-DESCRIPTION:日本新年假期（多數個人店公休、房價高峰）\n
- 看會不會撞上當地連假、請假怎麼請：https://fungo365.com/20
- 27-holidays/
+SUMMARY:【日本】日本新年假期（很多小店休息、房價最貴
+ ）
+DESCRIPTION:日本新年假期（很多小店休息、房價最貴）\n看
+ 會不會撞上當地連假、請假怎麼請：https://fungo365.com/2027-
+ holidays/
 END:VEVENT
 BEGIN:VEVENT
 UID:fungo365-h1-20270109@fungo365.com
@@ -51,11 +51,11 @@ UID:fungo365-h3-20270429@fungo365.com
 DTSTAMP:20261210T000000Z
 DTSTART;VALUE=DATE:20270429
 DTEND;VALUE=DATE:20270506
-SUMMARY:【日本】日本黃金週（4/29–5/5，全年人潮與旅宿最
- 高峰）
-DESCRIPTION:日本黃金週（4/29–5/5，全年人潮與旅宿最高峰
- ）\n看會不會撞上當地連假、請假怎麼請：https://fungo365.c
- om/2027-holidays/
+SUMMARY:【日本】日本黃金週（4/29–5/5，全年最擠、住宿最
+ 貴）
+DESCRIPTION:日本黃金週（4/29–5/5，全年最擠、住宿最貴）\n
+ 看會不會撞上當地連假、請假怎麼請：https://fungo365.com/20
+ 27-holidays/
 END:VEVENT
 BEGIN:VEVENT
 UID:fungo365-h4-20270717@fungo365.com
@@ -71,11 +71,11 @@ UID:fungo365-h5-20270813@fungo365.com
 DTSTAMP:20261210T000000Z
 DTSTART;VALUE=DATE:20270813
 DTEND;VALUE=DATE:20270817
-SUMMARY:【日本】日本盂蘭盆節（8/13–8/16，境內返鄉旅遊
- 高峰）
-DESCRIPTION:日本盂蘭盆節（8/13–8/16，境內返鄉旅遊高峰）\
- n看會不會撞上當地連假、請假怎麼請：https://fungo365.com/2
- 027-holidays/
+SUMMARY:【日本】日本盂蘭盆節（8/13–8/16，日本人返鄉出
+ 遊，人很多）
+DESCRIPTION:日本盂蘭盆節（8/13–8/16，日本人返鄉出遊，人
+ 很多）\n看會不會撞上當地連假、請假怎麼請：https://fung
+ o365.com/2027-holidays/
 END:VEVENT
 BEGIN:VEVENT
 UID:fungo365-h6-20270918@fungo365.com
@@ -91,20 +91,20 @@ UID:fungo365-h7-20271009@fungo365.com
 DTSTAMP:20261210T000000Z
 DTSTART;VALUE=DATE:20271009
 DTEND;VALUE=DATE:20271012
-SUMMARY:【日本】日本體育之日三連休（10/9–10/11，與台灣
- 國慶撞期）
-DESCRIPTION:日本體育之日三連休（10/9–10/11，與台灣國慶撞
- 期）\n看會不會撞上當地連假、請假怎麼請：https://fungo36
- 5.com/2027-holidays/
+SUMMARY:【日本】日本體育之日三連休（10/9–10/11，跟台灣
+ 國慶連假撞在一起）
+DESCRIPTION:日本體育之日三連休（10/9–10/11，跟台灣國慶連
+ 假撞在一起）\n看會不會撞上當地連假、請假怎麼請：htt
+ ps://fungo365.com/2027-holidays/
 END:VEVENT
 BEGIN:VEVENT
 UID:fungo365-h8-20271121@fungo365.com
 DTSTAMP:20261210T000000Z
 DTSTART;VALUE=DATE:20271121
 DTEND;VALUE=DATE:20271124
-SUMMARY:【日本】日本勤勞感謝連假（撞賞楓最高峰，房價
- 極貴）
-DESCRIPTION:日本勤勞感謝連假（撞賞楓最高峰，房價極貴）
+SUMMARY:【日本】日本勤勞感謝連假（正好楓葉最紅，房價
+ 很貴）
+DESCRIPTION:日本勤勞感謝連假（正好楓葉最紅，房價很貴）
  \n看會不會撞上當地連假、請假怎麼請：https://fungo365.com/
  2027-holidays/
 END:VEVENT
@@ -164,21 +164,21 @@ UID:fungo365-h16-20270227@fungo365.com
 DTSTAMP:20261210T000000Z
 DTSTART;VALUE=DATE:20270227
 DTEND;VALUE=DATE:20270302
-SUMMARY:【台灣】台灣 228 連假（2/27–3/1，機票微幅上揚）
-DESCRIPTION:台灣 228 連假（2/27–3/1，機票微幅上揚）\n看會
- 不會撞上當地連假、請假怎麼請：https://fungo365.com/2027-hol
- idays/
+SUMMARY:【台灣】台灣 228 連假（2/27–3/1，機票貴一點）
+DESCRIPTION:台灣 228 連假（2/27–3/1，機票貴一點）\n看會不
+ 會撞上當地連假、請假怎麼請：https://fungo365.com/2027-holida
+ ys/
 END:VEVENT
 BEGIN:VEVENT
 UID:fungo365-h17-20270403@fungo365.com
 DTSTAMP:20261210T000000Z
 DTSTART;VALUE=DATE:20270403
 DTEND;VALUE=DATE:20270407
-SUMMARY:【台灣】台灣兒童清明 4 日連假（4/3–4/6，機票需
- 求高峰）
-DESCRIPTION:台灣兒童清明 4 日連假（4/3–4/6，機票需求高峰
- ）\n看會不會撞上當地連假、請假怎麼請：https://fungo365.c
- om/2027-holidays/
+SUMMARY:【台灣】台灣兒童清明 4 日連假（4/3–4/6，機票最
+ 搶手）
+DESCRIPTION:台灣兒童清明 4 日連假（4/3–4/6，機票最搶手）
+ \n看會不會撞上當地連假、請假怎麼請：https://fungo365.com/
+ 2027-holidays/
 END:VEVENT
 BEGIN:VEVENT
 UID:fungo365-h18-20270430@fungo365.com

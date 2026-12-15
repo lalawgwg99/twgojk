@@ -65,6 +65,27 @@ vm.runInContext(
 );
 const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, LINKS, tpKlook, agodaTrack } = sandbox.__EXPORTS__;
 
+// 數據對照圖（程式畫的長條圖，數字直接取月曆計算；文字版數字同時可見，不靠圖傳資訊）
+function barChart(title, rows, note) {
+  const max = Math.max(...rows.map(r => r.value));
+  const bars = rows.map(r => {
+    const pct = Math.max(6, Math.round(r.value / max * 100));
+    const color = r.tone === "peak" ? "#9E382A" : (r.tone === "opt" ? "#1D5233" : "#8A8578");
+    return `<div style="display:grid;grid-template-columns:106px 1fr 98px;gap:10px;align-items:center;margin:0 0 10px;font-size:14px;">
+      <div style="line-height:1.4;">${r.label}</div>
+      <div style="height:18px;background:rgba(26,26,24,0.08);border-radius:3px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${color};border-radius:3px;"></div></div>
+      <div style="font-family:'DM Mono',monospace;font-size:14px;text-align:right;">${r.text}</div>
+    </div>`;
+  }).join("");
+  const alt = rows.map(r => `${r.label} ${r.text}`).join("；");
+  return `<figure role="img" aria-label="${title}：${alt}" style="margin:24px 0 8px;padding:20px 0 4px;border-top:1px solid rgba(26,26,24,0.14);">
+    <figcaption style="font-family:'Noto Serif TC',serif;font-size:1.05rem;font-weight:700;margin:0 0 14px;">${title}</figcaption>
+    ${bars}
+    ${note ? `<p style="font-size:0.82rem;color:rgba(26,26,24,0.56);margin:6px 0 0;">${note}</p>` : ""}
+  </figure>`;
+}
+
+
 // ============================================================================
 // SHARED MINIMAL TOP NAV & AFFILIATE TEXT STRIP (少框規格・單一分潤來源)
 // ============================================================================
@@ -998,6 +1019,37 @@ ${TOP_NAV_CSS}
   </style>
 </head>`;
 
+function columnChart(slug) {
+  if (slug === "golden-week-after") {
+    const rows = Object.values(CITIES).map(c => {
+      const gw = evalRange(c, "2027-04-29", "2027-05-05");
+      const after = evalRange(c, "2027-05-06", "2027-05-10");
+      return { name: c.name, gw: gw.avgPrice, after: after.avgPrice };
+    });
+    return barChart("黃金週 vs 黃金週後，住宿是平常的幾倍",
+      rows.flatMap(r => [
+        { label: `${r.name}・黃金週`, value: r.gw, text: `${r.gw} 倍`, tone: "peak" },
+        { label: `${r.name}・5/6 之後`, value: r.after, text: `${r.after} 倍`, tone: "opt" }
+      ]),
+      "倍率就是跟平常比：1.0 是平常價錢，2.0 是兩倍。黃金週取 4/29–5/5，之後取 5/6–5/10，我們月曆自己算的。");
+  }
+  if (slug === "kyoto-maple") {
+    const kyoto = CITIES.kyoto;
+    return barChart("京都三個月的住宿倍率", [9, 10, 11].map(m => ({
+      label: `${m + 1} 月`, value: kyoto.m[m][3], text: `${kyoto.m[m][3]} 倍`,
+      tone: kyoto.m[m][3] >= 1.9 ? "peak" : (kyoto.m[m][3] <= 1.5 ? "opt" : "")
+    })), "11 月楓葉最紅，也最貴；10 月和 12 月初便宜很多。倍率 1.0 是平常價錢。");
+  }
+  if (slug === "hokkaido-lavender") {
+    const hk = CITIES.hokkaido;
+    return barChart("北海道夏天前後的住宿倍率", [5, 6, 7, 8].map(m => ({
+      label: `${m + 1} 月`, value: hk.m[m][3], text: `${hk.m[m][3]} 倍`,
+      tone: hk.m[m][3] >= 1.9 ? "peak" : (hk.m[m][3] <= 1.3 ? "opt" : "")
+    })), "7、8 月薰衣草和避暑人潮一起來，房價跳到快兩倍；6 月和 9 月便宜很多。");
+  }
+  return "";
+}
+
 let columnCount = 0;
 try {
   const columnSrcDir = new URL("./content/column/", import.meta.url);
@@ -1056,6 +1108,7 @@ try {
     <section class="sec" aria-label="這篇的數字">
       <h2>這篇的數字</h2>
       <p class="rate-def">先講倍率是什麼：就是跟平常比，住宿貴多少。平季是不旺不淡的平常時候，價錢當 1.0；1.1 貴約一成，1.4 貴四成，2.0 就是兩倍。</p>
+      ${columnChart(a.slug)}
       ${renderDataCard(a.dataRows)}
       <p style="font-size:0.78rem;color:var(--ink-48);margin:16px 0 0;">這些數字是我們月曆自己算的，不是官方報價。花什麼時候開、店幾點開，還是以官方公告為準。</p>
     </section>
@@ -1330,6 +1383,7 @@ const HOLIDAY_COUNTRY = {
     return out;
   }
 
+  const CHART_PAGES = new Set(["labor-day-tokyo", "labor-day-kyoto", "labor-day-hokkaido", "labor-day-fukuoka", "spring-festival-seoul"]);
   const verdictParas = new Set();
   const dupParas = [];
   holPageCount = 0;
@@ -1351,33 +1405,42 @@ const HOLIDAY_COUNTRY = {
       const guide = (MONTH_GUIDES[cityId] && MONTH_GUIDES[cityId][pmIdx]) || SEASON_GUIDES[cityId][getSeasonKey(pmIdx)];
       const [low, high, rainPct, basePrice, wear, bonus] = city.m[pmIdx];
 
-      // 最佳替代日：前後兩個月內（不含本月）住宿倍率最低的月份，同天數對比兩人機酒總價
-      let altIdx = -1, altPrice = Infinity;
-      for (let m = Math.max(0, pmIdx - 2); m <= Math.min(11, pmIdx + 2); m++) {
-        if (m === pmIdx) continue;
-        const p = city.m[m][3];
-        if (p < altPrice || (p === altPrice && Math.abs(m - pmIdx) < Math.abs(altIdx - pmIdx))) { altPrice = p; altIdx = m; }
-      }
-      let altStart = new Date(2027, altIdx, 1);
-      let altEnd = new Date(altStart.getTime() + (days - 1) * 86400000);
-      if (altEnd.getFullYear() > 2027) { altEnd = new Date(2027, 11, 31); altStart = new Date(altEnd.getTime() - (days - 1) * 86400000); }
+      // 最佳替代日：前後兩個月內逐日掃描同天數區間，挑兩人總價最低、且不撞紅區連假的一段
+      // （舊版只看整月倍率、固定從 1 號起算，會把跨年/春節/黃金週紅區推薦成便宜替代日）
       const rCur = evalRange(city, hack.start, hack.end);
-      const rAlt = evalRange(city, fmtD(altStart), fmtD(altEnd));
+      let altStart = null, altEnd = null, rAlt = null;
+      const scanFrom = new Date(2027, Math.max(0, pmIdx - 2), 1);
+      const scanTo = new Date(2027, Math.min(11, pmIdx + 2) + 1, 0);
+      for (let d = new Date(scanFrom); d <= scanTo; d.setDate(d.getDate() + 1)) {
+        const candEnd = new Date(d.getTime() + (days - 1) * 86400000);
+        if (candEnd.getFullYear() > 2027) break;
+        if (d <= we && candEnd >= ws) continue; // 不跟連假本段重疊
+        const r = evalRange(city, fmtD(d), fmtD(candEnd));
+        if (r.level === "red") continue;
+        if (!rAlt || r.perPerson < rAlt.perPerson) { altStart = new Date(d); altEnd = candEnd; rAlt = r; }
+      }
+      if (!rAlt) { // 保底：前後兩月全是紅區時退回整月最低倍率月份的 1 號
+        let altIdx0 = pmIdx === 0 ? 1 : pmIdx - 1;
+        altStart = new Date(2027, altIdx0, 1);
+        altEnd = new Date(altStart.getTime() + (days - 1) * 86400000);
+        rAlt = evalRange(city, fmtD(altStart), fmtD(altEnd));
+      }
+      const altIdx = altStart.getMonth();
+      const altPrice = rAlt.avgPrice;
       const cur2 = Math.round(rCur.perPerson * 2 / 100) * 100;
       const alt2 = Math.round(rAlt.perPerson * 2 / 100) * 100;
       const altCheaper = alt2 < cur2 - 500;
 
-      const lvlLabel = rCur.level === "red" ? "人多又貴" : (rCur.level === "yellow" ? "價格普通" : "最划算");
+      const lvlLabel = rCur.level === "red" ? (rCur.avgPrice >= 1.5 ? "人多又貴" : "人很多")
+        : (rCur.level === "yellow" ? (rCur.avgPrice >= 1.7 ? "比平常貴不少" : "價格普通") : "最划算");
       const lvlClass = rCur.level === "red" ? "p-red" : (rCur.level === "yellow" ? "p-yellow" : "p-green");
       const h0 = guide.highlights && guide.highlights[0];
-      const citySentence = rCur.level === "red"
-        ? `${city.name} ${pmIdx + 1} 月住宿約平常價錢的 ${basePrice} 倍，已經很貴了；氣溫 ${low}–${high}°C，${wear}。`
-        : (rCur.level === "yellow"
-          ? `${city.name} ${pmIdx + 1} 月住宿約平常價錢的 ${basePrice} 倍，價格普通；氣溫 ${low}–${high}°C，${wear}。`
-          : `${city.name} ${pmIdx + 1} 月住宿只要平常價錢的 ${basePrice} 倍，是全年最便宜的幾週之一；氣溫 ${low}–${high}°C，${wear}。`);
+      // 判斷句用這段連假的實際倍率（rCur.avgPrice），不用整月平均，避免跟同頁大數字打架
+      const priceWord = rCur.avgPrice >= 2 ? "真的很貴" : (rCur.avgPrice >= 1.5 ? "比平常貴不少" : (rCur.avgPrice >= 1.25 ? "比平常貴一點" : "跟平常差不多"));
+      const citySentence = `這段連假去${city.name}，住宿約平常價錢的 ${rCur.avgPrice} 倍，${priceWord}（整個 ${pmIdx + 1} 月平均是 ${basePrice} 倍，連假這幾天會再往上跳）；氣溫 ${low}–${high}°C，${wear}。`;
       const altSentence = altCheaper
-        ? `如果日期能挪，我會改到 ${altIdx + 1} 月（例如 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}，同樣 ${days} 天），住宿約平常價錢的 ${altPrice} 倍，兩人機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}——同樣的${city.name}，只是換個週末出發。`
-        : `這段時間本來就是前後兩個月裡最便宜的，${altIdx + 1} 月住宿也要平常價錢的 ${altPrice} 倍，硬挪反而更貴。別換了，提早訂房比較實在。`;
+        ? `如果日期能挪，我會改到 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}（同樣 ${days} 天），那段住宿約平常價錢的 ${altPrice} 倍，兩人機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}——同樣的${city.name}，只是換幾天出發。`
+        : `前後兩個月我也比過了，挪過去省不到多少。別換了，照原日期去，記得提早訂房。`;
       const verdict = `${HOLIDAY_CORE[hp.slug]}${HOLIDAY_COUNTRY[hp.slug][country]}${citySentence}${h0 ? `這個月我最想追的是「${h0[0]}」——${h0[1]}。` : ""}${altSentence}`;
       if (verdictParas.has(verdict)) dupParas.push(`${hp.slug}-${cityId}`);
       verdictParas.add(verdict);
@@ -1416,7 +1479,7 @@ const HOLIDAY_COUNTRY = {
           { "@type": "Question", name: `2027 年${hp.name}連假去${city.name}會撞當地連假嗎？`, acceptedAnswer: { "@type": "Answer", text: collisions.length ? `會撞上${collisions.map(c => c.name).join("、")}，${collisions[0].lvl === "red" ? "人會很多、房價也高，能錯開就錯開，不然就提早訂房。" : "會比平常貴一點，提早訂房就好。"}` : `不會撞上${countryLabel[country]}大連假，人潮跟平常週末差不多。` } },
           { "@type": "Question", name: `${city.name} ${pmIdx + 1} 月住宿大概是平常價錢的幾倍？`, acceptedAnswer: { "@type": "Answer", text: `${city.name} ${pmIdx + 1} 月住宿約平常價錢的 ${basePrice} 倍，氣溫 ${low}–${high}°C，下雨機率約 ${rainPct}%。` } },
           { "@type": "Question", name: `2027 ${hp.name}去${city.name}會不會很貴？`, acceptedAnswer: { "@type": "Answer", text: `${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）${city.name}住宿約平常價錢的 ${rCur.avgPrice} 倍（${lvlLabel}），兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}。${altCheaper ? `改到 ${altIdx + 1} 月，大概能省 ${fmtTWD2(cur2 - alt2)}。` : "這段時間本來就是前後兩個月裡最便宜的。"}` } },
-          { "@type": "Question", name: `${hp.name}去${city.name}，改哪幾天去最划算？`, acceptedAnswer: { "@type": "Answer", text: altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}），住宿約平常價錢的 ${altPrice} 倍，兩人同樣 ${days} 天，機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}。` : `這段時間本來就是前後兩個月裡最便宜的，就照原日期去，記得提早訂房。` } }
+          { "@type": "Question", name: `${hp.name}去${city.name}，改哪幾天去最划算？`, acceptedAnswer: { "@type": "Answer", text: altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}），住宿約平常價錢的 ${altPrice} 倍，兩人同樣 ${days} 天，機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}。` : `前後兩個月比過了，挪過去省不到多少，就照原日期去，記得提早訂房。` } }
         ]
       };
       const pageBreadcrumb = {
@@ -1538,6 +1601,10 @@ ${TOP_NAV_CSS}
     <section class="sec" aria-label="旅人判斷">
       <h2>一、我會怎麼選</h2>
       <p>${verdict}</p>
+      ${CHART_PAGES.has(pageSlug) && altCheaper ? barChart(`連假去 vs 換幾天去，差多少`, [
+        { label: `${hp.name}連假 ${mdShort(hack.start)}–${mdShort(hack.end)}`, value: cur2, text: fmtTWD2(cur2), tone: "peak" },
+        { label: `換到 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}`, value: alt2, text: fmtTWD2(alt2), tone: "opt" }
+      ], `兩個人 ${days} 天，來回機票加住宿的估算。住宿倍率：連假這段約平常的 ${rCur.avgPrice} 倍，換過去那段約 ${altPrice} 倍。`) : ""}
     </section>
 
     <section class="sec" aria-label="會不會撞上當地連假">
@@ -1556,7 +1623,7 @@ ${TOP_NAV_CSS}
 
     <section class="sec" aria-label="機票加住宿預算">
       <h2>四、機票加住宿，大概要抓多少（我們估的）</h2>
-      <p>${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天）：每人約 ${fmtTWD2(rCur.perPerson)}，兩個人去約 ${fmtTWD2(cur2)}（來回機票＋住宿，${rCur.nights} 晚）。${altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}）兩人約 ${fmtTWD2(alt2)}，能省 ${fmtTWD2(cur2 - alt2)}。` : `前後兩個月裡最便宜的那段時間，兩個人也要 ${fmtTWD2(alt2)}，沒比較划算。`}</p>
+      <p>${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天）：每人約 ${fmtTWD2(rCur.perPerson)}，兩個人去約 ${fmtTWD2(cur2)}（來回機票＋住宿，${rCur.nights} 晚）。${altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}）兩人約 ${fmtTWD2(alt2)}，能省 ${fmtTWD2(cur2 - alt2)}。` : `前後兩個月最便宜的那段時間（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}），兩個人也要 ${fmtTWD2(alt2)}，省不到多少。`}</p>
       <p style="color:var(--ink-48);font-size:0.82rem;">這是我們用倍率估的數字，抓個大概就好。真的要訂的時候，價錢以平台當下顯示的為準。</p>
     </section>
 
