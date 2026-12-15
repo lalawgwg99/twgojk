@@ -792,7 +792,9 @@ const COLUMN_COVER_CITY = {
   "fukuoka-228": "fukuoka",
   "tokyo-december-lights": "tokyo",
   "gamcheon-village": "busan",
-  "hokkaido-november": "hokkaido"
+  "hokkaido-november": "hokkaido",
+  "golden-week-after": "tokyo",
+  "japan-korea-off-season": "fukuoka"
 };
 // 各篇發布日（未列者用 COLUMN_PUBLISH_DATE）
 const COLUMN_PUBLISH_DATES = {
@@ -814,7 +816,9 @@ const COLUMN_PUBLISH_DATES = {
   "fukuoka-228": "2026-12-15",
   "tokyo-december-lights": "2026-12-15",
   "gamcheon-village": "2026-12-15",
-  "hokkaido-november": "2026-12-15"
+  "hokkaido-november": "2026-12-15",
+  "golden-week-after": "2026-12-15",
+  "japan-korea-off-season": "2026-12-15"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 const columnCoverCity = slug => COLUMN_COVER_CITY[slug] || "tokyo";
@@ -1324,8 +1328,13 @@ const HOLIDAY_COUNTRY = {
 
       const pageSlug = `${hp.slug}-${cityId}`;
       const pageUrl = `${SITE_URL}/holidays/${pageSlug}/`;
-      const pageTitle = `2027 ${hp.name}去${city.name}好嗎？撞期、房價倍率與最佳替代日｜FunGo365`;
-      const pageDesc = `2027 年${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）去${city.name}會撞當地連假嗎？${city.name} ${pmIdx + 1} 月住宿約平季 ${basePrice} 倍，兩人 ${days} 天機酒約 ${fmtTWD2(cur2)}。附撞期對照、最佳替代日與 3 日行程。`;
+      const isGwJp = hp.slug === "labor-day" && country === "JP";
+      const pageTitle = isGwJp
+        ? `2027 勞動節撞日本黃金週，去${city.name}好嗎？房價倍率與最佳替代日｜FunGo365`
+        : `2027 ${hp.name}去${city.name}好嗎？撞期、房價倍率與最佳替代日｜FunGo365`;
+      const pageDesc = isGwJp
+        ? `2027 年勞動節連假（${mdShort(hack.start)}–${mdShort(hack.end)}）正撞日本黃金週（4/29–5/5），去${city.name}住宿約平季 ${rCur.avgPrice} 倍，兩人 ${days} 天機酒約 ${fmtTWD2(cur2)}。附撞期對照、5/6 後便宜窗口與 3 日行程。`
+        : `2027 年${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）去${city.name}會撞當地連假嗎？${city.name} ${pmIdx + 1} 月住宿約平季 ${basePrice} 倍，兩人 ${days} 天機酒約 ${fmtTWD2(cur2)}。附撞期對照、最佳替代日與 3 日行程。`;
 
       const monthRows = [];
       for (let m = pmIdx; m <= emIdx; m++) {
@@ -1350,6 +1359,7 @@ const HOLIDAY_COUNTRY = {
         "mainEntity": [
           { "@type": "Question", name: `2027 年${hp.name}連假去${city.name}會撞當地連假嗎？`, acceptedAnswer: { "@type": "Answer", text: collisions.length ? `會撞上${collisions.map(c => c.name).join("、")}，${collisions[0].lvl === "red" ? "屬於高峰警戒，建議錯開或提早鎖房。" : "屬於留意溢價，提早訂房即可。"}` : `不會撞上${countryLabel[country]}大型連假，當地人潮為平常週末水準。` } },
           { "@type": "Question", name: `${city.name} ${pmIdx + 1} 月住宿大概是平季幾倍？`, acceptedAnswer: { "@type": "Answer", text: `${city.name} ${pmIdx + 1} 月基準住宿約平季 ${basePrice} 倍，氣溫 ${low}–${high}°C，降雨機率約 ${rainPct}%。` } },
+          { "@type": "Question", name: `2027 ${hp.name}去${city.name}會不會很貴？`, acceptedAnswer: { "@type": "Answer", text: `${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）${city.name}住宿約平季 ${rCur.avgPrice} 倍（${lvlLabel}），兩人 ${days} 天機酒約 ${fmtTWD2(cur2)}。${altCheaper ? `改到 ${altIdx + 1} 月約可省 ${fmtTWD2(cur2 - alt2)}。` : "這個連假本身就是前後兩個月裡最便宜的窗口。"}` } },
           { "@type": "Question", name: `${hp.name}去${city.name}，改哪幾天去最划算？`, acceptedAnswer: { "@type": "Answer", text: altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}），住宿約 ${altPrice} 倍，兩人同樣 ${days} 天機酒約可省 ${fmtTWD2(cur2 - alt2)}。` : `這個連假本身就是前後兩個月裡最便宜的窗口，建議維持原日期並提早訂房。` } }
         ]
       };
@@ -1505,7 +1515,7 @@ ${TOP_NAV_CSS}
     <footer class="footer">
       <div><strong>同連假其他城市：</strong>${otherCityLinks}</div>
       <div><strong>${city.name}其他連假：</strong>${otherHolLinks}</div>
-      <div>${monthLinks.join(" · ")} · <a class="link" href="/${cityId}/">${city.name}全年總覽</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
+      <div><a class="link" href="/?city=${cityId}&start=${hack.start}&end=${hack.end}">在月曆收藏這組日期（我的旅期清單）</a> · ${monthLinks.join(" · ")} · <a class="link" href="/${cityId}/">${city.name}全年總覽</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
       ${FOOTER_CONTACT}
     </footer>
   </div>
