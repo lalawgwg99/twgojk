@@ -135,7 +135,7 @@
       { id: "sakura", label: "追櫻賞花", picks: [
         { city: "fukuoka", month: 2, note: "3月底最早滿開", start: "2027-03-25", end: "2027-03-29" },
         { city: "tokyo",   month: 2, note: "3月底目黑川夜櫻", start: "2027-03-26", end: "2027-03-30" },
-        { city: "seoul",   month: 3, note: "4月初石村湖高CP", start: "2027-04-03", end: "2027-04-07" },
+        { city: "seoul",   month: 3, note: "4月初石村湖很划算", start: "2027-04-03", end: "2027-04-07" },
         { city: "hokkaido",month: 3, note: "4月底避開黃金週", start: "2027-04-24", end: "2027-04-28" }
       ]},
       { id: "maple", label: "秋楓銀杏", picks: [
@@ -144,7 +144,7 @@
         { city: "tokyo",   month: 10, note: "11月底外苑銀杏" },
         { city: "kyoto",   month: 11, note: "12月初晚楓半價" }
       ]},
-      { id: "snow", label: "頂級粉雪", picks: [
+      { id: "snow", label: "滑雪粉雪", picks: [
         { city: "hokkaido",month: 0, note: "1月最厚乾爽粉雪" },
         { city: "hokkaido",month: 2, note: "3月春雪房價大降" },
         { city: "seoul",   month: 0, note: "1月近郊滑雪＋草莓" },
@@ -156,7 +156,7 @@
         { city: "tokyo",   month: 0, note: "1月巨蛋巡演＋折扣" },
         { city: "osaka",   month: 9, note: "10月萬聖節＋巨蛋" }
       ]},
-      { id: "budget", label: "2萬內高CP", picks: [
+      { id: "budget", label: "2萬內最省", picks: [
         { city: "busan",   month: 0, note: "1月晴朗住宿最低" },
         { city: "okinawa", month: 0, note: "1月賞鯨渡假村半價" },
         { city: "fukuoka", month: 1, note: "2月美食快閃超省" },
@@ -2475,7 +2475,7 @@
       if (!g) return;
 
       const mNum = monthIdx + 1;
-      document.getElementById("guideTitle").textContent = `${city.name} ${mNum} 月精選提案`;
+      document.getElementById("guideTitle").textContent = `${city.name} ${mNum} 月這樣玩`;
 
       const noteEl = document.getElementById("guideMonthNote");
       if (noteEl) {
@@ -2576,17 +2576,17 @@
       price = Math.min(3.4, +price.toFixed(1));
 
       let level = "green";
-      let tag = peakTag || "適宜";
+      let tag = peakTag || "不錯";
 
       if (redHit || price >= 2.1) {
         level = "red";
-        tag = redHit ? redHit.tag : (peakTag || "高峰");
+        tag = redHit ? redHit.tag : (peakTag || "貴");
       } else if (yellowHit || price >= 1.5 || rainPct >= 42 || high >= 33) {
         level = "yellow";
         if (yellowHit) tag = yellowHit.tag;
         else if (rainPct >= 42) tag = peakTag || "多雨";
         else if (isWeekend) tag = "週末";
-        else tag = peakTag || "常態";
+        else tag = peakTag || "普通";
       } else if (isWeekend && price >= 1.3) {
         level = "yellow";
         tag = "週末";
@@ -2731,7 +2731,7 @@
         // 無障礙標籤：只念 innerHTML 會變成「17 適宜」，聽不出星期、貴不貴、是不是連假。
         // 等級文案沿用站上既有 lblMap（最佳窗口／季節常態／高峰警戒），不另創一套；
         // info.tag 若與連假 tag 相同就不重複念，改念連假全名（info.hits[].name）。
-        const lvlLabel = { green: "最佳窗口", yellow: "季節常態", red: "高峰警戒" }[info.level];
+        const lvlLabel = { green: "最划算", yellow: "價格普通", red: "人多又貴" }[info.level];
         const tagPart = info.tag && !info.hits.some(h => h.tag === info.tag) ? `，${info.tag}` : "";
         const hitPart = info.hits.length ? `，${info.hits.map(h => h.name).join("；")}` : "";
         btn.setAttribute("aria-label",
@@ -2811,20 +2811,20 @@
         const seal = document.getElementById("coverSeal");
         const title = document.getElementById("coverTitle");
         if (r.level === "red") {
-          seal.textContent = "高峰警戒";
+          seal.textContent = "人多又貴";
           title.innerHTML = `${city.name}，<br />${mNames[mNum - 1]}月先避開`;
         } else if (r.level === "yellow") {
-          seal.textContent = "季節常態";
-          title.innerHTML = `${city.name}，<br />${mNames[mNum - 1]}月平季水位`;
+          seal.textContent = "價格普通";
+          title.innerHTML = `${city.name}，<br />${mNames[mNum - 1]}月價格普通`;
         } else {
-          seal.textContent = "最佳窗口";
+          seal.textContent = "最划算";
           title.innerHTML = `${city.name}，<br />${mNames[mNum - 1]}月去最划算`;
         }
         document.getElementById("coverKicker").textContent =
           `${city.en.toUpperCase()} · ${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}`;
         document.getElementById("coverLede").textContent = r.allHits.length
-          ? `這段撞上${r.allHits.map(h => h.name).join("、")}，${r.dayInfos.length}天${r.nights}夜，${r.mid.low}–${r.mid.high}°C，降雨機率 ${r.mid.rainPct}%。`
-          : `避開當地連假，房價還在平季水位。${r.dayInfos.length}天${r.nights}夜，${r.mid.low}–${r.mid.high}°C，降雨機率 ${r.mid.rainPct}%。`;
+          ? `這段時間撞上${r.allHits.map(h => h.name).join("、")}，人會很多。${r.dayInfos.length}天${r.nights}夜，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`
+          : `沒撞上當地連假，房價跟平常差不多。${r.dayInfos.length}天${r.nights}夜，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`;
         document.getElementById("coverStatPrice").textContent = `${r.avgPrice}×`;
         document.getElementById("coverStatRain").textContent = `${r.mid.rainPct}%`;
         document.getElementById("coverStatDays").textContent = `${r.dayInfos.length}天`;
@@ -2840,13 +2840,13 @@
       const vTxt = document.getElementById("verdictText");
       if (r.level === "red") {
         vDot.className = "verdict-dot dot-r";
-        vTxt.textContent = r.allHits.some(h => h.lvl === "red") ? "高峰警戒・重疊連假" : "高峰警戒・旺季溢價";
+        vTxt.textContent = r.allHits.some(h => h.lvl === "red") ? "人多又貴・撞上連假" : "人多又貴・旺季房價高";
       } else if (r.level === "yellow") {
         vDot.className = "verdict-dot dot-y";
-        vTxt.textContent = r.mid.rainPct >= 42 ? "季節常態・留意降雨" : "季節常態・微幅溢價";
+        vTxt.textContent = r.mid.rainPct >= 42 ? "價格普通・小心下雨" : "價格普通・比平常貴一點";
       } else {
         vDot.className = "verdict-dot dot-g";
-        vTxt.textContent = "最佳出發窗口";
+        vTxt.textContent = "這段時間去最划算";
       }
 
       const dH = document.getElementById("dotHoliday");
@@ -2856,30 +2856,30 @@
         vH.textContent = r.allHits.map(h => h.name).join("；");
       } else {
         dH.className = "check-dot dot-g";
-        vH.textContent = "未重疊當地大型連假，旅遊品質穩定";
+        vH.textContent = "沒撞上當地大連假，人潮正常";
       }
 
       const dP = document.getElementById("dotPrice");
       const vP = document.getElementById("valPrice");
       if (r.avgPrice >= 1.9) {
         dP.className = "check-dot dot-r";
-        vP.textContent = `旺季高檔（約平季 ${r.avgPrice} 倍）`;
+        vP.textContent = `房價很貴（約是平常的 ${r.avgPrice} 倍）`;
       } else if (r.avgPrice >= 1.4) {
         dP.className = "check-dot dot-y";
-        vP.textContent = `中度溢價（約平季 ${r.avgPrice} 倍）`;
+        vP.textContent = `比平常貴一些（約 ${r.avgPrice} 倍）`;
       } else {
         dP.className = "check-dot dot-g";
-        vP.textContent = `合理平季水位（約平季 ${r.avgPrice} 倍）`;
+        vP.textContent = `跟平常差不多（約 ${r.avgPrice} 倍）`;
       }
 
       const dW = document.getElementById("dotWeather");
       const vW = document.getElementById("valWeather");
       dW.className = `check-dot ${r.mid.rainPct >= 42 || r.mid.high >= 33 ? "dot-y" : "dot-g"}`;
-      vW.textContent = `${r.mid.low}–${r.mid.high}°C（${r.mid.wear}）・降雨機率 ${r.mid.rainPct}%`;
+      vW.textContent = `${r.mid.low}–${r.mid.high}°C，穿${r.mid.wear}・下雨機率 ${r.mid.rainPct}%`;
 
       const total = r.perPerson * state.pax;
       document.getElementById("budgetNum").textContent = `${fmtTWD(total)} ${state.pax > 1 ? `／ ${state.pax}人` : "／ 單人"}`;
-      document.getElementById("budgetSub").textContent = `往返機票約 ${fmtTWD(r.estFlight)} ＋ ${r.nights} 晚旅宿約 ${fmtTWD(r.estHotel)}（每人）`;
+      document.getElementById("budgetSub").textContent = `來回機票約 ${fmtTWD(r.estFlight)}，住 ${r.nights} 晚約 ${fmtTWD(r.estHotel)}，這是每個人的份`;
 
       // Live FX local currency equivalent
       const isJP = city.country === "JP";
@@ -2925,7 +2925,7 @@
 
     function renderCompare() {
       const range = state.startStr === state.endStr ? fmtMD(state.startStr) : `${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}`;
-      document.getElementById("compareTitle").textContent = `${range} 同區間 8 城旅期對照`;
+      document.getElementById("compareTitle").textContent = `${range}，8 個城市比一比`;
 
       const grid = document.getElementById("compareGrid");
       grid.innerHTML = "";
@@ -2943,7 +2943,7 @@
             renderAll();
             window.scrollTo({ top: 0, behavior: "smooth" });
           };
-          const lbl = r.level === "green" ? "最佳" : (r.level === "yellow" ? "常態" : "高峰");
+          const lbl = r.level === "green" ? "划算" : (r.level === "yellow" ? "普通" : "貴");
           btn.innerHTML = `
             <span class="cmp-city">${c.name}</span>
             <span class="cmp-meta">${lbl} · ${r.avgPrice}x</span>
@@ -2956,13 +2956,13 @@
       planA = { cityId: state.cityId, startStr: state.startStr, endStr: state.endStr };
       renderPk();
       syncUrl();
-      showMsg("已鎖定為方案 A！現在去月曆點另一組日期就能直接 PK。", 3200);
+      showMsg("方案 A 定好了！再去月曆點另一組日期，就能比哪組便宜。", 3200);
     }
 
     function clearPlanA() {
       planA = null;
       document.getElementById("pkSection").classList.remove("show");
-      document.getElementById("pkPinBtn").textContent = "鎖定為方案 A，與其他日期 PK 價差";
+      document.getElementById("pkPinBtn").textContent = "把這組定為方案 A，再選一組比價";
       syncUrl();
     }
 
@@ -2971,7 +2971,7 @@
       const pinBtn = document.getElementById("pkPinBtn");
       if (!planA) {
         sec.classList.remove("show");
-        pinBtn.textContent = "鎖定為方案 A，與其他日期 PK 價差";
+        pinBtn.textContent = "把這組定為方案 A，再選一組比價";
         return;
       }
 
@@ -2985,9 +2985,9 @@
       const diff = totA - totB;
       const sameSelection = planA.cityId === state.cityId && planA.startStr === state.startStr && planA.endStr === state.endStr;
 
-      pinBtn.textContent = `已鎖定方案 A（${cityA.name} ${fmtMD(planA.startStr)}–${fmtMD(planA.endStr)}）｜點此重新鎖定`;
+      pinBtn.textContent = `方案 A 定好了（${cityA.name} ${fmtMD(planA.startStr)}–${fmtMD(planA.endStr)}）｜點這裡換一組`;
 
-      const lblMap = { green: "最佳窗口", yellow: "季節常態", red: "高峰警戒" };
+      const lblMap = { green: "最划算", yellow: "價格普通", red: "人多又貴" };
       const dotMap = { green: "dot-g", yellow: "dot-y", red: "dot-r" };
 
       const colA = document.getElementById("pkColA");
@@ -2996,28 +2996,28 @@
       colB.className = `pk-col ${!sameSelection && diff > 0 ? "is-winner" : ""}`;
 
       colA.innerHTML = `
-        <div class="pk-col-head"><span>方案 A（已鎖定）</span><span class="lg"><span class="dot ${dotMap[rA.level]}"></span>${lblMap[rA.level]}</span></div>
+        <div class="pk-col-head"><span>方案 A（定好了）</span><span class="lg"><span class="dot ${dotMap[rA.level]}"></span>${lblMap[rA.level]}</span></div>
         <div class="pk-col-city">${cityA.name}・${fmtMD(planA.startStr)} – ${fmtMD(planA.endStr)}</div>
         <div class="pk-col-price">${fmtTWD(totA)} ${state.pax > 1 ? `／ ${state.pax}人` : "／ 單人"}</div>
-        <div class="pk-col-meta">飯店約 ${rA.avgPrice}x・降雨 ${rA.mid.rainPct}%・${rA.allHits.length ? rA.allHits[0].tag : "無當地連假"}</div>
+        <div class="pk-col-meta">房價約平常的 ${rA.avgPrice} 倍・下雨機率 ${rA.mid.rainPct}%・${rA.allHits.length ? rA.allHits[0].tag : "沒撞連假"}</div>
       `;
 
       colB.innerHTML = `
-        <div class="pk-col-head"><span>方案 B（目前點選）</span><span class="lg"><span class="dot ${dotMap[rB.level]}"></span>${lblMap[rB.level]}</span></div>
+        <div class="pk-col-head"><span>方案 B（現在選的）</span><span class="lg"><span class="dot ${dotMap[rB.level]}"></span>${lblMap[rB.level]}</span></div>
         <div class="pk-col-city">${cityB.name}・${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}</div>
         <div class="pk-col-price">${fmtTWD(totB)} ${state.pax > 1 ? `／ ${state.pax}人` : "／ 單人"}</div>
-        <div class="pk-col-meta">飯店約 ${rB.avgPrice}x・降雨 ${rB.mid.rainPct}%・${rB.allHits.length ? rB.allHits[0].tag : "無當地連假"}</div>
+        <div class="pk-col-meta">房價約平常的 ${rB.avgPrice} 倍・下雨機率 ${rB.mid.rainPct}%・${rB.allHits.length ? rB.allHits[0].tag : "沒撞連假"}</div>
       `;
 
       const pill = document.getElementById("pkDiffPill");
       if (sameSelection) {
-        pill.textContent = "請點月曆另一組日期進行比價";
+        pill.textContent = "再點一組日期，就能比價";
       } else if (diff > 0) {
-        pill.textContent = `選方案 B 現省 ${fmtTWD(diff)}`;
+        pill.textContent = `選 B 省下 ${fmtTWD(diff)}`;
       } else if (diff < 0) {
-        pill.textContent = `方案 A 較省 ${fmtTWD(Math.abs(diff))}`;
+        pill.textContent = `A 比較便宜，省 ${fmtTWD(Math.abs(diff))}`;
       } else {
-        pill.textContent = "兩方案預估預算相近";
+        pill.textContent = "兩組花費差不多";
       }
 
       sec.classList.add("show");
@@ -3031,14 +3031,14 @@
       const totA = fmtTWD(rA.perPerson * state.pax), totB = fmtTWD(rB.perPerson * state.pax);
       const diffTxt = document.getElementById("pkDiffPill").textContent;
       const msg = [
-        `【旅伴投票 PK】哪組日期比較好？`,
+        `【幫我投票】哪組日期比較好？`,
         `🅰️ ${cityA.name}（${fmtMD(planA.startStr)}–${fmtMD(planA.endStr)}）約 ${totA}`,
         `🅱️ ${cityB.name}（${fmtMD(state.startStr)}–${fmtMD(state.endStr)}）約 ${totB}`,
         `👉 ${diffTxt}`,
-        `點開看完整比較：${window.location.href}`
+        `點開看兩組差多少：${window.location.href}`
       ].join("\n");
       if (await copyTextWithFallback(msg)) {
-        showMsg("已複製 PK 投票文案與連結，直接貼進 LINE 群組。", 3000);
+        showMsg("複製好了，貼到 LINE 群組讓旅伴投票吧。", 3000);
       } else {
         showMsg("複製失敗，請長按網址列複製連結。", 3000);
       }
@@ -3061,29 +3061,29 @@
     }
     function saveFavs(list) {
       try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); return true; }
-      catch { showMsg("瀏覽器不允許儲存，收藏無法保存（可能是無痕模式）。", 4000); return false; }
+      catch { showMsg("這個瀏覽器不讓我們存東西，收藏存不起來（無痕模式常常這樣）。", 4000); return false; }
     }
     function addCurrentFav() {
       const list = loadFavs();
       const key = `${state.cityId}|${state.startStr}|${state.endStr}`;
       if (list.some(f => `${f.cityId}|${f.startStr}|${f.endStr}` === key)) {
-        showMsg("這組方案已經在清單裡了。", 2500);
+        showMsg("這組已經收藏過了。", 2500);
         return;
       }
       if (list.length >= FAV_MAX) {
-        showMsg(`清單最多 ${FAV_MAX} 組，先刪掉不用的再收藏。`, 3500);
+        showMsg(`最多收藏 ${FAV_MAX} 組，先刪掉用不到的。`, 3500);
         return;
       }
       list.unshift({ id: `${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, cityId: state.cityId, startStr: state.startStr, endStr: state.endStr, pax: state.pax, savedAt: Date.now() });
       if (!saveFavs(list)) return;
       renderFavs();
-      showMsg("已收藏到我的旅期清單。", 2500);
+      showMsg("收藏好了，在下面「我收藏的日期」裡。", 2500);
     }
     function removeFav(id) {
       saveFavs(loadFavs().filter(f => f.id !== id));
       renderFavs();
       syncCoverGuide();
-      showMsg("已從清單移除。", 2000);
+      showMsg("刪掉了。", 2000);
     }
     // 首屏引導列：收藏目前窗口 / 鎖定為方案 A 再選一組 PK（接既有邏輯，不另做一套）
     function syncCoverGuide() {
@@ -3091,7 +3091,7 @@
       if (!btn) return;
       const key = `${state.cityId}|${state.startStr}|${state.endStr}`;
       const saved = loadFavs().some(f => `${f.cityId}|${f.startStr}|${f.endStr}` === key);
-      btn.textContent = saved ? "✓ 已收藏，去看我的清單" : "＋ 收藏這個窗口";
+      btn.textContent = saved ? "✓ 已收藏，去看我的清單" : "＋ 收藏這組日期";
       btn.classList.toggle("is-saved", saved);
     }
     function coverFav() {
@@ -3123,16 +3123,16 @@
       }
       renderAll();
       window.scrollTo({ top: 0, behavior: "smooth" });
-      showMsg("已套用收藏的方案。", 2500);
+      showMsg("好，就看這組。", 2500);
     }
     function renderFavs() {
       const box = document.getElementById("favList");
       if (!box) return;
       const list = loadFavs();
-      const lblMap = { green: "最佳窗口", yellow: "季節常態", red: "高峰警戒" };
+      const lblMap = { green: "最划算", yellow: "價格普通", red: "人多又貴" };
       const dotMap = { green: "dot-g", yellow: "dot-y", red: "dot-r" };
       if (!list.length) {
-        box.innerHTML = `<p class="fav-empty">還沒有收藏。選好城市與日期後，點評估卡上的「收藏這組方案」，下次進站直接從這裡出發。</p>`;
+        box.innerHTML = `<p class="fav-empty">還沒收藏任何日期。先選城市和日期，再點「收藏這組日期」，下次打開就從這裡接著看。</p>`;
         return;
       }
       box.innerHTML = list.map(f => {
@@ -3143,14 +3143,14 @@
           : `${fmtMD(f.startStr)}–${fmtMD(f.endStr)}（${r.dayInfos.length}天${r.nights}夜）`;
         const total = Math.round(r.perPerson * (f.pax || 1) / 100) * 100;
         const redHit = r.allHits.find(h => h.lvl === "red");
-        const note = redHit ? redHit.tag : (r.allHits.length ? r.allHits[0].tag : "未撞連假");
+        const note = redHit ? redHit.tag : (r.allHits.length ? r.allHits[0].tag : "沒撞連假");
         return `<div class="fav-item">
           <span class="dot ${dotMap[r.level]}" style="flex:none;"></span>
           <div class="fav-info">
             <div class="fav-name">${city.name} ${range}</div>
-            <div class="fav-meta">${lblMap[r.level]} · 住宿約平季 ${r.avgPrice} 倍 · ${fmtTWD(total)}／${f.pax || 1}人 · ${note}</div>
+            <div class="fav-meta">${lblMap[r.level]} · 房價約平常的 ${r.avgPrice} 倍 · ${fmtTWD(total)}／${f.pax || 1}人 · ${note}</div>
           </div>
-          <button type="button" class="fav-btn fav-apply" onclick="applyFav('${f.id}')">套用</button>
+          <button type="button" class="fav-btn fav-apply" onclick="applyFav('${f.id}')">看這組</button>
           <button type="button" class="fav-btn fav-del" onclick="removeFav('${f.id}')" aria-label="刪除這組收藏">刪除</button>
         </div>`;
       }).join("");
@@ -3181,16 +3181,16 @@
         `DTSTAMP:${stamp}`,
         `DTSTART;VALUE=DATE:${fmtIcsDate(sDt)}`,
         `DTEND;VALUE=DATE:${fmtIcsDate(endExclusive)}`,
-        `SUMMARY:${city.name}之旅（FunGo365 旅期評估：${document.getElementById("verdictText").textContent}）`,
-        `DESCRIPTION:預估機酒：${fmtTWD(r.perPerson)}／人\\n當季亮點：${r.mid.bonus}\\n查看即時房價與月曆：${shareUrl}`,
+        `SUMMARY:${city.name}之旅（FunGo365：${document.getElementById("verdictText").textContent}）`,
+        `DESCRIPTION:機票加住宿大概：${fmtTWD(r.perPerson)}／人\\n這個季節的亮點：${r.mid.bonus}\\n看房價和月曆：${shareUrl}`,
         "END:VEVENT",
         "BEGIN:VEVENT",
         `UID:fungo365-remind-${city.id}-${state.startStr}@fungo365.com`,
         `DTSTAMP:${stamp}`,
         `DTSTART;VALUE=DATE:${fmtIcsDate(finalRem)}`,
         `DTEND;VALUE=DATE:${fmtIcsDate(remEnd)}`,
-        `SUMMARY:【搶票提醒】準備訂 ${city.name}（${fmtMD(state.startStr)}–${fmtMD(state.endStr)}）早鳥機票與飯店`,
-        `DESCRIPTION:距離出發約 90 天，早鳥房價與機票最甜！\\n點此直接查詢最新房價與航班：${shareUrl}`,
+        `SUMMARY:【提醒】可以訂 ${city.name}（${fmtMD(state.startStr)}–${fmtMD(state.endStr)}）的機票和飯店了`,
+        `DESCRIPTION:離出發還有約 90 天，這時候訂通常最便宜。\\n點這裡看房價和機票：${shareUrl}`,
         "END:VEVENT",
         "END:VCALENDAR"
       ].join("\r\n");
@@ -3200,7 +3200,7 @@
       if (isIOSDevice()) {
         // iOS Safari 不吃 <a download>：開新分頁顯示行事曆檔，點一下即可加入行事曆。
         const w = window.open(url, "_blank");
-        showMsg(w ? "行事曆檔已在新分頁開啟，點一下即可加入行事曆。" : "瀏覽器擋住了新分頁，請允許彈出視窗後再點一次。", 5000);
+        showMsg(w ? "行事曆檔案在新分頁開好了，點一下就能加進去。" : "瀏覽器擋住了新分頁，請允許彈出視窗後再點一次。", 5000);
       } else {
         const a = document.createElement("a");
         a.href = url;
@@ -3208,7 +3208,7 @@
         document.body.appendChild(a);
         a.click();
         a.remove();
-        showMsg("已下載行事曆檔（含出發前 90 天搶票提醒），點開即可匯入。", 5000);
+        showMsg("下載好了，點開就能加進行事曆（裡面有出發前 90 天的提醒）。", 5000);
       }
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     }
@@ -3320,9 +3320,9 @@
         ctx.fillText(text, 96, y + 38);
       }
 
-      drawRow(460, "連假與人潮狀態", holText);
-      drawRow(555, "住宿價格水位", priceText);
-      drawRow(650, "氣候與著裝建議", weatherText);
+      drawRow(460, "會不會撞上連假", holText);
+      drawRow(555, "房價貴不貴", priceText);
+      drawRow(650, "天氣和穿什麼", weatherText);
 
       // Budget Box
       ctx.fillStyle = "#F5F2EB";
@@ -3332,7 +3332,7 @@
 
       ctx.fillStyle = "rgba(26,26,24,0.52)";
       ctx.font = "400 20px 'Noto Sans TC', sans-serif";
-      ctx.fillText("預估機酒參考（TWD）", 124, 770);
+      ctx.fillText("機票＋住宿大概要花", 124, 770);
 
       ctx.fillStyle = "#1A1A18";
       ctx.font = "700 38px 'DM Mono', 'Noto Sans TC', sans-serif";
@@ -3345,7 +3345,7 @@
       // Seasonal Highlight
       ctx.fillStyle = "rgba(26,26,24,0.65)";
       ctx.font = "400 22px 'Noto Sans TC', sans-serif";
-      ctx.fillText(`當季看點：${r.mid.bonus}`, 96, 922);
+      ctx.fillText(`這個季節的亮點：${r.mid.bonus}`, 96, 922);
 
       // Footer Watermark
       ctx.strokeStyle = "rgba(26,26,24,0.14)";
@@ -3359,14 +3359,14 @@
       const host = (window.location.host && !window.location.host.includes("localhost"))
         ? window.location.host
         : "fungo365.com";
-      ctx.fillText(`日韓旅期指數完整月曆  →  ${host}`, 96, 998);
+      ctx.fillText(`日韓一整年月曆  →  ${host}`, 96, 998);
 
       const dataUrl = canvas.toDataURL("image/png");
       const fileName = `FunGo365-${city.id}-${state.startStr}.png`;
       // iOS Safari 不支援 <a download> 觸發下載，點了會沒反應：改開新分頁顯示圖片，長按即可儲存。
       if (isIOSDevice()) {
         const w = window.open(dataUrl, "_blank");
-        showMsg(w ? "圖卡已在新分頁開啟，長按圖片即可儲存到照片。" : "瀏覽器擋住了新分頁，請允許彈出視窗後再點一次。", 5000);
+        showMsg(w ? "圖卡在新分頁開好了，長按圖片就能存下來。" : "瀏覽器擋住了新分頁，請允許彈出視窗後再點一次。", 5000);
       } else {
         const link = document.createElement("a");
         link.download = fileName;
@@ -3374,7 +3374,7 @@
         document.body.appendChild(link);
         link.click();
         link.remove();
-        showMsg("已下載高畫質評估圖卡，可直接傳到 LINE 群組。", 5000);
+        showMsg("圖卡下載好了，可以直接傳到 LINE。", 5000);
       }
     }
 
@@ -3383,10 +3383,10 @@
       const verdict = document.getElementById("verdictText").textContent;
       const budget = document.getElementById("budgetNum").textContent;
       const range = state.startStr === state.endStr ? fmtMD(state.startStr) : `${fmtMD(state.startStr)}–${fmtMD(state.endStr)}`;
-      const msg = `【FunGo365 旅期評估】${city.name}（${range}）\n評估結果：${verdict}\n預估機酒：${budget}\n完整月曆對照：${window.location.href}`;
+      const msg = `【FunGo365】${city.name}（${range}）\n這段時間：${verdict}\n機票加住宿大概：${budget}\n看月曆：${window.location.href}`;
       try {
         if (await copyTextWithFallback(msg)) {
-          showMsg("已複製評估報告，可直接貼給旅伴。", 2500);
+          showMsg("複製好了，貼給旅伴看吧。", 2500);
         } else {
           throw new Error("copy failed");
         }
