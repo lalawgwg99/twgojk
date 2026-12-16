@@ -3215,7 +3215,10 @@
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     }
 
+    let urlSyncFirst = true;
     function syncUrl() {
+      // 進頁第一次不同步網址：避免 GA 加強型評估把歷史變更誤記成多一次 page_view；使用者操作後才同步
+      if (urlSyncFirst) { urlSyncFirst = false; return; }
       try {
         const params = { city: state.cityId, start: state.startStr, end: state.endStr };
         if (planA) {
@@ -3224,7 +3227,9 @@
           params.pkEnd = planA.endStr;
         }
         const q = new URLSearchParams(params);
-        window.history.replaceState(null, "", `?${q.toString()}`);
+        const next = `?${q.toString()}`;
+        // 網址沒變就不 replaceState：避免 GA 加強型評估把進頁的歷史變更誤記成多一次 page_view
+        if (window.location.search !== next) window.history.replaceState(null, "", next);
       } catch {}
     }
 
