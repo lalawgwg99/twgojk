@@ -60,10 +60,52 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, LINKS, tpKlook, agodaTrack };",
+  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack };",
   sandbox
 );
-const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, LINKS, tpKlook, agodaTrack } = sandbox.__EXPORTS__;
+const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack } = sandbox.__EXPORTS__;
+
+// 月份頁封面靜態值：照 app.js 進頁流程（selectBestWeekInMonth 挑該月最佳 5 天
+// → renderDetail 封面同步）同一套算法產出，爬蟲不跑 JS 也讀到該城市正確文案，
+// JS 載入後覆蓋的值與靜態一致。改 app.js 封面文案時這裡要同步。
+function coverStaticFor(city, mIdx) {
+  const daysInMonth = new Date(TARGET_YEAR, mIdx + 1, 0).getDate();
+  let bestStart = 1, bestScore = -999;
+  for (let d = 1; d <= daysInMonth - 4; d++) {
+    let score = 0;
+    for (let k = 0; k < 5; k++) {
+      const info = evalSingleDay(city, new Date(TARGET_YEAR, mIdx, d + k));
+      score += (info.level === "green" ? 10 : (info.level === "yellow" ? 4 : -10)) - info.price * 2;
+    }
+    if (score > bestScore) { bestScore = score; bestStart = d; }
+  }
+  const startStr = fmtDate(new Date(TARGET_YEAR, mIdx, bestStart));
+  const endStr = fmtDate(new Date(TARGET_YEAR, mIdx, bestStart + 4));
+  const r = evalRange(city, startStr, endStr);
+  const mNames = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+  let seal, title;
+  if (r.level === "red") {
+    seal = r.avgPrice >= 1.5 ? "人多又貴" : "人很多";
+    title = `${city.name}，<br />${mNames[mIdx]}月先避開`;
+  } else if (r.level === "yellow") {
+    seal = r.avgPrice >= 1.7 ? "比平常貴不少" : "價格普通";
+    title = `${city.name}，<br />${mNames[mIdx]}月${r.avgPrice >= 1.7 ? "比平常貴不少" : "價格普通"}`;
+  } else {
+    seal = "最划算";
+    title = `${city.name}，<br />${mNames[mIdx]}月去最划算`;
+  }
+  const priceSay = r.avgPrice >= 1.9 ? "房價很貴" : (r.avgPrice >= 1.4 ? "房價比平常貴一些" : "房價跟平常差不多");
+  const lede = r.allHits.length
+    ? `這段時間撞上${r.allHits.map(h => h.name).join("、")}，人會很多，${priceSay}。${r.dayInfos.length}天${r.nights}夜，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`
+    : `沒撞上當地連假，${priceSay}。${r.dayInfos.length}天${r.nights}夜，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`;
+  return {
+    seal, title, lede,
+    kicker: `${city.en.toUpperCase()} · ${fmtMD(startStr)} – ${fmtMD(endStr)}`,
+    price: `${r.avgPrice}×`,
+    rain: `${r.mid.rainPct}%`,
+    days: `${r.dayInfos.length}天`
+  };
+}
 
 // 數據對照圖（程式畫的長條圖，數字直接取月曆計算；文字版數字同時可見，不靠圖傳資訊）
 function barChart(title, rows, note) {
@@ -277,6 +319,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
 
     const defaultInit = `<script>window.__DEFAULT_CITY__="${cityId}";window.__DEFAULT_YEAR__=${TARGET_YEAR};window.__DEFAULT_MONTH__=${mIdx};</script>`;
 
+    const cover = coverStaticFor(city, mIdx);
     let html = template
       .replace(/<!-- HOME_SCHEMA_START -->[\s\S]*?<!-- HOME_SCHEMA_END -->\s*/, "")
       .replace(/<!-- HOME_CITY_GRID_START -->[\s\S]*?<!-- HOME_CITY_GRID_END -->\s*/, "")
@@ -286,12 +329,26 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${pageTitle}" />`)
       .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${pageDesc}" />`)
       .replace(/<meta property="og:image" content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${SITE_URL}/assets/og-${cityId}.jpg" />`)
-      .replace(/src="\/assets\/cities\/tokyo-1200\.webp"/, `src="${city.photo}"`)
-      .replace(/srcset="\/assets\/cities\/tokyo-640\.webp 640w, \/assets\/cities\/tokyo-1200\.webp 1200w"/, `srcset="${city.photo640} 640w, ${city.photo} 1200w"`)
-      .replace(/alt="東京城市實景"/, `alt="${city.name}城市實景"`)
+      // 封面圖＋banner 圖都是東京預設，兩處一起換（g flag）；alt 同理
+      .replace(/src="\/assets\/cities\/tokyo-1200\.webp"/g, `src="${city.photo}"`)
+      .replace(/srcset="\/assets\/cities\/tokyo-640\.webp 640w, \/assets\/cities\/tokyo-1200\.webp 1200w"/g, `srcset="${city.photo640} 640w, ${city.photo} 1200w"`)
+      .replace(/alt="東京城市實景"/g, `alt="${city.name}城市實景"`)
+      // 封面靜態文案換成該城市該月（爬蟲不跑 JS 也讀對；JS 載入後覆蓋同值）
+      .replace(/(<div class="cover-seal" id="coverSeal">)[^<]*(<\/div>)/, `$1${cover.seal}$2`)
+      .replace(/(<p class="cover-kicker" id="coverKicker">)[^<]*(<\/p>)/, `$1${cover.kicker}$2`)
+      .replace(/(<h1 class="cover-title" id="coverTitle">)[\s\S]*?(<\/h1>)/, `$1${cover.title}$2`)
+      .replace(/(<p class="cover-lede" id="coverLede">)[^<]*(<\/p>)/, `$1${cover.lede}$2`)
+      .replace(/(<div class="cover-stat-n" id="coverStatPrice">)[^<]*(<\/div>)/, `$1${cover.price}$2`)
+      .replace(/(<div class="cover-stat-n" id="coverStatRain">)[^<]*(<\/div>)/, `$1${cover.rain}$2`)
+      .replace(/(<div class="cover-stat-n" id="coverStatDays">)[^<]*(<\/div>)/, `$1${cover.days}$2`)
+      .replace(/(<span id="bannerEn" class="banner-en">)[^<]*(<\/span>)/, `$1${city.en}$2`)
       .replace("<!-- SEO_HEAD -->", seoHead)
       .replace("<!-- SEO_CONTENT -->", seoContent)
       .replace("<!-- DEFAULT_INIT -->", defaultInit);
+    // replace 沒 match 不會報錯：封面文案沒換掉就讓 build 失敗，不默默上線錯城市
+    if (!html.includes(`id="coverTitle">${cover.title}</h1>`) || !html.includes(`id="coverKicker">${cover.kicker}</p>`) || !html.includes(`id="coverSeal">${cover.seal}</div>`)) {
+      throw new Error(`cover static replace failed: ${dirSlug}`);
+    }
 
     const outDir = path.resolve(dirSlug);
     fs.mkdirSync(outDir, { recursive: true });
