@@ -60,10 +60,10 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack };",
+  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack, aviasalesSearchUrl };",
   sandbox
 );
-const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack } = sandbox.__EXPORTS__;
+const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack, aviasalesSearchUrl } = sandbox.__EXPORTS__;
 
 // 月份頁封面靜態值：照 app.js 進頁流程（selectBestWeekInMonth 挑該月最佳 5 天
 // → renderDetail 封面同步）同一套算法產出，爬蟲不跑 JS 也讀到該城市正確文案，
@@ -167,10 +167,13 @@ function detectCityFromLinks(links) {
   return "tokyo";
 }
 
-function affiliateTextStrip(cityId, placement) {
+// flight 有給起訖日才加機票連結（連假頁用連假日期）；專欄／Hub 無日期情境不硬塞任意日期，
+// 機票入口走月份頁按鈕。連結與 marker 全沿用 app.js aviasalesSearchUrl，不另抄識別碼。
+function affiliateTextStrip(cityId, placement, flight = null) {
   const city = CITIES[cityId] || CITIES.tokyo;
   const isKR = city.country === "KR";
   const countryLabel = isKR ? "韓國" : "日本";
+  const md = s => `${parseInt(s.slice(5, 7), 10)}/${parseInt(s.slice(8), 10)}`;
   const klookAct = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${encodeURIComponent(`${city.name} 門票 體驗`)}`);
   const klookTour = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${encodeURIComponent(`${city.name} 一日遊`)}`);
   const kkdayUrl = isKR ? LINKS.kkday_kr : LINKS.kkday_jp;
@@ -178,6 +181,7 @@ function affiliateTextStrip(cityId, placement) {
   const sim6Url = isKR ? LINKS.simopt_kr : LINKS.simopt_jp;
 
   const linksHtml = [
+    flight ? `<a href="${aviasalesSearchUrl(city.iata, flight.start, flight.end)}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_flight',{city:'${city.id}',placement:'${placement}'})">台北→${city.name}機票比價（${md(flight.start)}–${md(flight.end)}）→</a>` : "",
     `<a href="${agodaTrack(LINKS[city.id] || LINKS.tokyo)}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_agoda',{city:'${city.id}',placement:'${placement}'})">Agoda ${city.name}訂房比價 →</a>`,
     `<a href="${klookAct}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'${city.id}',placement:'${placement}_act'})">Klook ${city.name}門票體驗 →</a>`,
     `<a href="${klookTour}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'${city.id}',placement:'${placement}_tour'})">Klook ${city.name}一日遊 →</a>`,
@@ -1700,7 +1704,7 @@ ${TOP_NAV_CSS}
       <p style="color:var(--ink-72);">值得去的地方：${guide.spots.map(([k, v]) => `<strong>${k}</strong>（${v}）`).join("；")}。</p>
     </section>
 
-    ${affiliateTextStrip(cityId, "holiday")}
+    ${affiliateTextStrip(cityId, "holiday", { start: hack.start, end: hack.end })}
 
     <section class="sec" aria-label="常見問題">
       <h2>常見問題</h2>
