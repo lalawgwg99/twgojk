@@ -2830,6 +2830,7 @@
         document.getElementById("coverStatRain").textContent = `${r.mid.rainPct}%`;
         document.getElementById("coverStatDays").textContent = `${r.dayInfos.length}天`;
         syncCoverGuide();
+        syncCoverVideo();
       }
 
       const rangeText = state.startStr === state.endStr
@@ -3402,6 +3403,56 @@
       }
     }
 
+    // 首屏氛圍影片（首頁限定、只在東京封面播）：poster 靜態圖先行，
+    // 頁面 load 後 idle 才載入不拖 LCP；reduced-motion／省流量／慢速網路不載；
+    // 切其他城市淡出暫停、滑出畫面或切分頁暫停。
+    const coverVideoState = { loaded: false, want: false, visible: true };
+    function coverVideoAllowed() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+      const conn = navigator.connection;
+      if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""))) return false;
+      return true;
+    }
+    function syncCoverVideo() {
+      const v = document.getElementById("coverVideo");
+      if (!v) return;
+      coverVideoState.want = state.cityId === "tokyo";
+      if (!coverVideoState.want || !coverVideoAllowed()) {
+        v.classList.remove("is-on");
+        if (!v.paused) v.pause();
+        return;
+      }
+      const start = () => {
+        if (!coverVideoState.want || !coverVideoState.visible || document.hidden) return;
+        if (!coverVideoState.loaded) { v.src = v.dataset.src; coverVideoState.loaded = true; }
+        const p = v.play();
+        if (p && p.catch) p.catch(() => {});
+      };
+      if (coverVideoState.loaded) { start(); return; }
+      const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 600));
+      if (document.readyState === "complete") idle(start, { timeout: 2500 });
+      else window.addEventListener("load", () => idle(start, { timeout: 2500 }), { once: true });
+    }
+    function initCoverVideo() {
+      const v = document.getElementById("coverVideo");
+      if (!v) return;
+      v.addEventListener("playing", () => { if (coverVideoState.want) v.classList.add("is-on"); });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { if (!v.paused) v.pause(); }
+        else syncCoverVideo();
+      });
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            coverVideoState.visible = e.isIntersecting;
+            if (!e.isIntersecting) { if (!v.paused) v.pause(); }
+            else syncCoverVideo();
+          }
+        }, { threshold: 0.05 });
+        io.observe(v.closest(".cover") || v);
+      }
+    }
+
     // 分類導覽 scroll-spy：滑到哪一段，導覽列就亮哪一顆。
     function initCatNav() {
       const chips = [...document.querySelectorAll("#catNav .cat-chip")];
@@ -3427,6 +3478,7 @@
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
       initCatNav();
+      initCoverVideo();
       renderLeaveBar();
       loadLiveFx();
       const q = new URLSearchParams(window.location.search);

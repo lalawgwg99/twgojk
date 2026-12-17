@@ -327,6 +327,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     let html = template
       .replace(/<!-- HOME_SCHEMA_START -->[\s\S]*?<!-- HOME_SCHEMA_END -->\s*/, "")
       .replace(/<!-- HOME_CITY_GRID_START -->[\s\S]*?<!-- HOME_CITY_GRID_END -->\s*/, "")
+      .replace(/<!-- HOME_VIDEO_START[\s\S]*?<!-- HOME_VIDEO_END -->\s*/, "")
       .replace(/<title>[\s\S]*?<\/title>/, `<title>${pageTitle}</title>`)
       .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${pageDesc}" />`)
       .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${pageUrl}" />`)
@@ -352,6 +353,9 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     // replace 沒 match 不會報錯：封面文案沒換掉就讓 build 失敗，不默默上線錯城市
     if (!html.includes(`id="coverTitle">${cover.title}</h1>`) || !html.includes(`id="coverKicker">${cover.kicker}</p>`) || !html.includes(`id="coverSeal">${cover.seal}</div>`)) {
       throw new Error(`cover static replace failed: ${dirSlug}`);
+    }
+    if (html.includes("coverVideo")) {
+      throw new Error(`home video leaked into month page: ${dirSlug}`);
     }
 
     const outDir = path.resolve(dirSlug);
