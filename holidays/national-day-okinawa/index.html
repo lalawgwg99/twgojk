@@ -80,7 +80,7 @@
     .p-green { background:var(--opt-bg); color:var(--opt-ink); }
     .p-yellow { background:var(--std-bg); color:var(--std-ink); }
     .p-red { background:var(--peak-bg); color:var(--peak-ink); }
-    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
     .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
     .faq-item:last-child { border-bottom:none; }
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
@@ -140,13 +140,15 @@
         <div class="focus-num">1.9x</div>
         <div class="focus-meta"><span class="pill p-red">人多又貴</span>　這段時間住宿約平常價錢的 1.9 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 3 天機票加住宿約 NT$ 32,800｜不用請假</div>
       </div>
-      <a href="/?city=okinawa&start=2027-10-09&end=2027-10-11" class="cta-btn">在月曆上看這組日期 →</a>
-      <a href="/?city=okinawa&start=2027-10-09&end=2027-10-11&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px;">把這組日期存進我的清單</a>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/?city=okinawa&start=2027-10-09&end=2027-10-11" class="cta-btn">在月曆上看這組日期 →</a>
+        <a href="/?city=okinawa&start=2027-10-09&end=2027-10-11&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);">把這組日期存進我的清單</a>
+      </div>
     </header>
 
     <section class="sec" aria-label="旅人判斷">
       <h2>一、我會怎麼選</h2>
-      <p>國慶三天假不長，但十月是全年最舒服的季節之一，問題只在你有沒有撞上當地的連假——日本體育三連休和韓國韓文節補假都在這段。日本體育之日三連休 10/9–10/11 跟國慶完全重疊，東京和大阪的週末住宿會被日本國內旅客先搶一輪；我會提早鎖房，或把重心放在平日。這段連假去沖繩，住宿約平常價錢的 1.9 倍，房價很貴（約貴9成）（整個 10 月平均是 1.3 倍，連假這幾天比整月平均再貴一點）；氣溫 23–28°C，短袖即可。這段不用請假。這個月我最想追的是「大綱挽盛祭」——那霸大綱挽まつり 10 月上旬在國際通登場，萬人拔河最壯觀。如果日期能挪，我會改到 11/1–11/3（同樣 3 天），那段住宿約平常價錢的 1.1 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 13,400，代價是要多請 3 天假（連假這段不用請假，改過去要請 3 天）。提醒一下，替代日會撞上日本文化之日（11/3 週三，賞楓季人多），人會變多。同樣的沖繩，只是換幾天出發。</p>
+      <p>國慶三天假不長，但十月是全年最舒服的季節之一，問題只在你有沒有撞上當地的連假——日本體育三連休和韓國韓文節補假都在這段。日本體育之日三連休 10/9–10/11 跟國慶完全重疊，東京和大阪的週末住宿會被日本國內旅客先搶一輪；我會提早鎖房，或把重心放在平日。這段連假去沖繩，住宿約平常價錢的 1.9 倍，房價很貴（約貴9成）；整個 10 月平均是 1.3 倍，連假這幾天比整月平均貴很多；氣溫 23–28°C，短袖即可。這段不用請假。這個月我最想追的是「大綱挽盛祭」——那霸大綱挽まつり 10 月上旬在國際通登場，萬人拔河最壯觀。如果日期能挪，我會改到 11/1–11/3（同樣 3 天），那段住宿約平常價錢的 1.1 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 13,400，代價是要多請 3 天假（連假這段不用請假，改過去要請 3 天）。提醒一下，替代日會撞上日本文化之日（11/3 週三，賞楓季人多），人會變多。同樣的沖繩，只是換幾天出發。</p>
       <p><a class="link" href="/?city=okinawa&start=2027-11-01&end=2027-11-03" style="display:inline-flex;align-items:center;min-height:44px;">在月曆上看替代日 11/1–11/3（要請 3 天假）→</a></p>
       
     </section>

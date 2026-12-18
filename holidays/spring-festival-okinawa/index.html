@@ -80,7 +80,7 @@
     .p-green { background:var(--opt-bg); color:var(--opt-ink); }
     .p-yellow { background:var(--std-bg); color:var(--std-ink); }
     .p-red { background:var(--peak-bg); color:var(--peak-ink); }
-    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
     .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
     .faq-item:last-child { border-bottom:none; }
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
@@ -140,13 +140,15 @@
         <div class="focus-num">1.2x</div>
         <div class="focus-meta"><span class="pill p-yellow">貴一點</span>　這段時間住宿約平常價錢的 1.2 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 7 天機票加住宿約 NT$ 35,200｜不用請假</div>
       </div>
-      <a href="/?city=okinawa&start=2027-02-04&end=2027-02-10" class="cta-btn">在月曆上看這組日期 →</a>
-      <a href="/?city=okinawa&start=2027-02-04&end=2027-02-10&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px;">把這組日期存進我的清單</a>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/?city=okinawa&start=2027-02-04&end=2027-02-10" class="cta-btn">在月曆上看這組日期 →</a>
+        <a href="/?city=okinawa&start=2027-02-04&end=2027-02-10&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);">把這組日期存進我的清單</a>
+      </div>
     </header>
 
     <section class="sec" aria-label="旅人判斷">
       <h2>一、我會怎麼選</h2>
-      <p>春節七天假聽起來很多，但機票全年最貴是躲不掉的，重點是落地之後有沒有得玩、有沒有店開。日本那幾天其實相對平穩，春節人潮主要在機票和機場，進了市區該開的店都開著；我會把預算留給機票，住宿不用太焦慮。這段連假去沖繩，住宿約平常價錢的 1.2 倍，房價比平常貴一點（約貴2成）（整個 2 月平均是 1.1 倍，連假這幾天比整月平均再貴一點）；氣溫 15–20°C，長袖防風衣。這段不用請假。這個月我最想追的是「緋寒櫻濃粉」——寒緋櫻是濃粉紅色，2 月上旬櫻花祭在名護與今歸仁最盛。如果日期能挪，我會改到 1/16–1/22（同樣 7 天），那段住宿約平常價錢的 1.0 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 8,800，代價是要多請 5 天假（連假這段不用請假，改過去要請 5 天）。替代日沒撞上當地連假。同樣的沖繩，只是換幾天出發。</p>
+      <p>春節七天假聽起來很多，但機票全年最貴是躲不掉的，重點是落地之後有沒有得玩、有沒有店開。日本那幾天其實相對平穩，春節人潮主要在機票和機場，進了市區該開的店都開著；我會把預算留給機票，住宿不用太焦慮。這段連假去沖繩，住宿約平常價錢的 1.2 倍，房價比平常貴一點（約貴2成）；整個 2 月平均是 1.1 倍，連假這幾天比整月平均再貴一點；氣溫 15–20°C，長袖防風衣。這段不用請假。這個月我最想追的是「緋寒櫻濃粉」——寒緋櫻是濃粉紅色，2 月上旬櫻花祭在名護與今歸仁最盛。如果日期能挪，我會改到 1/16–1/22（同樣 7 天），那段住宿約平常價錢的 1.0 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 8,800，代價是要多請 5 天假（連假這段不用請假，改過去要請 5 天）。替代日沒撞上當地連假。同樣的沖繩，只是換幾天出發。</p>
       <p><a class="link" href="/?city=okinawa&start=2027-01-16&end=2027-01-22" style="display:inline-flex;align-items:center;min-height:44px;">在月曆上看替代日 1/16–1/22（要請 5 天假）→</a></p>
       
     </section>

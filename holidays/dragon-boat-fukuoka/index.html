@@ -80,7 +80,7 @@
     .p-green { background:var(--opt-bg); color:var(--opt-ink); }
     .p-yellow { background:var(--std-bg); color:var(--std-ink); }
     .p-red { background:var(--peak-bg); color:var(--peak-ink); }
-    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
     .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
     .faq-item:last-child { border-bottom:none; }
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
@@ -140,13 +140,15 @@
         <div class="focus-num">1.1x</div>
         <div class="focus-meta"><span class="pill p-yellow">跟平常差不多</span>　這段時間住宿約平常價錢的 1.1 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 5 天機票加住宿約 NT$ 35,000｜要請 2 天假</div>
       </div>
-      <a href="/?city=fukuoka&start=2027-06-05&end=2027-06-09" class="cta-btn">在月曆上看這組日期 →</a>
-      <a href="/?city=fukuoka&start=2027-06-05&end=2027-06-09&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px;">把這組日期存進我的清單</a>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/?city=fukuoka&start=2027-06-05&end=2027-06-09" class="cta-btn">在月曆上看這組日期 →</a>
+        <a href="/?city=fukuoka&start=2027-06-05&end=2027-06-09&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);">把這組日期存進我的清單</a>
+      </div>
     </header>
 
     <section class="sec" aria-label="旅人判斷">
       <h2>一、我會怎麼選</h2>
-      <p>端午請二休五，日期卡在六月初——這是我心裡最被低估的一段出國空檔。日本六月初沒有大型連假，梅雨季剛開始，住宿是一年裡的低點；我會把端午的五天假拿來慢慢玩關西或北海道。這段連假去福岡，住宿約平常價錢的 1.1 倍，房價跟平常差不多（整個 6 月平均是 1.0 倍，連假這幾天比整月平均再貴一點）；氣溫 20–27°C，雨具必備。這段要請 2 天假。這個月我最想追的是「梅雨對策」——6 月降雨率 46%，天神地下街連通百貨雨天照逛。如果日期能挪，我會改到 6/13–6/17（同樣 5 天），那段住宿約平常價錢的 1.0 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 8,400，代價是要多請 2 天假（連假這段要請 2 天，改過去要請 4 天）。替代日沒撞上當地連假。同樣的福岡，只是換幾天出發。</p>
+      <p>端午請二休五，日期卡在六月初——這是我心裡最被低估的一段出國空檔。日本六月初沒有大型連假，梅雨季剛開始，住宿是一年裡的低點；我會把端午的五天假拿來慢慢玩關西或北海道。這段連假去福岡，住宿約平常價錢的 1.1 倍，房價跟平常差不多；整個 6 月平均是 1.0 倍，連假這幾天比整月平均再貴一點；氣溫 20–27°C，雨具必備。這段要請 2 天假。這個月我最想追的是「梅雨對策」——6 月降雨率 46%，天神地下街連通百貨雨天照逛。如果日期能挪，我會改到 6/13–6/17（同樣 5 天），那段住宿約平常價錢的 1.0 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 8,400，代價是要多請 2 天假（連假這段要請 2 天，改過去要請 4 天）。替代日沒撞上當地連假。同樣的福岡，只是換幾天出發。</p>
       <p><a class="link" href="/?city=fukuoka&start=2027-06-13&end=2027-06-17" style="display:inline-flex;align-items:center;min-height:44px;">在月曆上看替代日 6/13–6/17（要請 4 天假）→</a></p>
       
     </section>
