@@ -80,7 +80,7 @@
     .p-green { background:var(--opt-bg); color:var(--opt-ink); }
     .p-yellow { background:var(--std-bg); color:var(--std-ink); }
     .p-red { background:var(--peak-bg); color:var(--peak-ink); }
-    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
     .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
     .faq-item:last-child { border-bottom:none; }
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
@@ -140,13 +140,15 @@
         <div class="focus-num">1.8x</div>
         <div class="focus-meta"><span class="pill p-yellow">很貴</span>　這段時間住宿約平常價錢的 1.8 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 9 天機票加住宿約 NT$ 66,200｜要請 3 天假</div>
       </div>
-      <a href="/?city=osaka&start=2027-04-03&end=2027-04-11" class="cta-btn">在月曆上看這組日期 →</a>
-      <a href="/?city=osaka&start=2027-04-03&end=2027-04-11&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px;">把這組日期存進我的清單</a>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/?city=osaka&start=2027-04-03&end=2027-04-11" class="cta-btn">在月曆上看這組日期 →</a>
+        <a href="/?city=osaka&start=2027-04-03&end=2027-04-11&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);">把這組日期存進我的清單</a>
+      </div>
     </header>
 
     <section class="sec" aria-label="旅人判斷">
       <h2>一、我會怎麼選</h2>
-      <p>清明請三休九很誘人，但這九天正好是櫻花季最貴的那段，假放得多、錢也花得多。日本四月初沒有全國連假，但櫻花滿開本身就是人潮——京都和東京的住宿會衝到全年高點，這個貴跟連假無關，是花季的價錢。這段連假去大阪，住宿約平常價錢的 1.8 倍，房價很貴（約貴8成）（整個 4 月平均是 1.7 倍，連假這幾天比整月平均再貴一點）；氣溫 11–20°C，薄外套。這段要請 3 天假。這個月我最想追的是「晚櫻限定」——造幣局約 140 種八重櫻 4 月中旬接著來，櫻花通道一年只開一週。如果日期能挪，我會改到 2/11–2/19（同樣 9 天），那段住宿約平常價錢的 1.1 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 25,700，代價是要多請 4 天假（連假這段要請 3 天，改過去要請 7 天）。提醒一下，替代日會撞上日本建國紀念日（2/11 週四，日本人請假湊長假，景點人變多），人會變多。同樣的大阪，只是換幾天出發。</p>
+      <p>清明請三休九很誘人，但這九天正好是櫻花季最貴的那段，假放得多、錢也花得多。日本四月初沒有全國連假，但櫻花滿開本身就是人潮——京都和東京的住宿會衝到全年高點，這個貴跟連假無關，是花季的價錢。這段連假去大阪，住宿約平常價錢的 1.8 倍，房價很貴（約貴8成）；整個 4 月平均是 1.7 倍，連假這幾天比整月平均再貴一點；氣溫 11–20°C，薄外套。這段要請 3 天假。這個月我最想追的是「晚櫻限定」——造幣局約 140 種八重櫻 4 月中旬接著來，櫻花通道一年只開一週。如果日期能挪，我會改到 2/11–2/19（同樣 9 天），那段住宿約平常價錢的 1.1 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 25,700，代價是要多請 4 天假（連假這段要請 3 天，改過去要請 7 天）。提醒一下，替代日會撞上日本建國紀念日（2/11 週四，日本人請假湊長假，景點人變多），人會變多。同樣的大阪，只是換幾天出發。</p>
       <p><a class="link" href="/?city=osaka&start=2027-02-11&end=2027-02-19" style="display:inline-flex;align-items:center;min-height:44px;">在月曆上看替代日 2/11–2/19（要請 7 天假）→</a></p>
       
     </section>

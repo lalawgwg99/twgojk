@@ -80,7 +80,7 @@
     .p-green { background:var(--opt-bg); color:var(--opt-ink); }
     .p-yellow { background:var(--std-bg); color:var(--std-ink); }
     .p-red { background:var(--peak-bg); color:var(--peak-ink); }
-    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
     .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
     .faq-item:last-child { border-bottom:none; }
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
@@ -140,13 +140,15 @@
         <div class="focus-num">1.5x</div>
         <div class="focus-meta"><span class="pill p-red">人多又貴</span>　這段時間住宿約平常價錢的 1.5 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 7 天機票加住宿約 NT$ 38,000｜不用請假</div>
       </div>
-      <a href="/?city=busan&start=2027-02-04&end=2027-02-10" class="cta-btn">在月曆上看這組日期 →</a>
-      <a href="/?city=busan&start=2027-02-04&end=2027-02-10&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px;">把這組日期存進我的清單</a>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/?city=busan&start=2027-02-04&end=2027-02-10" class="cta-btn">在月曆上看這組日期 →</a>
+        <a href="/?city=busan&start=2027-02-04&end=2027-02-10&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);">把這組日期存進我的清單</a>
+      </div>
     </header>
 
     <section class="sec" aria-label="旅人判斷">
       <h2>一、我會怎麼選</h2>
-      <p>春節七天假聽起來很多，但機票全年最貴是躲不掉的，重點是落地之後有沒有得玩、有沒有店開。韓國春節 2/6–2/9 期間很多在地食堂、傳統市場直接公休，連宮殿周邊的小店都可能關門；我寧可把首爾、釜山往後挪一週，或把這幾天排給百貨和大型景點。這段連假去釜山，住宿約平常價錢的 1.5 倍，房價比平常貴不少（約貴5成）（整個 2 月平均是 1.0 倍，連假這幾天比整月平均再貴一點）；氣溫 2–10°C，保暖外套。這段不用請假。這個月我最想追的是「新年公休」——2/6–9 韓國農曆新年，傳統市場與小店多休，連鎖店較穩。如果日期能挪，我會改到 1/9–1/15（同樣 7 天），那段住宿約平常價錢的 1.0 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 13,400，代價是要多請 5 天假（連假這段不用請假，改過去要請 5 天）。替代日沒撞上當地連假。同樣的釜山，只是換幾天出發。</p>
+      <p>春節七天假聽起來很多，但機票全年最貴是躲不掉的，重點是落地之後有沒有得玩、有沒有店開。韓國春節 2/6–2/9 期間很多在地食堂、傳統市場直接公休，連宮殿周邊的小店都可能關門；我寧可把首爾、釜山往後挪一週，或把這幾天排給百貨和大型景點。這段連假去釜山，住宿約平常價錢的 1.5 倍，房價比平常貴不少（約貴5成）；整個 2 月平均是 1.0 倍，連假這幾天比整月平均貴很多；氣溫 2–10°C，保暖外套。這段不用請假。這個月我最想追的是「新年公休」——2/6–9 韓國農曆新年，傳統市場與小店多休，連鎖店較穩。如果日期能挪，我會改到 1/9–1/15（同樣 7 天），那段住宿約平常價錢的 1.0 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 13,400，代價是要多請 5 天假（連假這段不用請假，改過去要請 5 天）。替代日沒撞上當地連假。同樣的釜山，只是換幾天出發。</p>
       <p><a class="link" href="/?city=busan&start=2027-01-09&end=2027-01-15" style="display:inline-flex;align-items:center;min-height:44px;">在月曆上看替代日 1/9–1/15（要請 5 天假）→</a></p>
       
     </section>

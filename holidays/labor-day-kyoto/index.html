@@ -80,7 +80,7 @@
     .p-green { background:var(--opt-bg); color:var(--opt-ink); }
     .p-yellow { background:var(--std-bg); color:var(--std-ink); }
     .p-red { background:var(--peak-bg); color:var(--peak-ink); }
-    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
     .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
     .faq-item:last-child { border-bottom:none; }
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
@@ -140,13 +140,15 @@
         <div class="focus-num">3.0x</div>
         <div class="focus-meta"><span class="pill p-red">人多又貴</span>　這段時間住宿約平常價錢的 3.0 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 3 天機票加住宿約 NT$ 60,000｜不用請假</div>
       </div>
-      <a href="/?city=kyoto&start=2027-04-30&end=2027-05-02" class="cta-btn">在月曆上看這組日期 →</a>
-      <a href="/?city=kyoto&start=2027-04-30&end=2027-05-02&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px;">把這組日期存進我的清單</a>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/?city=kyoto&start=2027-04-30&end=2027-05-02" class="cta-btn">在月曆上看這組日期 →</a>
+        <a href="/?city=kyoto&start=2027-04-30&end=2027-05-02&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);">把這組日期存進我的清單</a>
+      </div>
     </header>
 
     <section class="sec" aria-label="旅人判斷">
       <h2>一、我會怎麼選</h2>
-      <p>勞動節三天假看似普通，但它正好撞上日本全年最可怕的一週，選錯目的地整趟就毀了。日本黃金週 4/29–5/5 是全年最可怕的一週：新幹線票很難買，熱門飯店翻倍還訂不到。勞動節三天全在黃金週最擠的那幾天，我不會在這個時間去日本。這段連假去京都，住宿約平常價錢的 3.0 倍，房價貴很多（約是平常的 3.0 倍）（整個 4 月平均是 2.1 倍，連假這幾天比整月平均再貴一點）；氣溫 10–20°C，薄外套。這段不用請假。這個月我最想追的是「古都滿開」——4 月初哲學之道與嵐山櫻花滿開，清晨造訪才避得開人潮。如果日期能挪，我會改到 2/1–2/3（同樣 3 天），那段住宿約平常價錢的 1.1 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 32,900，代價是要多請 3 天假（連假這段不用請假，改過去要請 3 天）。替代日沒撞上當地連假。同樣的京都，只是換幾天出發。</p>
+      <p>勞動節三天假看似普通，但它正好撞上日本全年最可怕的一週，選錯目的地整趟就毀了。日本黃金週 4/29–5/5 是全年最可怕的一週：新幹線票很難買，熱門飯店翻倍還訂不到。勞動節三天全在黃金週最擠的那幾天，我不會在這個時間去日本。這段連假去京都，住宿約平常價錢的 3.0 倍，房價貴很多（約是平常的 3.0 倍）；整個 4 月平均是 2.1 倍，連假這幾天比整月平均貴很多；氣溫 10–20°C，薄外套。這段不用請假。這個月我最想追的是「古都滿開」——4 月初哲學之道與嵐山櫻花滿開，清晨造訪才避得開人潮。如果日期能挪，我會改到 2/1–2/3（同樣 3 天），那段住宿約平常價錢的 1.1 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 32,900，代價是要多請 3 天假（連假這段不用請假，改過去要請 3 天）。替代日沒撞上當地連假。同樣的京都，只是換幾天出發。</p>
       <p><a class="link" href="/?city=kyoto&start=2027-02-01&end=2027-02-03" style="display:inline-flex;align-items:center;min-height:44px;">在月曆上看替代日 2/1–2/3（要請 3 天假）→</a></p>
       <figure role="img" aria-label="連假去 vs 換幾天去，差多少：勞動節連假 4/30–5/2 NT$ 60,000；換到 2/1–2/3 NT$ 27,100" style="margin:24px 0 8px;padding:20px 0 4px;border-top:1px solid rgba(26,26,24,0.14);">
     <figcaption style="font-family:'Noto Serif TC',serif;font-size:1.05rem;font-weight:700;margin:0 0 14px;">連假去 vs 換幾天去，差多少</figcaption>

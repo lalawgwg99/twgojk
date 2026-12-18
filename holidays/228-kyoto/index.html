@@ -80,7 +80,7 @@
     .p-green { background:var(--opt-bg); color:var(--opt-ink); }
     .p-yellow { background:var(--std-bg); color:var(--std-ink); }
     .p-red { background:var(--peak-bg); color:var(--peak-ink); }
-    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
     .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
     .faq-item:last-child { border-bottom:none; }
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
@@ -140,13 +140,15 @@
         <div class="focus-num">1.2x</div>
         <div class="focus-meta"><span class="pill p-yellow">貴一點</span>　這段時間住宿約平常價錢的 1.2 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 3 天機票加住宿約 NT$ 35,700｜不用請假</div>
       </div>
-      <a href="/?city=kyoto&start=2027-02-27&end=2027-03-01" class="cta-btn">在月曆上看這組日期 →</a>
-      <a href="/?city=kyoto&start=2027-02-27&end=2027-03-01&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px;">把這組日期存進我的清單</a>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/?city=kyoto&start=2027-02-27&end=2027-03-01" class="cta-btn">在月曆上看這組日期 →</a>
+        <a href="/?city=kyoto&start=2027-02-27&end=2027-03-01&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);">把這組日期存進我的清單</a>
+      </div>
     </header>
 
     <section class="sec" aria-label="旅人判斷">
       <h2>一、我會怎麼選</h2>
-      <p>228 只有三天，我不會為它請假去太遠的地方——重點是這三天剛好卡在一個很划算的空檔。日本二月底沒有大型連假，梅花剛開、櫻花還沒來，住宿是一年裡最便宜的幾週之一。這段連假去京都，住宿約平常價錢的 1.2 倍，房價比平常貴一點（約貴2成）（整個 2 月平均是 1.1 倍，連假這幾天比整月平均再貴一點）；氣溫 2–10°C，保暖大衣。這段不用請假。這個月我最想追的是「梅花祭典」——北野天滿宮 2/25 梅花祭舉行野點茶會，梅苑在 2 月中下旬最盛。如果日期能挪，我會改到 1/4–1/6（同樣 3 天），那段住宿約平常價錢的 1.1 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 8,600，代價是要多請 3 天假（連假這段不用請假，改過去要請 3 天）。替代日沒撞上當地連假。同樣的京都，只是換幾天出發。</p>
+      <p>228 只有三天，我不會為它請假去太遠的地方——重點是這三天剛好卡在一個很划算的空檔。日本二月底沒有大型連假，梅花剛開、櫻花還沒來，住宿是一年裡最便宜的幾週之一。這段連假去京都，住宿約平常價錢的 1.2 倍，房價比平常貴一點（約貴2成）；整個 2 月平均是 1.1 倍，連假這幾天比整月平均再貴一點；氣溫 2–10°C，保暖大衣。這段不用請假。這個月我最想追的是「梅花祭典」——北野天滿宮 2/25 梅花祭舉行野點茶會，梅苑在 2 月中下旬最盛。如果日期能挪，我會改到 1/4–1/6（同樣 3 天），那段住宿約平常價錢的 1.1 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 8,600，代價是要多請 3 天假（連假這段不用請假，改過去要請 3 天）。替代日沒撞上當地連假。同樣的京都，只是換幾天出發。</p>
       <p><a class="link" href="/?city=kyoto&start=2027-01-04&end=2027-01-06" style="display:inline-flex;align-items:center;min-height:44px;">在月曆上看替代日 1/4–1/6（要請 3 天假）→</a></p>
       
     </section>

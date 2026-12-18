@@ -2682,7 +2682,7 @@
       let box = document.getElementById("fallbackBox");
       if (!box) {
         box = document.createElement("div"); box.id = "fallbackBox";
-        box.style.cssText = "margin:14px 0;padding:14px 0;border-top:1px solid rgba(26,26,24,0.14);";
+        box.style.cssText = "margin:14px 0;padding:14px 0;border-top:1px solid var(--ink-12);";
         document.getElementById("copyMsg").after(box);
       }
       box.innerHTML = "";
@@ -3056,9 +3056,9 @@
             : (twHits.length
               ? `台灣這段放假（${twHits.map(h => h.name).join("、")}），機票會貴一點；當地沒撞上大連假，人潮正常，${priceSay}。${daysNightsText(r)}，${leaveText(state.startStr, state.endStr)}，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`
               : `沒撞上當地連假，${priceSay}。${daysNightsText(r)}，${leaveText(state.startStr, state.endStr)}，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`));
-        document.getElementById("coverStatPrice").textContent = `${r.avgPrice.toFixed(1)}×`;
+        document.getElementById("coverStatPrice").textContent = state.pendingStart ? "—" : `${r.avgPrice.toFixed(1)}×`;
         document.getElementById("coverStatRain").textContent = `${r.mid.rainPct}%`;
-        document.getElementById("coverStatDays").textContent = `${r.dayInfos.length}天`;
+        document.getElementById("coverStatDays").textContent = state.pendingStart ? "待選" : `${r.dayInfos.length}天`;
         syncCoverGuide();
         syncCoverVideo();
       }
@@ -3103,16 +3103,25 @@
       const dP = document.getElementById("dotPrice");
       const vP = document.getElementById("valPrice");
       dP.className = `check-dot ${r.avgPrice <= 1.15 ? "dot-g" : (r.avgPrice <= 1.7 ? "dot-y" : "dot-r")}`;
-      vP.textContent = r.avgPrice > 2 ? priceWord(r.avgPrice) : `${priceWord(r.avgPrice)}（約 ${r.avgPrice.toFixed(1)} 倍）`;
+      vP.textContent = state.pendingStart
+        ? "選好回程就會算整段房價"
+        : (r.avgPrice <= 1.15
+          ? `${priceWord(r.avgPrice)}（約 ${r.avgPrice.toFixed(1)} 倍）`
+          : (r.avgPrice < 2 ? priceWord(r.avgPrice).replace(/）$/, `，約 ${r.avgPrice.toFixed(1)} 倍）`) : priceWord(r.avgPrice)));
 
       const dL = document.getElementById("dotLeave");
       const vL = document.getElementById("valLeave");
       if (dL && vL) {
-        const lv = leaveDays(state.startStr, state.endStr);
-        dL.className = `check-dot ${lv === 0 ? "dot-g" : (lv <= 2 ? "dot-y" : "dot-r")}`;
-        vL.textContent = lv === 0
-          ? "不用請假（都在週末和台灣連假裡）"
-          : `要請 ${lv} 天假（週末和台灣連假已經扣掉）`;
+        if (state.pendingStart) {
+          dL.className = "check-dot dot-y";
+          vL.textContent = "選好回程就會算要請幾天假";
+        } else {
+          const lv = leaveDays(state.startStr, state.endStr);
+          dL.className = `check-dot ${lv === 0 ? "dot-g" : (lv <= 2 ? "dot-y" : "dot-r")}`;
+          vL.textContent = lv === 0
+            ? "不用請假（都在週末和台灣連假裡）"
+            : `要請 ${lv} 天假（週末和台灣連假已經扣掉）`;
+        }
       }
 
       const dW = document.getElementById("dotWeather");
@@ -3170,9 +3179,11 @@
         document.getElementById("flightBtn").href = aviasalesSearchUrl(city.iata, state.startStr, retStr, state.pax);
       }
 
-      document.getElementById("agodaBtn").textContent = r.nights === 0
-        ? `當日來回不用訂房，還是看 Agoda ${city.name}房價 →`
-        : `Agoda 看${city.name}房價（${r.nights} 晚）→`;
+      document.getElementById("agodaBtn").textContent = state.pendingStart
+        ? `選好回程後，看 Agoda ${city.name}房價 →`
+        : (r.nights === 0
+          ? `當日來回不用訂房，還是看 Agoda ${city.name}房價 →`
+          : `Agoda 看${city.name}房價（${r.nights} 晚）→`);
       document.getElementById("flightBtn").textContent = SITE_CONFIG.tripAllianceId ? `Trip.com 看台北出發機票 →` : `Aviasales 看台北出發機票 →`;
       syncFavButtons();
       const sticky = document.getElementById("stickyBar");
@@ -3204,8 +3215,8 @@
       sec.innerHTML = `<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;">
         <h2 style="font-family:'Noto Serif TC',serif;font-size:1.35rem;margin:0;letter-spacing:0.05em;">${city.name}旅人專欄</h2>
         <a href="/column/" style="color:inherit;font-size:0.92rem;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px;">看全部 32 篇 →</a></div>
-      <p style="color:rgba(26,26,24,0.72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">先看${city.name}的文章，每篇都附月曆數字，幫你判斷這個時間去划不划算。</p>
-      ${items.map(([slug, title]) => `<div style="padding:4px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/${slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;display:flex;align-items:center;min-height:44px;">${title}</a></div>`).join("")}`;
+      <p style="color:var(--ink-72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">先看${city.name}的文章，每篇都附月曆數字，幫你判斷這個時間去划不划算。</p>
+      ${items.map(([slug, title]) => `<div style="padding:4px 0;border-top:1px solid var(--ink-12);"><a href="/column/${slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;display:flex;align-items:center;min-height:44px;">${title}</a></div>`).join("")}`;
     }
 
     function renderCompare() {
@@ -3278,14 +3289,16 @@
       const dailyA = Math.round(rA.perPerson / daysA / 100) * 100;
       const dailyB = Math.round(rB.perPerson / daysB / 100) * 100;
       const sameDays = daysA === daysB;
-      const sameSelection = planA.cityId === state.cityId && planA.startStr === state.startStr && planA.endStr === state.endStr;
+      const sameSelection = !state.pendingStart && planA.cityId === state.cityId && planA.startStr === state.startStr && planA.endStr === state.endStr;
 
       pinBtn.textContent = `方案 A 定好了（${cityA.name} ${fmtMD(planA.startStr)}–${fmtMD(planA.endStr)}）｜點這裡換一組`;
       const pkHint = document.getElementById("pkHint");
       if (pkHint) {
-        pkHint.innerHTML = sameSelection
-          ? `方案 A 定好了。回月曆點另一組日期（就是方案 B），這裡就會比給你看。<button type="button" class="pk-back-btn" onclick="document.getElementById('sec-calendar').scrollIntoView({behavior:'smooth'})">回月曆選方案 B ↑</button>`
-          : `比好了，結果在下面。想換一組比，回月曆再點另一組日期就好。<button type="button" class="pk-back-btn" onclick="document.getElementById('sec-calendar').scrollIntoView({behavior:'smooth'})">回月曆換日期 ↑</button>`;
+        pkHint.innerHTML = state.pendingStart
+          ? `方案 B 已選 ${fmtMD(state.pendingStart)} 出發，回月曆再點一天選回程，就會比給你看。<button type="button" class="pk-back-btn" onclick="document.getElementById('sec-calendar').scrollIntoView({behavior:'smooth'})">回月曆選回程 ↑</button>`
+          : (sameSelection
+            ? `方案 A 定好了。回月曆點另一組日期（就是方案 B），這裡就會比給你看。<button type="button" class="pk-back-btn" onclick="document.getElementById('sec-calendar').scrollIntoView({behavior:'smooth'})">回月曆選方案 B ↑</button>`
+            : `比好了，結果在下面。想換一組比，回月曆再點另一組日期就好。<button type="button" class="pk-back-btn" onclick="document.getElementById('sec-calendar').scrollIntoView({behavior:'smooth'})">回月曆換日期 ↑</button>`);
       }
 
       const dotMap = { green: "dot-g", yellow: "dot-y", red: "dot-r" };
@@ -3294,8 +3307,8 @@
 
       const colA = document.getElementById("pkColA");
       const colB = document.getElementById("pkColB");
-      colA.className = `pk-col ${!sameSelection && aWins ? "is-winner" : ""}`;
-      colB.className = `pk-col ${!sameSelection && bWins ? "is-winner" : ""}`;
+      colA.className = `pk-col ${!state.pendingStart && !sameSelection && aWins ? "is-winner" : ""}`;
+      colB.className = `pk-col ${!state.pendingStart && !sameSelection && bWins ? "is-winner" : ""}`;
 
       colA.innerHTML = `
         <div class="pk-col-head"><span>方案 A（定好了）</span><span class="lg"><span class="dot ${dotMap[rA.level]}"></span>${levelLabel(rA)}</span></div>
@@ -3304,7 +3317,12 @@
         <div class="pk-col-meta">${daysNightsText(rA)}・${leaveText(planA.startStr, planA.endStr)}・每人每天約 ${fmtTWD(dailyA)}<br />房價約平常的 ${rA.avgPrice.toFixed(1)} 倍（${priceShort(rA.avgPrice)}）・下雨機率 ${rA.mid.rainPct}%・${rA.allHits.length ? rA.allHits[0].tag : "沒撞連假"}</div>
       `;
 
-      colB.innerHTML = `
+      colB.innerHTML = state.pendingStart ? `
+        <div class="pk-col-head"><span>方案 B（挑日期中）</span><span class="lg"><span class="dot dot-y"></span>選回程</span></div>
+        <div class="pk-col-city">${cityB.name}・已選 ${fmtMD(state.pendingStart)} 出發</div>
+        <div class="pk-col-price">先選回程</div>
+        <div class="pk-col-meta">在月曆再點一天選回程，就會算出整段花費來跟方案 A 比價。</div>
+      ` : `
         <div class="pk-col-head"><span>方案 B（現在選的）</span><span class="lg"><span class="dot ${dotMap[rB.level]}"></span>${levelLabel(rB)}</span></div>
         <div class="pk-col-city">${cityB.name}・${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}</div>
         <div class="pk-col-price">${fmtTWD(totB)} ${state.pax > 1 ? `／ ${state.pax}人` : "／ 單人"}</div>
@@ -3313,11 +3331,13 @@
 
       const warn = document.getElementById("pkWarn");
       if (warn) {
-        warn.hidden = sameDays || sameSelection;
+        warn.hidden = !!state.pendingStart || sameDays || sameSelection;
         warn.textContent = `天數不同（A ${daysA} 天、B ${daysB} 天），總價不能直接比，先看每人每天花多少。`;
       }
       const pill = document.getElementById("pkDiffPill");
-      if (sameSelection) {
+      if (state.pendingStart) {
+        pill.textContent = "先在月曆選好回程，就能比價";
+      } else if (sameSelection) {
         pill.textContent = "再點一組日期，就能比價";
       } else if (!sameDays) {
         pill.textContent = dailyA === dailyB ? "每天花費差不多" : (dailyB < dailyA ? `B 每人每天便宜 ${fmtTWD(dailyA - dailyB)}` : `A 每人每天便宜 ${fmtTWD(dailyB - dailyA)}`);
@@ -3651,7 +3671,7 @@
 
       ctx.fillStyle = palette.ink;
       ctx.font = "700 34px 'Noto Serif TC', serif";
-      ctx.fillText(verdict, 164, 342);
+      ctx.fillText(verdict, 164, 342, W - 280);
 
       // Divider
       ctx.strokeStyle = "rgba(26,26,24,0.12)";
@@ -3670,7 +3690,7 @@
         ctx.font = "500 26px 'Noto Sans TC', sans-serif";
         const maxChars = 27;
         const text = val.length > maxChars ? val.slice(0, maxChars - 1) + "…" : val;
-        ctx.fillText(text, 96, y + 38);
+        ctx.fillText(text, 96, y + 38, W - 192);
       }
 
       drawRow(460, "會不會撞上連假", holText);
@@ -3689,16 +3709,16 @@
 
       ctx.fillStyle = "#1A1A18";
       ctx.font = "700 38px 'DM Mono', 'Noto Sans TC', sans-serif";
-      ctx.fillText(budgetText, 124, 818);
+      ctx.fillText(budgetText, 124, 818, W - 248);
 
       ctx.fillStyle = "rgba(26,26,24,0.68)";
       ctx.font = "400 20px 'Noto Sans TC', sans-serif";
-      ctx.fillText(budgetSub, 124, 852);
+      ctx.fillText(budgetSub, 124, 852, W - 248);
 
       // Seasonal Highlight
       ctx.fillStyle = "rgba(26,26,24,0.65)";
       ctx.font = "400 22px 'Noto Sans TC', sans-serif";
-      ctx.fillText(`這個季節的亮點：${r.mid.bonus}`, 96, 922);
+      ctx.fillText(`這個季節的亮點：${r.mid.bonus}`, 96, 922, W - 192);
 
       // Footer Watermark
       ctx.strokeStyle = "rgba(26,26,24,0.14)";

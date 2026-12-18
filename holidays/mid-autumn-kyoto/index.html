@@ -80,7 +80,7 @@
     .p-green { background:var(--opt-bg); color:var(--opt-ink); }
     .p-yellow { background:var(--std-bg); color:var(--std-ink); }
     .p-red { background:var(--peak-bg); color:var(--peak-ink); }
-    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
     .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
     .faq-item:last-child { border-bottom:none; }
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
@@ -140,13 +140,15 @@
         <div class="focus-num">1.3x</div>
         <div class="focus-meta"><span class="pill p-yellow">貴一點</span>　這段時間住宿約平常價錢的 1.3 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 5 天機票加住宿約 NT$ 43,200｜要請 2 天假</div>
       </div>
-      <a href="/?city=kyoto&start=2027-09-11&end=2027-09-15" class="cta-btn">在月曆上看這組日期 →</a>
-      <a href="/?city=kyoto&start=2027-09-11&end=2027-09-15&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px;">把這組日期存進我的清單</a>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/?city=kyoto&start=2027-09-11&end=2027-09-15" class="cta-btn">在月曆上看這組日期 →</a>
+        <a href="/?city=kyoto&start=2027-09-11&end=2027-09-15&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);">把這組日期存進我的清單</a>
+      </div>
     </header>
 
     <section class="sec" aria-label="旅人判斷">
       <h2>一、我會怎麼選</h2>
-      <p>中秋請二休五很划算，但九月中的韓國有個大坑，飛首爾或釜山之前一定要先看這篇。日本九月中沒有大型連假，敬老三連休要到 9/18 才開始；中秋這幾天飛日本相對穩，秋意剛起、住宿也還沒漲。這段連假去京都，住宿約平常價錢的 1.3 倍，房價比平常貴一點（約貴3成）（跟整個 9 月平均 1.3 倍差不多）；氣溫 21–29°C，輕薄服裝與雨具。這段要請 2 天假。這個月我最想追的是「中旬最擠」——9/11–15 台灣中秋連假與 9/18–20 日本敬老三連休接連登場，中旬人潮最高。如果日期能挪，我會改到 8/30–9/3（同樣 5 天），那段住宿約平常價錢的 1.3 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 7,400，代價是要多請 3 天假（連假這段要請 2 天，改過去要請 5 天）。替代日沒撞上當地連假。同樣的京都，只是換幾天出發。</p>
+      <p>中秋請二休五很划算，但九月中的韓國有個大坑，飛首爾或釜山之前一定要先看這篇。日本九月中沒有大型連假，敬老三連休要到 9/18 才開始；中秋這幾天飛日本相對穩，秋意剛起、住宿也還沒漲。這段連假去京都，住宿約平常價錢的 1.3 倍，房價比平常貴一點（約貴3成）；跟整個 9 月平均 1.3 倍差不多；氣溫 21–29°C，輕薄服裝與雨具。這段要請 2 天假。這個月我最想追的是「中旬最擠」——9/11–15 台灣中秋連假與 9/18–20 日本敬老三連休接連登場，中旬人潮最高。如果日期能挪，我會改到 8/30–9/3（同樣 5 天），那段住宿約平常價錢的 1.3 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 7,400，代價是要多請 3 天假（連假這段要請 2 天，改過去要請 5 天）。替代日沒撞上當地連假。同樣的京都，只是換幾天出發。</p>
       <p><a class="link" href="/?city=kyoto&start=2027-08-30&end=2027-09-03" style="display:inline-flex;align-items:center;min-height:44px;">在月曆上看替代日 8/30–9/3（要請 5 天假）→</a></p>
       
     </section>

@@ -80,7 +80,7 @@
     .p-green { background:var(--opt-bg); color:var(--opt-ink); }
     .p-yellow { background:var(--std-bg); color:var(--std-ink); }
     .p-red { background:var(--peak-bg); color:var(--peak-ink); }
-    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
     .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
     .faq-item:last-child { border-bottom:none; }
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
@@ -140,13 +140,15 @@
         <div class="focus-num">1.6x</div>
         <div class="focus-meta"><span class="pill p-red">人多又貴</span>　這段時間住宿約平常價錢的 1.6 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 7 天機票加住宿約 NT$ 44,900｜不用請假</div>
       </div>
-      <a href="/?city=seoul&start=2027-02-04&end=2027-02-10" class="cta-btn">在月曆上看這組日期 →</a>
-      <a href="/?city=seoul&start=2027-02-04&end=2027-02-10&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px;">把這組日期存進我的清單</a>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/?city=seoul&start=2027-02-04&end=2027-02-10" class="cta-btn">在月曆上看這組日期 →</a>
+        <a href="/?city=seoul&start=2027-02-04&end=2027-02-10&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);">把這組日期存進我的清單</a>
+      </div>
     </header>
 
     <section class="sec" aria-label="旅人判斷">
       <h2>一、我會怎麼選</h2>
-      <p>春節七天假聽起來很多，但機票全年最貴是躲不掉的，重點是落地之後有沒有得玩、有沒有店開。韓國春節 2/6–2/9 期間很多在地食堂、傳統市場直接公休，連宮殿周邊的小店都可能關門；我寧可把首爾、釜山往後挪一週，或把這幾天排給百貨和大型景點。這段連假去首爾，住宿約平常價錢的 1.6 倍，房價比平常貴不少（約貴6成）（整個 2 月平均是 1.1 倍，連假這幾天比整月平均再貴一點）；氣溫 -3–5°C，羽絨與防風衣。這段不用請假。這個月我最想追的是「春節先避開」——2/6–9 傳統市場與個人餐廳大量公休，連鎖店與百貨多照常營業。如果日期能挪，我會改到 1/9–1/15（同樣 7 天），那段住宿約平常價錢的 1.1 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 15,200，代價是要多請 5 天假（連假這段不用請假，改過去要請 5 天）。替代日沒撞上當地連假。同樣的首爾，只是換幾天出發。</p>
+      <p>春節七天假聽起來很多，但機票全年最貴是躲不掉的，重點是落地之後有沒有得玩、有沒有店開。韓國春節 2/6–2/9 期間很多在地食堂、傳統市場直接公休，連宮殿周邊的小店都可能關門；我寧可把首爾、釜山往後挪一週，或把這幾天排給百貨和大型景點。這段連假去首爾，住宿約平常價錢的 1.6 倍，房價比平常貴不少（約貴6成）；整個 2 月平均是 1.1 倍，連假這幾天比整月平均貴很多；氣溫 -3–5°C，羽絨與防風衣。這段不用請假。這個月我最想追的是「春節先避開」——2/6–9 傳統市場與個人餐廳大量公休，連鎖店與百貨多照常營業。如果日期能挪，我會改到 1/9–1/15（同樣 7 天），那段住宿約平常價錢的 1.1 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 15,200，代價是要多請 5 天假（連假這段不用請假，改過去要請 5 天）。替代日沒撞上當地連假。同樣的首爾，只是換幾天出發。</p>
       <p><a class="link" href="/?city=seoul&start=2027-01-09&end=2027-01-15" style="display:inline-flex;align-items:center;min-height:44px;">在月曆上看替代日 1/9–1/15（要請 5 天假）→</a></p>
       <figure role="img" aria-label="連假去 vs 換幾天去，差多少：春節連假 2/4–2/10 NT$ 44,900；換到 1/9–1/15 NT$ 29,700" style="margin:24px 0 8px;padding:20px 0 4px;border-top:1px solid rgba(26,26,24,0.14);">
     <figcaption style="font-family:'Noto Serif TC',serif;font-size:1.05rem;font-weight:700;margin:0 0 14px;">連假去 vs 換幾天去，差多少</figcaption>

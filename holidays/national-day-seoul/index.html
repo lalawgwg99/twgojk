@@ -80,7 +80,7 @@
     .p-green { background:var(--opt-bg); color:var(--opt-ink); }
     .p-yellow { background:var(--std-bg); color:var(--std-ink); }
     .p-red { background:var(--peak-bg); color:var(--peak-ink); }
-    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
     .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
     .faq-item:last-child { border-bottom:none; }
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
@@ -140,13 +140,15 @@
         <div class="focus-num">1.8x</div>
         <div class="focus-meta"><span class="pill p-red">人多又貴</span>　這段時間住宿約平常價錢的 1.8 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 3 天機票加住宿約 NT$ 35,500｜不用請假</div>
       </div>
-      <a href="/?city=seoul&start=2027-10-09&end=2027-10-11" class="cta-btn">在月曆上看這組日期 →</a>
-      <a href="/?city=seoul&start=2027-10-09&end=2027-10-11&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px;">把這組日期存進我的清單</a>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/?city=seoul&start=2027-10-09&end=2027-10-11" class="cta-btn">在月曆上看這組日期 →</a>
+        <a href="/?city=seoul&start=2027-10-09&end=2027-10-11&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);">把這組日期存進我的清單</a>
+      </div>
     </header>
 
     <section class="sec" aria-label="旅人判斷">
       <h2>一、我會怎麼選</h2>
-      <p>國慶三天假不長，但十月是全年最舒服的季節之一，問題只在你有沒有撞上當地的連假——日本體育三連休和韓國韓文節補假都在這段。韓國 10/9 是韓文節、10/11 還有補假，跟台灣國慶連假整段重疊，10/12 之後才恢復正常；10/5–10/8 反而是平常上班日，能請假的話那幾天去最清靜。這段連假去首爾，住宿約平常價錢的 1.8 倍，房價很貴（約貴8成）（整個 10 月平均是 1.5 倍，連假這幾天比整月平均再貴一點）；氣溫 10–20°C，毛衣與風衣。這段不用請假。這個月我最想追的是「晴空之月」——10 月下雨機率低（約 16%），乾爽涼快，戶外行程幾乎不受天氣干擾。如果日期能挪，我會改到 8/1–8/3（同樣 3 天），那段住宿約平常價錢的 1.3 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 11,600，代價是要多請 2 天假（連假這段不用請假，改過去要請 2 天）。替代日沒撞上當地連假。同樣的首爾，只是換幾天出發。</p>
+      <p>國慶三天假不長，但十月是全年最舒服的季節之一，問題只在你有沒有撞上當地的連假——日本體育三連休和韓國韓文節補假都在這段。韓國 10/9 是韓文節、10/11 還有補假，跟台灣國慶連假整段重疊，10/12 之後才恢復正常；10/5–10/8 反而是平常上班日，能請假的話那幾天去最清靜。這段連假去首爾，住宿約平常價錢的 1.8 倍，房價很貴（約貴8成）；整個 10 月平均是 1.5 倍，連假這幾天比整月平均貴不少；氣溫 10–20°C，毛衣與風衣。這段不用請假。這個月我最想追的是「晴空之月」——10 月下雨機率低（約 16%），乾爽涼快，戶外行程幾乎不受天氣干擾。如果日期能挪，我會改到 8/1–8/3（同樣 3 天），那段住宿約平常價錢的 1.3 倍，兩人（住 1 間房）機票加住宿大概能省 NT$ 11,600，代價是要多請 2 天假（連假這段不用請假，改過去要請 2 天）。替代日沒撞上當地連假。同樣的首爾，只是換幾天出發。</p>
       <p><a class="link" href="/?city=seoul&start=2027-08-01&end=2027-08-03" style="display:inline-flex;align-items:center;min-height:44px;">在月曆上看替代日 8/1–8/3（要請 2 天假）→</a></p>
       
     </section>
