@@ -17,6 +17,9 @@
   <meta property="og:description" content="寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷這個時間去划不划算。" />
   <meta property="og:url" content="https://fungo365.com/column/" />
   <meta property="og:image" content="https://fungo365.com/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="旅人專欄｜FunGo365" />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://fungo365.com/"},{"@type":"ListItem","position":2,"name":"旅人專欄","item":"https://fungo365.com/column/"}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHX7DJHBJK"></script>
@@ -53,12 +56,30 @@
     .site-nav { display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid rgba(26,26,24,0.12); padding:10px 0; overflow-x:auto; scrollbar-width:none; }
     .site-nav::-webkit-scrollbar { display:none; }
     .site-nav-links { display:flex; align-items:center; gap:18px; white-space:nowrap; }
-    .site-nav a { display:inline-flex; align-items:center; min-height:44px; font-size:0.84rem; letter-spacing:0.05em; color:rgba(26,26,24,0.68); text-decoration:none; white-space:nowrap; }
-    .site-nav a:hover, .site-nav a.active { color:#1A1A18; font-weight:700; text-decoration:underline; text-underline-offset:6px; }
+    .site-nav a { display:inline-flex; align-items:center; min-height:44px; font-size:0.84rem; letter-spacing:0.05em; color:var(--ink-72); text-decoration:none; white-space:nowrap; }
+    .site-nav a:hover, .site-nav a.active { color:var(--ink); font-weight:700; text-decoration:underline; text-underline-offset:6px; }
     .aff-list { display:flex; flex-wrap:wrap; gap:8px 20px; margin:0 0 12px; }
-    .aff-list a { display:inline-flex; align-items:center; min-height:44px; color:#1A1A18; text-decoration:underline; text-underline-offset:4px; font-size:0.88rem; }
+    .aff-list a { display:inline-flex; align-items:center; min-height:44px; color:var(--ink); text-decoration:underline; text-underline-offset:4px; font-size:0.88rem; }
     .aff-list a:hover { opacity:0.72; }
-    .aff-disc { font-size:0.84rem; color:rgba(26,26,24,0.62); margin:0 0 18px; line-height:1.65; }
+    .aff-disc { font-size:0.84rem; color:var(--ink-48); margin:0 0 18px; line-height:1.65; }
+    .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+    .skip-link { position:absolute; left:16px; top:-60px; z-index:200; background:#1A1A18; color:#FDFCF9; padding:12px 18px; border-radius:4px; font-size:15px; font-weight:700; text-decoration:none; transition:top 0.2s ease; }
+    .skip-link:focus { top:12px; }
+    :focus-visible { outline:3px solid #9E382A; outline-offset:2px; border-radius:2px; }
+    .footer a, .crumb a, .prevnext a { display:inline-flex; align-items:center; min-height:44px; }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper:#171915; --surface:#211F1C; --ink:#EDE8DC; --ink-72:rgba(237,232,220,0.80); --ink-48:rgba(237,232,220,0.64); --ink-12:rgba(237,232,220,0.18); --opt-bg:#1E3325; --opt-ink:#A5D8B2; --std-bg:#3A2E14; --std-ink:#EBCB8B; --peak-bg:#3D2019; --peak-ink:#F2B3A4; }
+      .site-nav { border-bottom-color:rgba(237,232,220,0.18); }
+      .site-nav a { color:rgba(237,232,220,0.72); }
+      .site-nav a:hover, .site-nav a.active, .aff-list a { color:#EDE8DC; }
+      .aff-disc { color:rgba(237,232,220,0.68); }
+      :focus-visible { outline-color:#F2B3A4; }
+      .skip-link { background:#EDE8DC; color:#171915; }
+    }
+    @media print {
+      .site-nav, .skip-link, .aff-list, .cta-row { display:none !important; }
+      body { background:#fff !important; }
+    }
     .data-row { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--ink-14); font-size:0.9rem; }
     .data-row:first-of-type { border-top:1px solid var(--ink-14); }
     .data-row span:first-child { font-weight:700; white-space:nowrap; }
@@ -95,6 +116,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
   <div class="wrap">
     <nav class="site-nav" aria-label="全站導覽">
       <div class="site-nav-links">
@@ -104,6 +126,7 @@
         <a href="/tools/overseas-card-calculator/">刷卡試算</a>
       </div>
     </nav>
+    <main id="main" tabindex="-1">
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <span>旅人專欄</span>
     </nav>
@@ -113,361 +136,362 @@
       <p style="color:var(--ink-72);font-size:0.94rem;margin:0;max-width:680px;">寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷：這個時間去，划不划算。共 32 篇。</p>
     </header>
     <div style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 18px;">
+      <label class="sr-only" for="colSearch">搜尋專欄文章</label>
       <input id="colSearch" type="search" placeholder="搜尋文章（例如：櫻花、釜山）" aria-label="搜尋專欄文章" style="flex:1 1 220px;min-height:44px;font-size:16px;padding:8px 12px;box-sizing:border-box;" />
-      <button type="button" class="col-filter" data-city="all" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;font-weight:700;text-decoration:underline;text-underline-offset:5px;">全部</button><button type="button" class="col-filter" data-city="tokyo" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">東京</button><button type="button" class="col-filter" data-city="osaka" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">大阪</button><button type="button" class="col-filter" data-city="kyoto" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">京都</button><button type="button" class="col-filter" data-city="fukuoka" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">福岡</button><button type="button" class="col-filter" data-city="hokkaido" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">北海道</button><button type="button" class="col-filter" data-city="okinawa" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">沖繩</button><button type="button" class="col-filter" data-city="seoul" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">首爾</button><button type="button" class="col-filter" data-city="busan" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">釜山</button>
+      <button type="button" class="col-filter" data-city="all" aria-pressed="true" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;font-weight:700;text-decoration:underline;text-underline-offset:5px;">全部</button><button type="button" class="col-filter" data-city="tokyo" aria-pressed="false" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">東京</button><button type="button" class="col-filter" data-city="osaka" aria-pressed="false" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">大阪</button><button type="button" class="col-filter" data-city="kyoto" aria-pressed="false" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">京都</button><button type="button" class="col-filter" data-city="fukuoka" aria-pressed="false" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">福岡</button><button type="button" class="col-filter" data-city="hokkaido" aria-pressed="false" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">北海道</button><button type="button" class="col-filter" data-city="okinawa" aria-pressed="false" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">沖繩</button><button type="button" class="col-filter" data-city="seoul" aria-pressed="false" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">首爾</button><button type="button" class="col-filter" data-city="busan" aria-pressed="false" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;">釜山</button>
     </div>
     <p id="colEmpty" hidden style="color:var(--ink-72);">找不到符合的文章，換個關鍵字或點「全部」。</p>
     <ul class="col-list" id="colList">
       
-      <li data-city="fukuoka" data-text="2027 日本／韓國淡季總表：哪幾個月住宿倍率最低、又避開台灣連假二月去福岡，晚上鑽進屋台，旁邊的位子是空的，老闆還有空跟我聊天。福岡">
+      <li data-city="fukuoka" data-text="2027 日本／韓國淡季總表：哪幾個月住宿倍率最低、又避開台灣連假二月去福岡，晚上鑽進屋台，旁邊的位子是空的，老闆還有空跟我聊天。同一攤到了櫻花季，要排四十分鐘。淡季就是這樣，城市沒變，人少了，價格也跟著下來了。釜山1月住宿約平常價錢的1.0倍，下雨機率14%，氣溫0–8°c。福岡">
         <a class="col-row" href="/column/japan-korea-off-season/">
           <img class="col-thumb" src="/assets/city-fukuoka.webp" alt="福岡城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">32</span>
           <span class="col-main">
             <strong>2027 日本／韓國淡季總表：哪幾個月住宿倍率最低、又避開台灣連假</strong>
-            <span class="col-sum">二月去福岡，晚上鑽進屋台，旁邊的位子是空的，老闆還有空跟我聊天。</span>
+            <span class="col-sum">二月去福岡，晚上鑽進屋台，旁邊的位子是空的，老闆還有空跟我聊天。同一攤到了櫻花季，要排四十分鐘。淡季就是這樣，城市沒變，人少了，價格也跟著下來了。釜山1月住宿約平常價錢的1.0倍，下雨機率14%，氣溫0–8°C。</span>
             <span class="col-tag">感覺型 · 讀完約 888 字 · 2026-12-15</span>
           </span>
         </a>
       </li>
-      <li data-city="tokyo" data-text="2027 黃金週後便宜窗口：5/6 後 8 城住宿倍率對照，東京從 2.8 倍掉回 1.3 倍黃金週最後一天的東京車站，我看過一次就夠了：新幹線月台上人貼著人，行李箱要側著拖，連買個便當都要排隊。東京">
+      <li data-city="tokyo" data-text="2027 黃金週後便宜窗口：5/6 後 8 城住宿倍率對照，東京從 2.8 倍掉回 1.3 倍黃金週最後一天的東京車站，我看過一次就夠了：新幹線月台上人貼著人，行李箱要側著拖，連買個便當都要排隊。那一週的日本不是不好玩，是全日本的人同時在移動，你花的每一塊錢都在跟他們競標。東京5月住宿約平常價錢的1.2倍，下雨機率30%，氣溫15–東京">
         <a class="col-row" href="/column/golden-week-after/">
           <img class="col-thumb" src="/assets/city-tokyo.webp" alt="東京城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">31</span>
           <span class="col-main">
             <strong>2027 黃金週後便宜窗口：5/6 後 8 城住宿倍率對照，東京從 2.8 倍掉回 1.3 倍</strong>
-            <span class="col-sum">黃金週最後一天的東京車站，我看過一次就夠了：新幹線月台上人貼著人，行李箱要側著拖，連買個便當都要排隊。</span>
-            <span class="col-tag">感覺型 · 讀完約 932 字 · 2026-12-15</span>
+            <span class="col-sum">黃金週最後一天的東京車站，我看過一次就夠了：新幹線月台上人貼著人，行李箱要側著拖，連買個便當都要排隊。那一週的日本不是不好玩，是全日本的人同時在移動，你花的每一塊錢都在跟他們競標。東京5月住宿約平常價錢的1.2倍，下雨機率30%，氣溫15–</span>
+            <span class="col-tag">感覺型 · 讀完約 990 字 · 2026-12-15</span>
           </span>
         </a>
       </li>
-      <li data-city="hokkaido" data-text="北海道 11 月住宿 1.1 倍、白燈樹節剛亮，週末快閃划算嗎？十一月的札幌，空氣裡已經有雪的味道。北海道">
+      <li data-city="hokkaido" data-text="北海道 11 月住宿 1.1 倍、白燈樹節剛亮，週末快閃划算嗎？十一月的札幌，空氣裡已經有雪的味道。我走在傍晚的街道上，白色燈樹節的燈飾剛亮起來，雪粒細細落下，落在肩膀上還沒化——冬天正在門口，還沒正式進門。北海道11月住宿約平常價錢的1.1倍，下雨機率28%，氣溫1–8°c。北海道">
         <a class="col-row" href="/column/hokkaido-november/">
           <img class="col-thumb" src="/assets/city-hokkaido.webp" alt="北海道城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">30</span>
           <span class="col-main">
             <strong>北海道 11 月住宿 1.1 倍、白燈樹節剛亮，週末快閃划算嗎？</strong>
-            <span class="col-sum">十一月的札幌，空氣裡已經有雪的味道。</span>
+            <span class="col-sum">十一月的札幌，空氣裡已經有雪的味道。我走在傍晚的街道上，白色燈樹節的燈飾剛亮起來，雪粒細細落下，落在肩膀上還沒化——冬天正在門口，還沒正式進門。北海道11月住宿約平常價錢的1.1倍，下雨機率28%，氣溫1–8°C。</span>
             <span class="col-tag">感覺型 · 讀完約 371 字 · 2026-12-15</span>
           </span>
         </a>
       </li>
-      <li data-city="busan" data-text="釜山必去：甘川洞文化村 5 月住宿 1.2 倍，山坡上的彩色房子怎麼走才不只拍一張照甘川洞展望台的人潮，與巷子裡的安靜是兩個世界。釜山">
+      <li data-city="busan" data-text="釜山必去：甘川洞文化村 5 月住宿 1.2 倍，山坡上的彩色房子怎麼走才不只拍一張照甘川洞展望台的人潮，與巷子裡的安靜是兩個世界。我擠在展望台拍完那張彩色房子全景，轉身鑽進小巷，忽然整座山坡安靜下來，只剩自己的腳步聲和遠處的海。釜山5月住宿約平常價錢的1.2倍，下雨機率26%，氣溫15–23°c。釜山">
         <a class="col-row" href="/column/gamcheon-village/">
           <img class="col-thumb" src="/assets/city-busan.webp" alt="釜山城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">29</span>
           <span class="col-main">
             <strong>釜山必去：甘川洞文化村 5 月住宿 1.2 倍，山坡上的彩色房子怎麼走才不只拍一張照</strong>
-            <span class="col-sum">甘川洞展望台的人潮，與巷子裡的安靜是兩個世界。</span>
+            <span class="col-sum">甘川洞展望台的人潮，與巷子裡的安靜是兩個世界。我擠在展望台拍完那張彩色房子全景，轉身鑽進小巷，忽然整座山坡安靜下來，只剩自己的腳步聲和遠處的海。釜山5月住宿約平常價錢的1.2倍，下雨機率26%，氣溫15–23°C。</span>
             <span class="col-tag">景觀型 · 讀完約 387 字 · 2026-12-15</span>
           </span>
         </a>
       </li>
-      <li data-city="tokyo" data-text="冬季倒數：東京 12 月點燈 1.5 倍，1 月 1.1 倍撿便宜十二月的六本木，整條街亮成一條燈河。東京">
+      <li data-city="tokyo" data-text="冬季倒數：東京 12 月點燈 1.5 倍，1 月 1.1 倍撿便宜十二月的六本木，整條街亮成一條燈河。我站在天橋上往下看，藍色燈海沿著街道延伸，行人全變成剪影——東京的冬天，就是靠這片光撐起來的。東京12月住宿約平常價錢的1.5倍，下雨機率14%，氣溫4–12°c。東京">
         <a class="col-row" href="/column/tokyo-december-lights/">
           <img class="col-thumb" src="/assets/city-tokyo.webp" alt="東京城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">28</span>
           <span class="col-main">
             <strong>冬季倒數：東京 12 月點燈 1.5 倍，1 月 1.1 倍撿便宜</strong>
-            <span class="col-sum">十二月的六本木，整條街亮成一條燈河。</span>
+            <span class="col-sum">十二月的六本木，整條街亮成一條燈河。我站在天橋上往下看，藍色燈海沿著街道延伸，行人全變成剪影——東京的冬天，就是靠這片光撐起來的。東京12月住宿約平常價錢的1.5倍，下雨機率14%，氣溫4–12°C。</span>
             <span class="col-tag">景觀型 · 讀完約 353 字 · 2026-12-15</span>
           </span>
         </a>
       </li>
-      <li data-city="fukuoka" data-text="228 連假去福岡：2/27–3/1，太宰府梅花季＋屋台的淡季組合二月底的太宰府，梅花香先於櫻花到。福岡">
+      <li data-city="fukuoka" data-text="228 連假去福岡：2/27–3/1，太宰府梅花季＋屋台的淡季組合二月底的太宰府，梅花香先於櫻花到。我走在參道上，白梅紅梅交錯開著，空氣冷冷的，香氣卻很暖——這是福岡冬天最後的禮物，也是 228 連假最剛好的開場。福岡2月住宿約平常價錢的1.0倍，下雨機率24%，氣溫5–11°c。福岡">
         <a class="col-row" href="/column/fukuoka-228/">
           <img class="col-thumb" src="/assets/city-fukuoka.webp" alt="福岡城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">27</span>
           <span class="col-main">
             <strong>228 連假去福岡：2/27–3/1，太宰府梅花季＋屋台的淡季組合</strong>
-            <span class="col-sum">二月底的太宰府，梅花香先於櫻花到。</span>
+            <span class="col-sum">二月底的太宰府，梅花香先於櫻花到。我走在參道上，白梅紅梅交錯開著，空氣冷冷的，香氣卻很暖——這是福岡冬天最後的禮物，也是 228 連假最剛好的開場。福岡2月住宿約平常價錢的1.0倍，下雨機率24%，氣溫5–11°C。</span>
             <span class="col-tag">美食型 · 讀完約 378 字 · 2026-12-15</span>
           </span>
         </a>
       </li>
-      <li data-city="busan" data-text="週末快閃：釜山 10 月住宿 1.4 倍，國際電影節＋全年天氣最穩十月的釜山，海風涼涼的，整座城都在過節。釜山">
+      <li data-city="busan" data-text="週末快閃：釜山 10 月住宿 1.4 倍，國際電影節＋全年天氣最穩十月的釜山，海風涼涼的，整座城都在過節。我傍晚站在海雲台，夕陽把海面染成金色，忽然覺得週末快閃就該是這個樣子。釜山10月住宿約平常價錢的1.4倍，下雨機率16%，氣溫14–22°c。釜山">
         <a class="col-row" href="/column/busan-october/">
           <img class="col-thumb" src="/assets/city-busan.webp" alt="釜山城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">26</span>
           <span class="col-main">
             <strong>週末快閃：釜山 10 月住宿 1.4 倍，國際電影節＋全年天氣最穩</strong>
-            <span class="col-sum">十月的釜山，海風涼涼的，整座城都在過節。</span>
+            <span class="col-sum">十月的釜山，海風涼涼的，整座城都在過節。我傍晚站在海雲台，夕陽把海面染成金色，忽然覺得週末快閃就該是這個樣子。釜山10月住宿約平常價錢的1.4倍，下雨機率16%，氣溫14–22°C。</span>
             <span class="col-tag">感覺型 · 讀完約 373 字 · 2026-12-14</span>
           </span>
         </a>
       </li>
-      <li data-city="fukuoka" data-text="福岡隱藏版：糸島海岸一日，福岡西邊的海天神逛完第二天，我決定往西坐電車去看海。福岡">
+      <li data-city="fukuoka" data-text="福岡隱藏版：糸島海岸一日，福岡西邊的海天神逛完第二天，我決定往西坐電車去看海。車窗外的街景慢慢退開，換成一片亮得晃眼的藍，我就知道這趟來對了。糸島是福岡人自己的海。福岡10月住宿約平常價錢的1.2倍，下雨機率24%，氣溫16–23°c。福岡">
         <a class="col-row" href="/column/itoshima-coast/">
           <img class="col-thumb" src="/assets/city-fukuoka.webp" alt="福岡城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">25</span>
           <span class="col-main">
             <strong>福岡隱藏版：糸島海岸一日，福岡西邊的海</strong>
-            <span class="col-sum">天神逛完第二天，我決定往西坐電車去看海。</span>
+            <span class="col-sum">天神逛完第二天，我決定往西坐電車去看海。車窗外的街景慢慢退開，換成一片亮得晃眼的藍，我就知道這趟來對了。糸島是福岡人自己的海。福岡10月住宿約平常價錢的1.2倍，下雨機率24%，氣溫16–23°C。</span>
             <span class="col-tag">風景型 · 讀完約 452 字 · 2026-12-14</span>
           </span>
         </a>
       </li>
-      <li data-city="kyoto" data-text="賞楓倒數：京都 11 月 2.2 倍全年最貴，10 月 1.4 倍才是聰明選擇十一月的京都，整座城燒成一片紅。京都">
+      <li data-city="kyoto" data-text="賞楓倒數：京都 11 月 2.2 倍全年最貴，10 月 1.4 倍才是聰明選擇十一月的京都，整座城燒成一片紅。永觀堂的楓葉紅到不講道理，我站在人群裡，忽然懂了為什麼大家願意付那個價。價是真的貴。京都10月住宿約平常價錢的1.4倍，下雨機率28%，氣溫14–23°c。京都">
         <a class="col-row" href="/column/kyoto-maple/">
           <img class="col-thumb" src="/assets/city-kyoto.webp" alt="京都城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">24</span>
           <span class="col-main">
             <strong>賞楓倒數：京都 11 月 2.2 倍全年最貴，10 月 1.4 倍才是聰明選擇</strong>
-            <span class="col-sum">十一月的京都，整座城燒成一片紅。</span>
+            <span class="col-sum">十一月的京都，整座城燒成一片紅。永觀堂的楓葉紅到不講道理，我站在人群裡，忽然懂了為什麼大家願意付那個價。價是真的貴。京都10月住宿約平常價錢的1.4倍，下雨機率28%，氣溫14–23°C。</span>
             <span class="col-tag">風景型 · 讀完約 419 字 · 2026-12-14</span>
           </span>
         </a>
       </li>
-      <li data-city="okinawa" data-text="最便宜窗口：沖繩 1 月賞鯨季，住宿 1.0 倍、海景渡假村最甜一月的沖繩海面，一道水花劃開冬天的藍。沖繩">
+      <li data-city="okinawa" data-text="最便宜窗口：沖繩 1 月賞鯨季，住宿 1.0 倍、海景渡假村最甜一月的沖繩海面，一道水花劃開冬天的藍。我站在船邊，風把外套吹得鼓起來，那一刻完全忘了這趟是淡季撿便宜來的。便宜是真的便宜。沖繩1月住宿約平常價錢的1.0倍，下雨機率26%，氣溫15–20°c。沖繩">
         <a class="col-row" href="/column/okinawa-whale/">
           <img class="col-thumb" src="/assets/city-okinawa.webp" alt="沖繩城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">23</span>
           <span class="col-main">
             <strong>最便宜窗口：沖繩 1 月賞鯨季，住宿 1.0 倍、海景渡假村最甜</strong>
-            <span class="col-sum">一月的沖繩海面，一道水花劃開冬天的藍。</span>
+            <span class="col-sum">一月的沖繩海面，一道水花劃開冬天的藍。我站在船邊，風把外套吹得鼓起來，那一刻完全忘了這趟是淡季撿便宜來的。便宜是真的便宜。沖繩1月住宿約平常價錢的1.0倍，下雨機率26%，氣溫15–20°C。</span>
             <span class="col-tag">風景型 · 讀完約 423 字 · 2026-12-14</span>
           </span>
         </a>
       </li>
-      <li data-city="seoul" data-text="中秋撞期：台灣中秋請 2 休 5，正撞韓國中秋 9/14–9/16中秋夜的首爾，我走了三條街，才找到一家還亮著燈的餐廳。首爾">
+      <li data-city="seoul" data-text="中秋撞期：台灣中秋請 2 休 5，正撞韓國中秋 9/14–9/16中秋夜的首爾，我走了三條街，才找到一家還亮著燈的餐廳。那種餓著肚子看鐵門的感覺，我到現在還記得。不是我運氣差，是日期撞上了。首爾9月住宿約平常價錢的1.3倍，下雨機率28%，氣溫17–26°c。首爾">
         <a class="col-row" href="/column/korea-mid-autumn/">
           <img class="col-thumb" src="/assets/city-seoul.webp" alt="首爾城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">22</span>
           <span class="col-main">
             <strong>中秋撞期：台灣中秋請 2 休 5，正撞韓國中秋 9/14–9/16</strong>
-            <span class="col-sum">中秋夜的首爾，我走了三條街，才找到一家還亮著燈的餐廳。</span>
+            <span class="col-sum">中秋夜的首爾，我走了三條街，才找到一家還亮著燈的餐廳。那種餓著肚子看鐵門的感覺，我到現在還記得。不是我運氣差，是日期撞上了。首爾9月住宿約平常價錢的1.3倍，下雨機率28%，氣溫17–26°C。</span>
             <span class="col-tag">感覺型 · 讀完約 442 字 · 2026-12-14</span>
           </span>
         </a>
       </li>
-      <li data-city="kyoto" data-text="週末快閃：京都 10 月住宿 1.4 倍，步調最舒適、還沒進入賞楓溢價十月的京都，我走路的速度自然慢了下來。京都">
+      <li data-city="kyoto" data-text="週末快閃：京都 10 月住宿 1.4 倍，步調最舒適、還沒進入賞楓溢價十月的京都，我走路的速度自然慢了下來。鴨川邊的風涼涼的，午後陽光落在河面上，不趕景點，也覺得這趟來對了。這正是十月最划算的地方：住宿一點四倍，十四到二十三度，步調最舒適，還沒進入賞楓加價的季節。京都10月住宿約平常價錢的1.4倍，下雨機率2京都">
         <a class="col-row" href="/column/kyoto-october/">
           <img class="col-thumb" src="/assets/city-kyoto.webp" alt="京都城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">21</span>
           <span class="col-main">
             <strong>週末快閃：京都 10 月住宿 1.4 倍，步調最舒適、還沒進入賞楓溢價</strong>
-            <span class="col-sum">十月的京都，我走路的速度自然慢了下來。</span>
+            <span class="col-sum">十月的京都，我走路的速度自然慢了下來。鴨川邊的風涼涼的，午後陽光落在河面上，不趕景點，也覺得這趟來對了。這正是十月最划算的地方：住宿一點四倍，十四到二十三度，步調最舒適，還沒進入賞楓加價的季節。京都10月住宿約平常價錢的1.4倍，下雨機率2</span>
             <span class="col-tag">感覺型 · 讀完約 449 字 · 2026-12-13</span>
           </span>
         </a>
       </li>
-      <li data-city="osaka" data-text="大阪必去：大阪城公園 10 月住宿 1.3 倍，避開道頓堀人潮的慢節奏道頓堀晚上八點，我被人潮推著走；隔天早上八點站在大阪城公園，護城河邊只有晨跑的人和薄霧。大阪">
+      <li data-city="osaka" data-text="大阪必去：大阪城公園 10 月住宿 1.3 倍，避開道頓堀人潮的慢節奏道頓堀晚上八點，我被人潮推著走；隔天早上八點站在大阪城公園，護城河邊只有晨跑的人和薄霧。同一座大阪，換個時間，脾氣完全不同。大阪10月住宿約平常價錢的1.3倍，下雨機率28%，氣溫15–23°c。大阪">
         <a class="col-row" href="/column/osaka-castle/">
           <img class="col-thumb" src="/assets/city-osaka.webp" alt="大阪城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">20</span>
           <span class="col-main">
             <strong>大阪必去：大阪城公園 10 月住宿 1.3 倍，避開道頓堀人潮的慢節奏</strong>
-            <span class="col-sum">道頓堀晚上八點，我被人潮推著走；隔天早上八點站在大阪城公園，護城河邊只有晨跑的人和薄霧。</span>
+            <span class="col-sum">道頓堀晚上八點，我被人潮推著走；隔天早上八點站在大阪城公園，護城河邊只有晨跑的人和薄霧。同一座大阪，換個時間，脾氣完全不同。大阪10月住宿約平常價錢的1.3倍，下雨機率28%，氣溫15–23°C。</span>
             <span class="col-tag">景觀型 · 讀完約 443 字 · 2026-12-13</span>
           </span>
         </a>
       </li>
-      <li data-city="hokkaido" data-text="夏季倒數：北海道 7–8 月薰衣草 1.9 倍，6 月 1.2 倍先卡位七月的富良野，紫色花海一路鋪到山腳，風一吹，整片田像慢慢起伏的浪。北海道">
+      <li data-city="hokkaido" data-text="夏季倒數：北海道 7–8 月薰衣草 1.9 倍，6 月 1.2 倍先卡位七月的富良野，紫色花海一路鋪到山腳，風一吹，整片田像慢慢起伏的浪。那種顏色站在現場看，跟照片完全是兩回事。我懂為什麼大家都要擠這個月。北海道6月住宿約平常價錢的1.2倍，下雨機率20%，氣溫13–22°c。北海道">
         <a class="col-row" href="/column/hokkaido-lavender/">
           <img class="col-thumb" src="/assets/city-hokkaido.webp" alt="北海道城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">19</span>
           <span class="col-main">
             <strong>夏季倒數：北海道 7–8 月薰衣草 1.9 倍，6 月 1.2 倍先卡位</strong>
-            <span class="col-sum">七月的富良野，紫色花海一路鋪到山腳，風一吹，整片田像慢慢起伏的浪。</span>
+            <span class="col-sum">七月的富良野，紫色花海一路鋪到山腳，風一吹，整片田像慢慢起伏的浪。那種顏色站在現場看，跟照片完全是兩回事。我懂為什麼大家都要擠這個月。北海道6月住宿約平常價錢的1.2倍，下雨機率20%，氣溫13–22°C。</span>
             <span class="col-tag">風景型 · 讀完約 462 字 · 2026-12-13</span>
           </span>
         </a>
       </li>
-      <li data-city="tokyo" data-text="最便宜窗口：東京 6 月 1.1 倍房價低點，順便看鎌倉紫陽花六月的鎌倉，雨剛停，石階還濕著，紫陽花藍得發亮。東京">
+      <li data-city="tokyo" data-text="最便宜窗口：東京 6 月 1.1 倍房價低點，順便看鎌倉紫陽花六月的鎌倉，雨剛停，石階還濕著，紫陽花藍得發亮。我站在花叢邊忽然懂了：梅雨季不是只有狼狽，它也有這種別人搶不到的顏色。東京6月住宿約平常價錢的1.1倍，下雨機率44%，氣溫19–26°c。東京">
         <a class="col-row" href="/column/tokyo-june/">
           <img class="col-thumb" src="/assets/city-tokyo.webp" alt="東京城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">18</span>
           <span class="col-main">
             <strong>最便宜窗口：東京 6 月 1.1 倍房價低點，順便看鎌倉紫陽花</strong>
-            <span class="col-sum">六月的鎌倉，雨剛停，石階還濕著，紫陽花藍得發亮。</span>
+            <span class="col-sum">六月的鎌倉，雨剛停，石階還濕著，紫陽花藍得發亮。我站在花叢邊忽然懂了：梅雨季不是只有狼狽，它也有這種別人搶不到的顏色。東京6月住宿約平常價錢的1.1倍，下雨機率44%，氣溫19–26°C。</span>
             <span class="col-tag">風景型 · 讀完約 417 字 · 2026-12-13</span>
           </span>
         </a>
       </li>
-      <li data-city="hokkaido" data-text="端午請 2 休 5：6/5–6/9，梅雨季裡的請假題怎麼解端午請二休五的假單遞出去，我先塞進行李箱的不是泳衣，是雨傘。北海道">
+      <li data-city="hokkaido" data-text="端午請 2 休 5：6/5–6/9，梅雨季裡的請假題怎麼解端午請二休五的假單遞出去，我先塞進行李箱的不是泳衣，是雨傘。五天假聽起來很爽，翻開六月的日本天氣，心先涼一半。北海道6月住宿約平常價錢的1.2倍，下雨機率20%，氣溫13–22°c。北海道">
         <a class="col-row" href="/column/dragon-boat-june/">
           <img class="col-thumb" src="/assets/city-hokkaido.webp" alt="北海道城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">17</span>
           <span class="col-main">
             <strong>端午請 2 休 5：6/5–6/9，梅雨季裡的請假題怎麼解</strong>
-            <span class="col-sum">端午請二休五的假單遞出去，我先塞進行李箱的不是泳衣，是雨傘。</span>
+            <span class="col-sum">端午請二休五的假單遞出去，我先塞進行李箱的不是泳衣，是雨傘。五天假聽起來很爽，翻開六月的日本天氣，心先涼一半。北海道6月住宿約平常價錢的1.2倍，下雨機率20%，氣溫13–22°C。</span>
             <span class="col-tag">感覺型 · 讀完約 450 字 · 2026-12-13</span>
           </span>
         </a>
       </li>
-      <li data-city="fukuoka" data-text="週末快閃：福岡 10 月，全年最推薦的美食快閃期十月的福岡，夜裡微涼。福岡">
+      <li data-city="fukuoka" data-text="週末快閃：福岡 10 月，全年最推薦的美食快閃期十月的福岡，夜裡微涼。鑽進屋台的時候蒸氣先撲上臉，鍋裡的東西還在滾，隔壁桌的笑聲混著秋夜的風。那個晚上我懂了：福岡的秋天是拿來吃的。福岡10月住宿約平常價錢的1.2倍，下雨機率24%，氣溫16–23°c。福岡">
         <a class="col-row" href="/column/fukuoka-october/">
           <img class="col-thumb" src="/assets/city-fukuoka.webp" alt="福岡城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">16</span>
           <span class="col-main">
             <strong>週末快閃：福岡 10 月，全年最推薦的美食快閃期</strong>
-            <span class="col-sum">十月的福岡，夜裡微涼。</span>
+            <span class="col-sum">十月的福岡，夜裡微涼。鑽進屋台的時候蒸氣先撲上臉，鍋裡的東西還在滾，隔壁桌的笑聲混著秋夜的風。那個晚上我懂了：福岡的秋天是拿來吃的。福岡10月住宿約平常價錢的1.2倍，下雨機率24%，氣溫16–23°C。</span>
             <span class="col-tag">美食型 · 讀完約 405 字 · 2026-12-12</span>
           </span>
         </a>
       </li>
-      <li data-city="kyoto" data-text="京都隱藏版：大原三千院 5 月住宿 1.3 倍，避開 11 月 2.2 倍賞楓溢價清水寺的人潮把我推著往前走，我走了十分鐘，決定逃去京都北邊。京都">
+      <li data-city="kyoto" data-text="京都隱藏版：大原三千院 5 月住宿 1.3 倍，避開 11 月 2.2 倍賞楓溢價清水寺的人潮把我推著往前走，我走了十分鐘，決定逃去京都北邊。大原三千院的苔庭安靜得只聽見自己的腳步聲。那一刻我覺得，這才是我想要的京都。京都5月住宿約平常價錢的1.3倍，下雨機率28%，氣溫15–25°c。京都">
         <a class="col-row" href="/column/ohara-sanzenin/">
           <img class="col-thumb" src="/assets/city-kyoto.webp" alt="京都城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">15</span>
           <span class="col-main">
             <strong>京都隱藏版：大原三千院 5 月住宿 1.3 倍，避開 11 月 2.2 倍賞楓溢價</strong>
-            <span class="col-sum">清水寺的人潮把我推著往前走，我走了十分鐘，決定逃去京都北邊。</span>
+            <span class="col-sum">清水寺的人潮把我推著往前走，我走了十分鐘，決定逃去京都北邊。大原三千院的苔庭安靜得只聽見自己的腳步聲。那一刻我覺得，這才是我想要的京都。京都5月住宿約平常價錢的1.3倍，下雨機率28%，氣溫15–25°C。</span>
             <span class="col-tag">風景型 · 讀完約 454 字 · 2026-12-12</span>
           </span>
         </a>
       </li>
-      <li data-city="hokkaido" data-text="梅雨季提醒：北海道 6 月，全日本唯一無梅雨季的晴朗涼爽六月的北海道，我穿著短袖配一件薄外套，走在丘陵間的田野小路，頭頂是整片沒雲的藍天。北海道">
+      <li data-city="hokkaido" data-text="梅雨季提醒：北海道 6 月，全日本唯一無梅雨季的晴朗涼爽六月的北海道，我穿著短袖配一件薄外套，走在丘陵間的田野小路，頭頂是整片沒雲的藍天。那一刻我才懂，為什麼有人說北海道六月是全日本唯一不用帶傘的六月。北海道6月住宿約平常價錢的1.2倍，下雨機率20%，氣溫13–22°c。北海道">
         <a class="col-row" href="/column/hokkaido-june/">
           <img class="col-thumb" src="/assets/city-hokkaido.webp" alt="北海道城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">14</span>
           <span class="col-main">
             <strong>梅雨季提醒：北海道 6 月，全日本唯一無梅雨季的晴朗涼爽</strong>
-            <span class="col-sum">六月的北海道，我穿著短袖配一件薄外套，走在丘陵間的田野小路，頭頂是整片沒雲的藍天。</span>
+            <span class="col-sum">六月的北海道，我穿著短袖配一件薄外套，走在丘陵間的田野小路，頭頂是整片沒雲的藍天。那一刻我才懂，為什麼有人說北海道六月是全日本唯一不用帶傘的六月。北海道6月住宿約平常價錢的1.2倍，下雨機率20%，氣溫13–22°C。</span>
             <span class="col-tag">風景型 · 讀完約 423 字 · 2026-12-12</span>
           </span>
         </a>
       </li>
-      <li data-city="busan" data-text="最便宜窗口：釜山 1–2 月 1.0 倍，淡季輕鬆預約海岸膠囊列車一月的釜山海岸，陽光照在空蕩蕩的膠囊列車軌道上，整條海岸線安靜得像被我包下來了。釜山">
+      <li data-city="busan" data-text="最便宜窗口：釜山 1–2 月 1.0 倍，淡季輕鬆預約海岸膠囊列車一月的釜山海岸，陽光照在空蕩蕩的膠囊列車軌道上，整條海岸線安靜得像被我包下來了。淡季的釜山沒有人潮，只有海風和冬天的光。釜山1月住宿約平常價錢的1.0倍，下雨機率14%，氣溫0–8°c。釜山">
         <a class="col-row" href="/column/busan-winter/">
           <img class="col-thumb" src="/assets/city-busan.webp" alt="釜山城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">13</span>
           <span class="col-main">
             <strong>最便宜窗口：釜山 1–2 月 1.0 倍，淡季輕鬆預約海岸膠囊列車</strong>
-            <span class="col-sum">一月的釜山海岸，陽光照在空蕩蕩的膠囊列車軌道上，整條海岸線安靜得像被我包下來了。</span>
+            <span class="col-sum">一月的釜山海岸，陽光照在空蕩蕩的膠囊列車軌道上，整條海岸線安靜得像被我包下來了。淡季的釜山沒有人潮，只有海風和冬天的光。釜山1月住宿約平常價錢的1.0倍，下雨機率14%，氣溫0–8°C。</span>
             <span class="col-tag">風景型 · 讀完約 414 字 · 2026-12-12</span>
           </span>
         </a>
       </li>
-      <li data-city="kyoto" data-text="清明請 3 休 9：4/3–4/11，九天假怎麼排才不撞櫻花人潮清明請三休九的算盤我打得響，打開訂房網站，房價先把我打醒了。京都">
+      <li data-city="kyoto" data-text="清明請 3 休 9：4/3–4/11，九天假怎麼排才不撞櫻花人潮清明請三休九的算盤我打得響，打開訂房網站，房價先把我打醒了。台灣清明連假是四月三日到六日，再請三天假，一路休到四月十一日。東京4月住宿約平常價錢的1.8倍，下雨機率32%，氣溫11–20°c。京都">
         <a class="col-row" href="/column/qingming-9-days/">
           <img class="col-thumb" src="/assets/city-kyoto.webp" alt="京都城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">12</span>
           <span class="col-main">
             <strong>清明請 3 休 9：4/3–4/11，九天假怎麼排才不撞櫻花人潮</strong>
-            <span class="col-sum">清明請三休九的算盤我打得響，打開訂房網站，房價先把我打醒了。</span>
+            <span class="col-sum">清明請三休九的算盤我打得響，打開訂房網站，房價先把我打醒了。台灣清明連假是四月三日到六日，再請三天假，一路休到四月十一日。東京4月住宿約平常價錢的1.8倍，下雨機率32%，氣溫11–20°C。</span>
             <span class="col-tag">感覺型 · 讀完約 398 字 · 2026-12-12</span>
           </span>
         </a>
       </li>
-      <li data-city="tokyo" data-text="2027 黃金週完全避雷指南：台灣勞動連假正撞日本黃金週，8 城房價漲幅與 5/6 後便宜窗口全對照我在上野車站的月台上被一個行李箱撞了一下膝蓋，抬頭一看，整個月台全是拖著行李箱的人。東京">
+      <li data-city="tokyo" data-text="2027 黃金週完全避雷指南：台灣勞動連假正撞日本黃金週，8 城房價漲幅與 5/6 後便宜窗口全對照我在上野車站的月台上被一個行李箱撞了一下膝蓋，抬頭一看，整個月台全是拖著行李箱的人。那是我第一次在黃金週去東京，之後我學會一件事：黃金週不是不能去，是不能用平常的打法去。東京5月住宿約平常價錢的1.2倍，下雨機率30%，氣溫15–24°c。東京">
         <a class="col-row" href="/column/golden-week-guide/">
           <img class="col-thumb" src="/assets/city-tokyo.webp" alt="東京城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">11</span>
           <span class="col-main">
             <strong>2027 黃金週完全避雷指南：台灣勞動連假正撞日本黃金週，8 城房價漲幅與 5/6 後便宜窗口全對照</strong>
-            <span class="col-sum">我在上野車站的月台上被一個行李箱撞了一下膝蓋，抬頭一看，整個月台全是拖著行李箱的人。</span>
-            <span class="col-tag">感覺型 · 讀完約 4939 字 · 2026-12-10</span>
+            <span class="col-sum">我在上野車站的月台上被一個行李箱撞了一下膝蓋，抬頭一看，整個月台全是拖著行李箱的人。那是我第一次在黃金週去東京，之後我學會一件事：黃金週不是不能去，是不能用平常的打法去。東京5月住宿約平常價錢的1.2倍，下雨機率30%，氣溫15–24°C。</span>
+            <span class="col-tag">感覺型 · 讀完約 5255 字 · 2026-12-10</span>
           </span>
         </a>
       </li>
-      <li data-city="seoul" data-text="週末快閃：首爾 10 月住宿 1.5 倍，全年最晴朗乾爽但不便宜十月的廣藏市場，空氣裡全是綠豆煎餅的香。首爾">
+      <li data-city="seoul" data-text="週末快閃：首爾 10 月住宿 1.5 倍，全年最晴朗乾爽但不便宜十月的廣藏市場，空氣裡全是綠豆煎餅的香。我站在攤子前，看老闆把金黃色的餅煎得滋滋作響，旁邊的大媽端著一碗熱湯經過，蒸氣混著秋天的涼意。首爾10月住宿約平常價錢的1.5倍，下雨機率16%，氣溫10–20°c。首爾">
         <a class="col-row" href="/column/seoul-october/">
           <img class="col-thumb" src="/assets/city-seoul.webp" alt="首爾城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">10</span>
           <span class="col-main">
             <strong>週末快閃：首爾 10 月住宿 1.5 倍，全年最晴朗乾爽但不便宜</strong>
-            <span class="col-sum">十月的廣藏市場，空氣裡全是綠豆煎餅的香。</span>
+            <span class="col-sum">十月的廣藏市場，空氣裡全是綠豆煎餅的香。我站在攤子前，看老闆把金黃色的餅煎得滋滋作響，旁邊的大媽端著一碗熱湯經過，蒸氣混著秋天的涼意。首爾10月住宿約平常價錢的1.5倍，下雨機率16%，氣溫10–20°C。</span>
             <span class="col-tag">美食型 · 讀完約 422 字 · 2026-12-10</span>
           </span>
         </a>
       </li>
-      <li data-city="seoul" data-text="首爾必去：益善洞韓屋街 9 月住宿 1.3 倍，早上 9 點前與下午是兩個地方早上九點前的益善洞，安靜得只聽見自己的腳步聲。首爾">
+      <li data-city="seoul" data-text="首爾必去：益善洞韓屋街 9 月住宿 1.3 倍，早上 9 點前與下午是兩個地方早上九點前的益善洞，安靜得只聽見自己的腳步聲。木格窗、瓦屋頂、石板路，一整條韓屋巷子像還沒睡醒。我慢慢走，慢慢看，連轉角那家咖啡店的門都還沒開。首爾9月住宿約平常價錢的1.3倍，下雨機率28%，氣溫17–26°c。首爾">
         <a class="col-row" href="/column/iksun-dong/">
           <img class="col-thumb" src="/assets/city-seoul.webp" alt="首爾城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">09</span>
           <span class="col-main">
             <strong>首爾必去：益善洞韓屋街 9 月住宿 1.3 倍，早上 9 點前與下午是兩個地方</strong>
-            <span class="col-sum">早上九點前的益善洞，安靜得只聽見自己的腳步聲。</span>
+            <span class="col-sum">早上九點前的益善洞，安靜得只聽見自己的腳步聲。木格窗、瓦屋頂、石板路，一整條韓屋巷子像還沒睡醒。我慢慢走，慢慢看，連轉角那家咖啡店的門都還沒開。首爾9月住宿約平常價錢的1.3倍，下雨機率28%，氣溫17–26°C。</span>
             <span class="col-tag">景觀型 · 讀完約 412 字 · 2026-12-10</span>
           </span>
         </a>
       </li>
-      <li data-city="hokkaido" data-text="雪季倒數：北海道 2 月雪祭 2.0 倍最貴，3 月春雪 1.3 倍才是聰明選擇二月初的札幌，雪祭的燈光打在雪雕上，整個大通公園亮得像一場夢。北海道">
+      <li data-city="hokkaido" data-text="雪季倒數：北海道 2 月雪祭 2.0 倍最貴，3 月春雪 1.3 倍才是聰明選擇二月初的札幌，雪祭的燈光打在雪雕上，整個大通公園亮得像一場夢。我站在雪地裡看著那一幕，心裡只有一句話：難怪全世界都要在這個月來北海道。北海道3月住宿約平常價錢的1.3倍，下雨機率26%，氣溫-2–4°c。北海道">
         <a class="col-row" href="/column/hokkaido-snow/">
           <img class="col-thumb" src="/assets/city-hokkaido.webp" alt="北海道城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">08</span>
           <span class="col-main">
             <strong>雪季倒數：北海道 2 月雪祭 2.0 倍最貴，3 月春雪 1.3 倍才是聰明選擇</strong>
-            <span class="col-sum">二月初的札幌，雪祭的燈光打在雪雕上，整個大通公園亮得像一場夢。</span>
+            <span class="col-sum">二月初的札幌，雪祭的燈光打在雪雕上，整個大通公園亮得像一場夢。我站在雪地裡看著那一幕，心裡只有一句話：難怪全世界都要在這個月來北海道。北海道3月住宿約平常價錢的1.3倍，下雨機率26%，氣溫-2–4°C。</span>
             <span class="col-tag">風景型 · 讀完約 373 字 · 2026-12-10</span>
           </span>
         </a>
       </li>
-      <li data-city="osaka" data-text="最便宜窗口：大阪 2 月 1.0 倍，全年旅宿價格低點二月的大阪，冷得很有存在感。大阪">
+      <li data-city="osaka" data-text="最便宜窗口：大阪 2 月 1.0 倍，全年旅宿價格低點二月的大阪，冷得很有存在感。我站在黑門市場的攤子前，呵著白煙吃完一條熱騰騰的烤魚，手指才終於回溫。那是我第一次在大阪的冬天吃到冒煙的食物，也是第一次發現：原來「冷」可以是省錢的代價——而且這個代價，很划算。大阪2月住宿約平常價錢的1.0倍，大阪">
         <a class="col-row" href="/column/osaka-february/">
           <img class="col-thumb" src="/assets/city-osaka.webp" alt="大阪城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">07</span>
           <span class="col-main">
             <strong>最便宜窗口：大阪 2 月 1.0 倍，全年旅宿價格低點</strong>
-            <span class="col-sum">二月的大阪，冷得很有存在感。</span>
+            <span class="col-sum">二月的大阪，冷得很有存在感。我站在黑門市場的攤子前，呵著白煙吃完一條熱騰騰的烤魚，手指才終於回溫。那是我第一次在大阪的冬天吃到冒煙的食物，也是第一次發現：原來「冷」可以是省錢的代價——而且這個代價，很划算。大阪2月住宿約平常價錢的1.0倍，</span>
             <span class="col-tag">美食型 · 讀完約 440 字 · 2026-12-10</span>
           </span>
         </a>
       </li>
-      <li data-city="seoul" data-text="春節撞期：台灣春節 7 日幾乎整段疊上韓國春節 2/6–2/9我到首爾的第一個早上，是被安靜嚇醒的。首爾">
+      <li data-city="seoul" data-text="春節撞期：台灣春節 7 日幾乎整段疊上韓國春節 2/6–2/9我到首爾的第一個早上，是被安靜嚇醒的。市場拉下鐵門，巷子裡的餐廳貼著「春節休業」。我拖著行李站在路口，突然想起一件事：韓國人過年也在放假，而且放得比我想的還徹底。首爾2月住宿約平常價錢的1.1倍，下雨機率16%，氣溫-3–5°c。首爾">
         <a class="col-row" href="/column/korea-new-year/">
           <img class="col-thumb" src="/assets/city-seoul.webp" alt="首爾城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">06</span>
           <span class="col-main">
             <strong>春節撞期：台灣春節 7 日幾乎整段疊上韓國春節 2/6–2/9</strong>
-            <span class="col-sum">我到首爾的第一個早上，是被安靜嚇醒的。</span>
+            <span class="col-sum">我到首爾的第一個早上，是被安靜嚇醒的。市場拉下鐵門，巷子裡的餐廳貼著「春節休業」。我拖著行李站在路口，突然想起一件事：韓國人過年也在放假，而且放得比我想的還徹底。首爾2月住宿約平常價錢的1.1倍，下雨機率16%，氣溫-3–5°C。</span>
             <span class="col-tag">感覺型 · 讀完約 436 字 · 2026-12-10</span>
           </span>
         </a>
       </li>
-      <li data-city="okinawa" data-text="週末快閃：沖繩 12 月住宿 1.1 倍，90 分鐘直飛的暖冬海島划算嗎？十二月的沖繩海邊，十六度的風吹在臉上，剛剛好。沖繩">
+      <li data-city="okinawa" data-text="週末快閃：沖繩 12 月住宿 1.1 倍，90 分鐘直飛的暖冬海島划算嗎？十二月的沖繩海邊，十六度的風吹在臉上，剛剛好。沙灘上沒什麼人，海是漸層的藍。我脫了外套坐在岸邊，看浪一下一下推上來，心裡只有一個念頭：台北現在一定比這裡冷。沖繩12月住宿約平常價錢的1.1倍，下雨機率24%，氣溫16–21°c。沖繩">
         <a class="col-row" href="/column/okinawa-december/">
           <img class="col-thumb" src="/assets/city-okinawa.webp" alt="沖繩城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">05</span>
           <span class="col-main">
             <strong>週末快閃：沖繩 12 月住宿 1.1 倍，90 分鐘直飛的暖冬海島划算嗎？</strong>
-            <span class="col-sum">十二月的沖繩海邊，十六度的風吹在臉上，剛剛好。</span>
+            <span class="col-sum">十二月的沖繩海邊，十六度的風吹在臉上，剛剛好。沙灘上沒什麼人，海是漸層的藍。我脫了外套坐在岸邊，看浪一下一下推上來，心裡只有一個念頭：台北現在一定比這裡冷。沖繩12月住宿約平常價錢的1.1倍，下雨機率24%，氣溫16–21°C。</span>
             <span class="col-tag">感覺型 · 讀完約 337 字 · 2026-12-10</span>
           </span>
         </a>
       </li>
-      <li data-city="tokyo" data-text="東京下町：清澄白河 10 月住宿 1.3 倍，躲開人潮的那個下午划算嗎？我在淺草被人群推著走了二十分鐘，才發現我根本不想待在這裡。東京">
+      <li data-city="tokyo" data-text="東京下町：清澄白河 10 月住宿 1.3 倍，躲開人潮的那個下午划算嗎？我在淺草被人群推著走了二十分鐘，才發現我根本不想待在這裡。雷門前的人牆密到連拍照都要排隊。我轉身鑽進地鐵，逃去清澄白河——一個東京人自己週末才會去的地方。東京10月住宿約平常價錢的1.3倍，下雨機率34%，氣溫15–22°c。東京">
         <a class="col-row" href="/column/kiyosumi-shirakawa/">
           <img class="col-thumb" src="/assets/city-tokyo.webp" alt="東京城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">04</span>
           <span class="col-main">
             <strong>東京下町：清澄白河 10 月住宿 1.3 倍，躲開人潮的那個下午划算嗎？</strong>
-            <span class="col-sum">我在淺草被人群推著走了二十分鐘，才發現我根本不想待在這裡。</span>
+            <span class="col-sum">我在淺草被人群推著走了二十分鐘，才發現我根本不想待在這裡。雷門前的人牆密到連拍照都要排隊。我轉身鑽進地鐵，逃去清澄白河——一個東京人自己週末才會去的地方。東京10月住宿約平常價錢的1.3倍，下雨機率34%，氣溫15–22°C。</span>
             <span class="col-tag">景觀型 · 讀完約 417 字 · 2026-12-10</span>
           </span>
         </a>
       </li>
-      <li data-city="fukuoka" data-text="櫻花季倒數：福岡三月底最早滿開，東京接棒的時間差怎麼用三月底的福岡，河畔櫻花開到最滿。福岡">
+      <li data-city="fukuoka" data-text="櫻花季倒數：福岡三月底最早滿開，東京接棒的時間差怎麼用三月底的福岡，河畔櫻花開到最滿。粉色花瓣掉在步道上，走過去，連自己的腳步聲都變輕了。我站在那裡想：追櫻這件事，輸贏就差在你選對了哪一週。福岡3月住宿約平常價錢的1.4倍，下雨機率30%，氣溫8–15°c。福岡">
         <a class="col-row" href="/column/sakura-countdown/">
           <img class="col-thumb" src="/assets/city-fukuoka.webp" alt="福岡城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">03</span>
           <span class="col-main">
             <strong>櫻花季倒數：福岡三月底最早滿開，東京接棒的時間差怎麼用</strong>
-            <span class="col-sum">三月底的福岡，河畔櫻花開到最滿。</span>
+            <span class="col-sum">三月底的福岡，河畔櫻花開到最滿。粉色花瓣掉在步道上，走過去，連自己的腳步聲都變輕了。我站在那裡想：追櫻這件事，輸贏就差在你選對了哪一週。福岡3月住宿約平常價錢的1.4倍，下雨機率30%，氣溫8–15°C。</span>
             <span class="col-tag">風景型 · 讀完約 368 字 · 2026-12-10</span>
           </span>
         </a>
       </li>
-      <li data-city="fukuoka" data-text="最便宜窗口：福岡 1–2 月住宿 1.0 倍，全站最甜的冬天一月的福岡，晚上九點走進屋台——就是路邊那種小攤子，幾張椅子圍著一個鍋。福岡">
+      <li data-city="fukuoka" data-text="最便宜窗口：福岡 1–2 月住宿 1.0 倍，全站最甜的冬天一月的福岡，晚上九點走進屋台——就是路邊那種小攤子，幾張椅子圍著一個鍋。蒸氣先撲上臉，牛腸還在鍋裡滾，隔壁大叔用福岡腔跟老闆點了第二杯燒酒。福岡1月住宿約平常價錢的1.0倍，下雨機率22%，氣溫4–10°c。福岡">
         <a class="col-row" href="/column/fukuoka-winter/">
           <img class="col-thumb" src="/assets/city-fukuoka.webp" alt="福岡城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">02</span>
           <span class="col-main">
             <strong>最便宜窗口：福岡 1–2 月住宿 1.0 倍，全站最甜的冬天</strong>
-            <span class="col-sum">一月的福岡，晚上九點走進屋台——就是路邊那種小攤子，幾張椅子圍著一個鍋。</span>
+            <span class="col-sum">一月的福岡，晚上九點走進屋台——就是路邊那種小攤子，幾張椅子圍著一個鍋。蒸氣先撲上臉，牛腸還在鍋裡滾，隔壁大叔用福岡腔跟老闆點了第二杯燒酒。福岡1月住宿約平常價錢的1.0倍，下雨機率22%，氣溫4–10°C。</span>
             <span class="col-tag">美食型 · 讀完約 397 字 · 2026-12-10</span>
           </span>
         </a>
       </li>
-      <li data-city="tokyo" data-text="黃金週撞期：台灣勞動連假 4/30–5/2，正撞日本黃金週核心段四月三十號的羽田機場，我光想就頭皮發麻。東京">
+      <li data-city="tokyo" data-text="黃金週撞期：台灣勞動連假 4/30–5/2，正撞日本黃金週核心段四月三十號的羽田機場，我光想就頭皮發麻。入境大廳一路排到電車月台，每個人都拖著行李箱，臉上寫著同一句話：好不容易請到假，怎麼全世界都跟我同一天出門？台灣勞動連假是四月三十日到五月二日，短短三天，看起來很划算。東京5月住宿約平常價錢的1.2倍東京">
         <a class="col-row" href="/column/golden-week-2027/">
           <img class="col-thumb" src="/assets/city-tokyo.webp" alt="東京城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">01</span>
           <span class="col-main">
             <strong>黃金週撞期：台灣勞動連假 4/30–5/2，正撞日本黃金週核心段</strong>
-            <span class="col-sum">四月三十號的羽田機場，我光想就頭皮發麻。</span>
-            <span class="col-tag">感覺型 · 讀完約 455 字 · 2026-12-10</span>
+            <span class="col-sum">四月三十號的羽田機場，我光想就頭皮發麻。入境大廳一路排到電車月台，每個人都拖著行李箱，臉上寫著同一句話：好不容易請到假，怎麼全世界都跟我同一天出門？台灣勞動連假是四月三十日到五月二日，短短三天，看起來很划算。東京5月住宿約平常價錢的1.2倍</span>
+            <span class="col-tag">感覺型 · 讀完約 478 字 · 2026-12-10</span>
           </span>
         </a>
       </li>
@@ -488,12 +512,13 @@
       document.querySelectorAll(".col-filter").forEach(function (b) {
         b.addEventListener("click", function () {
           city = b.dataset.city;
-          document.querySelectorAll(".col-filter").forEach(function (x) { x.style.fontWeight = x === b ? "700" : ""; x.style.textDecoration = x === b ? "underline" : ""; });
+          document.querySelectorAll(".col-filter").forEach(function (x) { x.style.fontWeight = x === b ? "700" : ""; x.style.textDecoration = x === b ? "underline" : ""; x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
           apply();
         });
       });
     })();
     </script>
+    </main>
     <footer class="footer">
       <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">回 FunGo365 首頁</a></div>
       <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">聯絡信箱</a> · <a class="link" href="/about/">關於 FunGo365</a> · <a class="link" href="/privacy/">隱私政策</a></div>

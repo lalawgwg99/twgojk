@@ -105,12 +105,12 @@ function coverStaticFor(city, mIdx) {
   const lede = localHits.length
     ? `這段時間撞上${localHits.map(h => h.name).join("、")}，人會很多，${priceSay}。${r.dayInfos.length}天${r.nights}夜，${leaveText(startStr, endStr)}，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`
     : (twHits.length
-      ? `台灣這段放假，機票會貴一點；當地沒撞上大連假，人潮正常，${priceSay}。${r.dayInfos.length}天${r.nights}夜，${leaveText(startStr, endStr)}，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`
+      ? `台灣這段放假（${twHits.map(h => h.name).join("、")}），機票會貴一點；當地沒撞上大連假，人潮正常，${priceSay}。${r.dayInfos.length}天${r.nights}夜，${leaveText(startStr, endStr)}，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`
       : `沒撞上當地連假，${priceSay}。${r.dayInfos.length}天${r.nights}夜，${leaveText(startStr, endStr)}，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`);
   return {
     seal, title, lede,
     kicker: `2027 · ${city.en.toUpperCase()} · ${fmtMD(startStr)} – ${fmtMD(endStr)}`,
-    price: `${r.avgPrice}×`,
+    price: `${r.avgPrice.toFixed(1)}×`,
     rain: `${r.mid.rainPct}%`,
     days: `${r.dayInfos.length}天`
   };
@@ -132,7 +132,7 @@ function barChart(title, rows, note) {
   return `<figure role="img" aria-label="${title}：${alt}" style="margin:24px 0 8px;padding:20px 0 4px;border-top:1px solid rgba(26,26,24,0.14);">
     <figcaption style="font-family:'Noto Serif TC',serif;font-size:1.05rem;font-weight:700;margin:0 0 14px;">${title}</figcaption>
     ${bars}
-    ${note ? `<p style="font-size:0.82rem;color:rgba(26,26,24,0.56);margin:6px 0 0;">${note}</p>` : ""}
+    ${note ? `<p style="font-size:0.82rem;color:var(--ink-48);margin:6px 0 0;">${note}</p>` : ""}
   </figure>`;
 }
 
@@ -144,12 +144,30 @@ const TOP_NAV_CSS = `
     .site-nav { display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid rgba(26,26,24,0.12); padding:10px 0; overflow-x:auto; scrollbar-width:none; }
     .site-nav::-webkit-scrollbar { display:none; }
     .site-nav-links { display:flex; align-items:center; gap:18px; white-space:nowrap; }
-    .site-nav a { display:inline-flex; align-items:center; min-height:44px; font-size:0.84rem; letter-spacing:0.05em; color:rgba(26,26,24,0.68); text-decoration:none; white-space:nowrap; }
-    .site-nav a:hover, .site-nav a.active { color:#1A1A18; font-weight:700; text-decoration:underline; text-underline-offset:6px; }
+    .site-nav a { display:inline-flex; align-items:center; min-height:44px; font-size:0.84rem; letter-spacing:0.05em; color:var(--ink-72); text-decoration:none; white-space:nowrap; }
+    .site-nav a:hover, .site-nav a.active { color:var(--ink); font-weight:700; text-decoration:underline; text-underline-offset:6px; }
     .aff-list { display:flex; flex-wrap:wrap; gap:8px 20px; margin:0 0 12px; }
-    .aff-list a { display:inline-flex; align-items:center; min-height:44px; color:#1A1A18; text-decoration:underline; text-underline-offset:4px; font-size:0.88rem; }
+    .aff-list a { display:inline-flex; align-items:center; min-height:44px; color:var(--ink); text-decoration:underline; text-underline-offset:4px; font-size:0.88rem; }
     .aff-list a:hover { opacity:0.72; }
-    .aff-disc { font-size:0.84rem; color:rgba(26,26,24,0.62); margin:0 0 18px; line-height:1.65; }`;
+    .aff-disc { font-size:0.84rem; color:var(--ink-48); margin:0 0 18px; line-height:1.65; }
+    .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+    .skip-link { position:absolute; left:16px; top:-60px; z-index:200; background:#1A1A18; color:#FDFCF9; padding:12px 18px; border-radius:4px; font-size:15px; font-weight:700; text-decoration:none; transition:top 0.2s ease; }
+    .skip-link:focus { top:12px; }
+    :focus-visible { outline:3px solid #9E382A; outline-offset:2px; border-radius:2px; }
+    .footer a, .crumb a, .prevnext a { display:inline-flex; align-items:center; min-height:44px; }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper:#171915; --surface:#211F1C; --ink:#EDE8DC; --ink-72:rgba(237,232,220,0.80); --ink-48:rgba(237,232,220,0.64); --ink-12:rgba(237,232,220,0.18); --opt-bg:#1E3325; --opt-ink:#A5D8B2; --std-bg:#3A2E14; --std-ink:#EBCB8B; --peak-bg:#3D2019; --peak-ink:#F2B3A4; }
+      .site-nav { border-bottom-color:rgba(237,232,220,0.18); }
+      .site-nav a { color:rgba(237,232,220,0.72); }
+      .site-nav a:hover, .site-nav a.active, .aff-list a { color:#EDE8DC; }
+      .aff-disc { color:rgba(237,232,220,0.68); }
+      :focus-visible { outline-color:#F2B3A4; }
+      .skip-link { background:#EDE8DC; color:#171915; }
+    }
+    @media print {
+      .site-nav, .skip-link, .aff-list, .cta-row { display:none !important; }
+      body { background:#fff !important; }
+    }`;
 
 function siteTopNav(activeKey) {
   const items = [
@@ -191,7 +209,7 @@ function affiliateTextStrip(cityId, placement, flight = null) {
     if (flight) {
       const nights = Math.max(1, Math.round((new Date(flight.end) - new Date(flight.start)) / 86400000));
       u.searchParams.set("checkIn", flight.start);
-      u.searchParams.set("los", String(Math.min(14, nights)));
+      u.searchParams.set("los", String(nights)); // 晚數跟選取一致，不封頂
       u.searchParams.set("adults", "2");
       u.searchParams.set("rooms", "1");
     }
@@ -216,7 +234,7 @@ function affiliateTextStrip(cityId, placement, flight = null) {
       <div class="aff-list">
         ${linksHtml}
       </div>
-      <p class="aff-disc">先說清楚：上面有些是分潤連結。你點了買票或租車，我們可能拿到一點佣金，你的價錢不會變貴。金額是估算，<a href="/about/" style="color:inherit;text-underline-offset:3px;">估算依據</a>在這裡。</p>
+      <p class="aff-disc">先說清楚：上面有些是分潤連結。你點了${isKR ? "買票或訂房" : "買票或租車"}，我們可能拿到一點佣金，你的價錢不會變貴。金額是估算，<a href="/about/" style="color:inherit;text-underline-offset:3px;">估算依據</a>在這裡。</p>
     </section>`;
 }
 
@@ -317,8 +335,8 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     const guide = (MONTH_GUIDES[cityId] && MONTH_GUIDES[cityId][mIdx]) || SEASON_GUIDES[cityId][sk];
     const monthHolidays = getHolidaysForMonth(city.country, TARGET_YEAR, mIdx);
 
-    const pageTitle = `${TARGET_YEAR} ${city.name}${mNum}月天氣｜${low}–${high}°C、住宿${basePrice}倍、會不會撞連假｜FunGo365`;
-    const pageDesc = `${TARGET_YEAR}年${mNum}月去${city.name}：平均${low}–${high}°C、下雨機率${rainPct}%、住宿約平常價錢的${basePrice}倍。會不會撞連假、穿什麼、景點和3天行程、機票加住宿大概多少，一頁看完。`;
+    const pageTitle = `${TARGET_YEAR} ${city.name}${mNum}月天氣｜${low}–${high}°C、住宿${basePrice.toFixed(1)}倍、會不會撞連假｜FunGo365`;
+    const pageDesc = `${TARGET_YEAR}年${mNum}月去${city.name}：平均${low}–${high}°C、下雨機率${rainPct}%、住宿約平常價錢的${basePrice.toFixed(1)}倍。會不會撞連假、穿什麼、景點和3天行程、機票加住宿大概多少，一頁看完。`;
 
     const holidaySummary = monthHolidays.length
       ? monthHolidays.map(h => `${h.range} ${h.name}`).join("；")
@@ -369,22 +387,24 @@ for (const [cityId, city] of Object.entries(CITIES)) {
 
     // Rich static editorial content (600+ chars unique per page for strong Google indexing)
     const seoContent = `
-  <article class="wrap" style="padding:0 22px 56px;font-size:0.84rem;color:rgba(26,26,24,0.72);line-height:1.85;">
+  <article class="wrap" style="padding:0 22px 56px;font-size:0.84rem;color:var(--ink-72);line-height:1.85;">
     <div style="border-top:1px solid rgba(26,26,24,0.12);padding-top:32px;max-width:860px;margin:0 auto;">
-      <h2 class="font-serif" style="font-size:1.15rem;color:#1A1A18;margin:0 0 12px;">${TARGET_YEAR} 年 ${mNum} 月去${city.name}，先看這幾件事</h2>
-      <p style="margin:0 0 14px;">打算 <strong>${TARGET_YEAR} 年 ${mNum} 月</strong>去${countryLabel}${city.name}玩？先講重點：平均氣溫 <strong>${low}–${high}°C</strong>，衣服這樣帶：${wear}。下雨機率約 <strong>${rainPct}%</strong>，住宿大概是平常價錢的 <strong>${basePrice} 倍</strong>（平季就是不旺不淡的平常時候，價錢當 1.0；1.1 就是貴約一成）。這個月限定的：<strong>${bonus}</strong>。</p>
-      <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">一、${TARGET_YEAR} 年 ${mNum} 月，會不會撞上連假？（撞期就是台灣放假、當地也放假，人擠人又貴）</h3>
+      <h2 class="font-serif" style="font-size:1.15rem;color:var(--ink);margin:0 0 12px;">${TARGET_YEAR} 年 ${mNum} 月去${city.name}，先看這幾件事</h2>
+      <p style="margin:0 0 14px;">打算 <strong>${TARGET_YEAR} 年 ${mNum} 月</strong>去${countryLabel}${city.name}玩？先講重點：平均氣溫 <strong>${low}–${high}°C</strong>，衣服這樣帶：${wear}。下雨機率約 <strong>${rainPct}%</strong>，住宿大概是平常價錢的 <strong>${basePrice.toFixed(1)} 倍</strong>（平季就是不旺不淡的平常時候，價錢當 1.0；1.1 就是貴約一成）。這個月限定的：<strong>${bonus}</strong>。</p>
+      <h3 class="font-serif" style="font-size:0.96rem;color:var(--ink);margin:18px 0 6px;">一、${TARGET_YEAR} 年 ${mNum} 月，會不會撞上連假？（撞期就是台灣放假、當地也放假，人擠人又貴）</h3>
       <p style="margin:0 0 14px;">${holidaySummary}</p>
-      <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">二、${city.name} ${mNum} 月好玩的</h3>
+      <h3 class="font-serif" style="font-size:0.96rem;color:var(--ink);margin:18px 0 6px;">二、${city.name} ${mNum} 月好玩的</h3>
       ${guide.note ? `<p style="margin:0 0 10px;"><strong>${mNum} 月先提醒你：</strong>${guide.note}</p>` : ""}
       <ul style="margin:0 0 14px;padding-left:20px;">
         ${guide.highlights.map(([k, v]) => `<li><strong>${k}</strong>：${v}</li>`).join("\n        ")}
         ${guide.spots.map(([k, v]) => `<li><strong>值得去｜${k}</strong>：${v}</li>`).join("\n        ")}
       </ul>
-      <h3 class="font-serif" style="font-size:0.96rem;color:#1A1A18;margin:18px 0 6px;">三、${city.name} ${mNum} 月，3 天這樣玩剛好</h3>
+      <h3 class="font-serif" style="font-size:0.96rem;color:var(--ink);margin:18px 0 6px;">三、${city.name} ${mNum} 月，3 天這樣玩剛好</h3>
       <ul style="margin:0 0 20px;padding-left:20px;">
         ${guide.itinerary.map(([d, v]) => `<li><strong>${d}</strong>：${v}</li>`).join("\n        ")}
       </ul>
+      <h3 class="font-serif" style="font-size:0.96rem;color:var(--ink);margin:18px 0 6px;">常見問題</h3>
+      ${faqJson.mainEntity.map(q => `<p style="margin:0 0 10px;"><strong>${q.name}</strong><br />${q.acceptedAnswer.text}</p>`).join("\n      ")}
       <div style="padding-top:16px;border-top:1px dashed rgba(26,26,24,0.14);font-size:0.8rem;">
         <div style="margin-bottom:8px;"><strong>${city.name}其他月份：</strong><a href="/${cityId}/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">${city.name}全年怎麼挑</a> · ${monthLinks}</div>
         <div><strong>同一個月，其他城市：</strong>${otherCityLinks} · <a href="/2027-holidays/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">2027連假總表</a> · <a href="/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">回首頁</a></div>
@@ -405,11 +425,12 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${pageUrl}" />`)
       .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${pageTitle}" />`)
       .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${pageDesc}" />`)
+      .replace(/<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${pageUrl}" />`)
       .replace(/<meta property="og:image" content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${SITE_URL}/assets/og-${cityId}.jpg" />`)
+      .replace(/<meta property="og:image:alt" content="[^"]*"\s*\/?>/, `<meta property="og:image:alt" content="${city.name}城市實景與 FunGo365 日韓旅期指數" />`)
       // 封面圖＋banner 圖都是東京預設，兩處一起換（g flag）；alt 同理
       .replace(/src="\/assets\/cities\/tokyo-1200\.webp"/g, `src="${city.photo}"`)
       .replace(/srcset="\/assets\/cities\/tokyo-640\.webp 640w, \/assets\/cities\/tokyo-1200\.webp 1200w"/g, `srcset="${city.photo640} 640w, ${city.photo} 1200w"`)
-      .replace(/alt="東京城市實景"/g, `alt="${city.name}城市實景"`)
       .replace(/imagesrcset="\/assets\/cities\/tokyo-640\.webp 640w, \/assets\/cities\/tokyo-1200\.webp 1200w"/, `imagesrcset="${city.photo640} 640w, ${city.photo} 1200w"`)
       .replace(/<link rel="preload" as="image" href="\/assets\/cities\/tokyo-1200\.webp"/, `<link rel="preload" as="image" href="${city.photo}"`)
       // 封面靜態文案換成該城市該月（爬蟲不跑 JS 也讀對；JS 載入後覆蓋同值）
@@ -421,11 +442,13 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       .replace(/(<div class="cover-stat-n" id="coverStatRain">)[^<]*(<\/div>)/, `$1${cover.rain}$2`)
       .replace(/(<div class="cover-stat-n" id="coverStatDays">)[^<]*(<\/div>)/, `$1${cover.days}$2`)
       .replace(/(<span id="bannerEn" class="banner-en">)[^<]*(<\/span>)/, `$1${city.en}$2`)
+      .replace(/(<div id="monthLabel" class="cal-month-label">)[^<]*(<\/div>)/, `$1${TARGET_YEAR} 年 ${mNum} 月$2`)
+      .replace(/(<span id="monthEn" class="cal-month-en">)[^<]*(<\/span>)/, `$1${["January","February","March","April","May","June","July","August","September","October","November","December"][mIdx]}$2`)
       .replace("<!-- SEO_HEAD -->", seoHead)
       .replace("<!-- SEO_CONTENT -->", seoContent)
       .replace("<!-- DEFAULT_INIT -->", defaultInit);
     // replace 沒 match 不會報錯：封面文案沒換掉就讓 build 失敗，不默默上線錯城市
-    if (!html.includes(`id="coverTitle">${cover.title}</h1>`) || !html.includes(`id="coverKicker">${cover.kicker}</p>`) || !html.includes(`id="coverSeal">${cover.seal}</div>`)) {
+    if (!html.includes(`id="coverTitle">${cover.title}</h1>`) || !html.includes(`id="coverKicker">${cover.kicker}</p>`) || !html.includes(`id="coverSeal">${cover.seal}</div>`) || !html.includes(`id="monthLabel" class="cal-month-label">${TARGET_YEAR} 年 ${mNum} 月</div>`) || !html.includes(`property="og:url" content="${pageUrl}"`)) {
       throw new Error(`cover static replace failed: ${dirSlug}`);
     }
     if (html.includes("coverVideo")) {
@@ -458,7 +481,7 @@ const twRows = [
 ];
 
 const jpRows = [
-  ["新年假期", "1/1 – 1/3", "大家都返鄉，1/1–1/2 很多小餐廳休息"],
+  ["日本新年假期（很多小店休息、房價最貴）", "12/29 – 1/3", "大家都返鄉，12/29 起很多小餐廳休息，1/1–1/2 最明顯"],
   ["成人之日三連休", "1/9 – 1/11", "滑雪場和溫泉區人會變多"],
   ["建國紀念日", "2/11（四）", "單日國定假，日本人請假湊長假，景點人變多"],
   ["天皇誕生日", "2/23（二）", "單日國定假，皇居一帶人多"],
@@ -469,8 +492,8 @@ const jpRows = [
   ["盂蘭盆節", "8/13 – 8/16", "日本國內大移動，又熱，車票和飯店都貴"],
   ["敬老之日三連休", "9/18 – 9/20", "2027 沒有 5 天長假，但這三天人還是偏多"],
   ["秋分之日", "9/23（四）", "單日國定假"],
-  ["文化之日", "11/3（三）", "單日國定假，賞楓季人多"],
   ["體育之日三連休", "10/9 – 10/11", "與台灣國慶連假完全重疊"],
+  ["文化之日", "11/3（三）", "單日國定假，賞楓季人多"],
   ["勤勞感謝賞楓週", "11/21 – 11/23", "京都、東京紅葉最紅的時候，住宿全年最難訂"]
 ];
 
@@ -523,9 +546,13 @@ const holidaysHtml = `<!DOCTYPE html>
   <meta name="description" content="2027（民國 116 年）台灣、日本、韓國的連假都整理好了。台灣放假時，哪幾段會撞上日本黃金週、韓國中秋？哪幾段去最划算？還有請假怎麼請、月曆連結。" />
   <link rel="canonical" href="${holidaysPageUrl}" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="2027 台灣×日本×韓國 連假避雷總表與請假攻略｜FunGo365" />
-  <meta property="og:description" content="2027 台日韓連假一次對照：哪幾段會撞上黃金週、盂蘭盆節、韓國中秋，先看清楚再訂票。" />
+  <meta property="og:title" content="2027 台灣×日本×韓國 連假避雷總表與請假攻略（116年行事曆）｜FunGo365" />
+  <meta property="og:description" content="2027（民國 116 年）台灣、日本、韓國的連假都整理好了。台灣放假時，哪幾段會撞上日本黃金週、韓國中秋？哪幾段去最划算？還有請假怎麼請、月曆連結。" />
+  <meta property="og:url" content="${holidaysPageUrl}" />
   <meta property="og:image" content="${SITE_URL}/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="FunGo365 2027 台日韓連假避雷總表" />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">${JSON.stringify(holidaysFaq)}</script>
   <script type="application/ld+json">${JSON.stringify(holidaysBreadcrumb)}</script>
@@ -583,8 +610,10 @@ ${TOP_NAV_CSS}
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
   <div class="wrap">
     ${siteTopNav("holidays")}
+    <main id="main" tabindex="-1">
     <header class="header">
       <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · 2027 OFFICIAL HOLIDAY CROSS-CHECK</div>
       <h1><span class="seg">2027 台・日・韓</span> <span class="seg">連假避雷總表</span></h1>
@@ -682,6 +711,11 @@ ${TOP_NAV_CSS}
       ${holCityLinks}
     </section>
 
+    <section class="card">
+      <h2>常見問題</h2>
+      ${holidaysFaq.mainEntity.map(q => `<p style="margin:0 0 12px;"><strong>${q.name}</strong><br />${q.acceptedAnswer.text}</p>`).join("\n      ")}
+    </section>
+    </main>
     <footer class="footer">
       FUNGO365 · EAST ASIA TRAVEL TIMING INDEX｜<a href="/" class="link">回月曆挑日期</a>
       ${FOOTER_CONTACT}
@@ -722,7 +756,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
   const wettest = [...monthData].sort((a, b) => b.rainPct - a.rainPct)[0];
 
   const hubTitle = `${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 月房價倍數、氣溫與連假總表｜FunGo365`;
-  const hubDesc = `${TARGET_YEAR} ${countryLabel}${city.name}全年怎麼挑：最便宜的是 ${best3.map(x => `${x.mNum}月（${x.basePrice}x）`).join("、")}，最貴的是 ${peak2.map(x => `${x.mNum}月（${x.basePrice}x）`).join("、")}。12 個月房價是平常的幾倍、天氣怎樣、哪幾段會撞連假，一頁看完。`;
+  const hubDesc = `${TARGET_YEAR} ${countryLabel}${city.name}全年怎麼挑：最便宜的是 ${best3.map(x => `${x.mNum}月（${x.basePrice.toFixed(1)}x）`).join("、")}，最貴的是 ${peak2.map(x => `${x.mNum}月（${x.basePrice.toFixed(1)}x）`).join("、")}。12 個月房價是平常的幾倍、天氣怎樣、哪幾段會撞連假，一頁看完。`;
 
   const hubFaq = {
     "@context": "https://schema.org",
@@ -731,12 +765,12 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       {
         "@type": "Question",
         "name": `${TARGET_YEAR} 年去${city.name}幾月最便宜、最划算？`,
-        "acceptedAnswer": { "@type": "Answer", "text": `照我們算的房價倍率，${city.name}最便宜的 3 個月是 ${best3.map(x => `${x.mNum}月（住宿約平常價錢的 ${x.basePrice} 倍，下雨機率 ${x.rainPct}%）`).join("、")}，最便宜只要平常價錢的 ${minPrice} 倍。` }
+        "acceptedAnswer": { "@type": "Answer", "text": `照我們算的房價倍率，${city.name}最便宜的 3 個月是 ${best3.map(x => `${x.mNum}月（住宿約平常價錢的 ${x.basePrice.toFixed(1)} 倍，下雨機率 ${x.rainPct}%）`).join("、")}，最便宜只要平常價錢的 ${minPrice.toFixed(1)} 倍。` }
       },
       {
         "@type": "Question",
         "name": `${TARGET_YEAR} 年去${city.name}哪幾個月房價最貴、最容易人擠人？`,
-        "acceptedAnswer": { "@type": "Answer", "text": `${city.name}全年住宿最貴的是 ${peak2.map(x => `${x.mNum}月（約平常價錢的 ${x.basePrice} 倍，${x.bonus}）`).join("和")}，最高到 ${maxPrice} 倍；要是再撞上當地大連假，還會更貴。` }
+        "acceptedAnswer": { "@type": "Answer", "text": `${city.name}全年住宿最貴的是 ${peak2.map(x => `${x.mNum}月（約平常價錢的 ${x.basePrice.toFixed(1)} 倍，${x.bonus}）`).join("和")}，最高到 ${maxPrice.toFixed(1)} 倍；要是再撞上當地大連假，還會更貴。` }
       },
       {
         "@type": "Question",
@@ -779,6 +813,9 @@ for (const [cityId, city] of Object.entries(CITIES)) {
   <meta property="og:description" content="${hubDesc}" />
   <meta property="og:url" content="${hubUrl}" />
   <meta property="og:image" content="${SITE_URL}/assets/og-${cityId}.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="${city.name}城市實景與 FunGo365 日韓旅期指數" />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">${JSON.stringify(hubFaq)}</script>
   <script type="application/ld+json">${JSON.stringify(hubBreadcrumb)}</script>
@@ -854,8 +891,10 @@ ${TOP_NAV_CSS}
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
   <div class="wrap">
     ${siteTopNav("")}
+    <main id="main" tabindex="-1">
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <span>${city.name} ${TARGET_YEAR} 全年怎麼挑</span>
     </nav>
@@ -866,8 +905,8 @@ ${TOP_NAV_CSS}
       <p class="hero-sub">我們把${city.name}全年的房價、天氣和當地連假都整理好了。房價倍率就是跟平常比：平季（不旺不淡的平常時候）當 1.0，1.1 就是貴約一成。看完這頁，就知道幾月去最划算。</p>
       <figure class="city-hero"><img src="/assets/city-${cityId}.webp" alt="${city.name}城市插畫" width="1200" height="1591" loading="eager" fetchpriority="high" /></figure>
       <div class="focus-row">
-        <div class="focus-num">${minPrice}x</div>
-        <div class="focus-meta">${best3[0].mNum} 月最便宜｜最貴是 ${peak2[0].mNum} 月，到 ${maxPrice}x</div>
+        <div class="focus-num">${minPrice.toFixed(1)}x</div>
+        <div class="focus-meta">${best3[0].mNum} 月最便宜｜最貴是 ${peak2[0].mNum} 月，到 ${maxPrice.toFixed(1)}x</div>
       </div>
       <a href="/?city=${cityId}" class="cta-btn">打開月曆，挑去${city.name}的日期 →</a>
     </header>
@@ -880,7 +919,7 @@ ${TOP_NAV_CSS}
           <div>
             <strong>0${i + 1} · ${city.name} ${x.mNum} 月</strong>
             <span class="pill p-${x.level}" style="margin-left:8px;">${x.levelLabel}</span>
-            <div style="font-size:0.85rem;color:var(--ink-72);margin-top:4px;">住宿約平常的 ${x.basePrice} 倍 · 氣溫 ${x.low}–${x.high}°C · 下雨機率 ${x.rainPct}%｜${x.bonus}${x.mNum === 2 ? (city.country === "KR" ? "｜注意：2/6–2/9 韓國春節很多店休息，避開那幾天" : "｜注意：2/4–2/10 台灣春節機票最貴，避開那週") : ""}</div>
+            <div style="font-size:0.85rem;color:var(--ink-72);margin-top:4px;">住宿約平常的 ${x.basePrice.toFixed(1)} 倍 · 氣溫 ${x.low}–${x.high}°C · 下雨機率 ${x.rainPct}%｜${x.bonus}${x.mNum === 2 ? (city.country === "KR" ? "｜注意：2/6–2/9 韓國春節很多店休息，避開那幾天" : "｜注意：2/4–2/10 台灣春節機票最貴，避開那週") : ""}</div>
           </div>
           <a class="link" href="/${cityId}-${x.slug}/" style="min-height:44px;display:inline-flex;align-items:center;">看 ${x.mNum} 月怎麼玩 →</a>
         </li>`).join("")}
@@ -898,7 +937,7 @@ ${TOP_NAV_CSS}
           <tr>
             <td><strong>${x.mNum} 月</strong></td>
             <td><span class="pill p-${x.level}">${x.levelLabel}</span></td>
-            <td style="font-family:'DM Mono',monospace;">${x.basePrice}x</td>
+            <td style="font-family:'DM Mono',monospace;">${x.basePrice.toFixed(1)}x</td>
             <td style="font-family:'DM Mono',monospace;">${x.low}–${x.high}°C</td>
             <td style="font-family:'DM Mono',monospace;">${x.rainPct}%</td>
             <td>${x.bonus}</td>
@@ -919,6 +958,7 @@ ${TOP_NAV_CSS}
       </div>`).join("")}
     </section>
 
+    </main>
     <footer class="footer">
       <div><strong>其他城市全年怎麼挑：</strong>${otherHubs}</div>
       <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">回 FunGo365 首頁</a></div>
@@ -998,9 +1038,9 @@ function offSeasonStrip() {
     const u = new URL(LINKS[c.id]); u.searchParams.set("checkIn", w.start);
     u.searchParams.set("los", "4"); u.searchParams.set("adults", "2"); u.searchParams.set("rooms", "1");
     const md = s => `${parseInt(s.slice(5,7),10)}/${parseInt(s.slice(8),10)}`;
-    return `<div style="padding:10px 0;border-top:1px solid var(--ink-14);"><strong>${c.name}</strong> 最便宜是 ${bestIdx+1} 月（${c.m[bestIdx][3]} 倍）：
-      <a class="link" href="${agodaTrack(u.toString())}" target="_blank" rel="noopener noreferrer sponsored">Agoda 訂房（${md(w.start)} 入住，2 人 1 房）→</a> ·
-      <a class="link" href="${aviasalesSearchUrl(c.iata, w.start, w.end, 2)}" target="_blank" rel="noopener noreferrer sponsored">Aviasales 機票（${md(w.start)}–${md(w.end)}，2 人）→</a></div>`;
+    return `<div style="padding:10px 0;border-top:1px solid var(--ink-14);"><strong>${c.name}</strong> 最便宜是 ${bestIdx+1} 月（${c.m[bestIdx][3].toFixed(1)} 倍）：
+      <a class="link" href="${agodaTrack(u.toString())}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_agoda',{city:'${c.id}',placement:'off-season'})">Agoda 訂房（${md(w.start)} 入住，2 人 1 房）→</a> ·
+      <a class="link" href="${aviasalesSearchUrl(c.iata, w.start, w.end, 2)}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_flight',{city:'${c.id}',placement:'off-season'})">Aviasales 機票（${md(w.start)}–${md(w.end)}，2 人）→</a></div>`;
   }).join("");
   return `<section class="sec" aria-label="8 城淡季訂房機票"><h2>8 個城市淡季怎麼訂</h2>
     <p style="color:var(--ink-72);font-size:0.92rem;">每一城都挑它全年最便宜的那個月，日期和人數（2 人 1 房）都幫你帶好了，點下去直接比價。</p>${rows}
@@ -1104,6 +1144,9 @@ const columnHead = (pageTitle, pageDesc, pageUrl, extraSchema, ogImage = `${SITE
   <meta property="og:description" content="${escHtml(pageDesc)}" />
   <meta property="og:url" content="${pageUrl}" />
   <meta property="og:image" content="${ogImage}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="${escHtml(pageTitle)}" />
   <meta name="twitter:card" content="summary_large_image" />
   ${extraSchema}
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHX7DJHBJK"></script>
@@ -1182,22 +1225,22 @@ function columnChart(slug) {
     });
     return barChart("黃金週 vs 黃金週後，住宿是平常的幾倍",
       rows.flatMap(r => [
-        { label: `${r.name}・黃金週核心段`, value: r.gw, text: `${r.gw} 倍`, tone: "peak" },
-        { label: `${r.name}・5/6 之後`, value: r.after, text: `${r.after} 倍`, tone: "opt" }
+        { label: `${r.name}・黃金週核心段`, value: r.gw, text: `${r.gw.toFixed(1)} 倍`, tone: "peak" },
+        { label: `${r.name}・5/6 之後`, value: r.after, text: `${r.after.toFixed(1)} 倍`, tone: "opt" }
       ]),
       "倍率就是跟平常比：1.0 是平常價錢，2.0 是兩倍。黃金週核心段取 4/30–5/2（住的那兩晚平均），之後取 5/6–5/10（住的四晚平均），跟內文同一個區間，我們月曆自己算的。");
   }
   if (slug === "kyoto-maple") {
     const kyoto = CITIES.kyoto;
     return barChart("京都三個月的住宿倍率", [9, 10, 11].map(m => ({
-      label: `${m + 1} 月`, value: kyoto.m[m][3], text: `${kyoto.m[m][3]} 倍`,
+      label: `${m + 1} 月`, value: kyoto.m[m][3], text: `${kyoto.m[m][3].toFixed(1)} 倍`,
       tone: kyoto.m[m][3] >= 1.9 ? "peak" : (kyoto.m[m][3] <= 1.5 ? "opt" : "")
     })), "11 月楓葉最紅，也最貴；10 月和 12 月初便宜很多。倍率 1.0 是平常價錢。");
   }
   if (slug === "hokkaido-lavender") {
     const hk = CITIES.hokkaido;
     return barChart("北海道夏天前後的住宿倍率", [5, 6, 7, 8].map(m => ({
-      label: `${m + 1} 月`, value: hk.m[m][3], text: `${hk.m[m][3]} 倍`,
+      label: `${m + 1} 月`, value: hk.m[m][3], text: `${hk.m[m][3].toFixed(1)} 倍`,
       tone: hk.m[m][3] >= 1.9 ? "peak" : (hk.m[m][3] <= 1.3 ? "opt" : "")
     })), "7、8 月薰衣草和避暑人潮一起來，房價跳到快兩倍；6 月和 9 月便宜很多。");
   }
@@ -1211,8 +1254,20 @@ try {
   const articles = mdFiles.map((f, i) => {
     const a = parseColumnMd(fs.readFileSync(new URL(f, columnSrcDir), "utf8"));
     const slug = columnSlug(f);
-    const firstSentence = (a.bodyParas[0] || "").split("。")[0];
-    const summary = (firstSentence ? firstSentence + "。" : a.title).slice(0, 90);
+    // summary 同時當 meta description 與列表摘要：太短搜尋結果看不出內容，
+    // 累積正文前幾句到夠長，再補一句這篇城市月份的正確數字（白話、帶數字）
+    const sentences = a.bodyParas.join("").split("。").map(x => x.trim()).filter(Boolean);
+    let summary = "";
+    for (const sent of sentences) { summary += sent + "。"; if (summary.length >= 55) break; }
+    if (!summary) summary = a.title + "。";
+    const ctx = COLUMN_CONTEXT[slug];
+    if (ctx) {
+      const c = CITIES[ctx[0]]; const mIdx = parseInt(ctx[1].slice(5, 7), 10) - 1;
+      const [low, high, rainPct, basePrice] = c.m[mIdx];
+      summary += `${c.name}${mIdx + 1}月住宿約平常價錢的${basePrice.toFixed(1)}倍，下雨機率${rainPct}%，氣溫${low}–${high}°C。`;
+    }
+    if (summary.length < 70) summary += "附月曆數字，幫你判斷這個時間去划不划算。";
+    summary = summary.slice(0, 120);
     return { ...a, slug, num: String(i + 1).padStart(2, "0"), summary, wordCount: a.bodyParas.join("").replace(/\s/g, "").length, coverCity: columnCoverCity(slug), publishDate: columnPublishDate(slug), url: `${SITE_URL}/column/${slug}/` };
   });
 
@@ -1241,8 +1296,10 @@ try {
     const note = COLUMN_EDITOR_NOTES[a.slug] ? `<p style="font-size:0.82rem;color:var(--ink-48);margin:0 0 16px;">${escHtml(COLUMN_EDITOR_NOTES[a.slug])}</p>` : "";
     const html = columnHead(pageTitle, a.summary, a.url, schema, `${SITE_URL}/assets/og-${a.coverCity}.jpg`) + `
 <body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
   <div class="wrap">
     ${siteTopNav("column")}
+    <main id="main" tabindex="-1">
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <a href="/column/">旅人專欄</a> / <span>${escHtml(a.title)}</span>
     </nav>
@@ -1277,7 +1334,7 @@ try {
       <div id="colShareFallback"></div>
       <script>
       async function shareColumn() {
-        var msg = document.title + "\n" + location.href;
+        var msg = document.title + "\\n" + location.href;
         var note = function (s) { document.getElementById("colShareMsg").textContent = s; };
         if (navigator.share) { try { await navigator.share({ title: document.title, text: msg, url: location.href }); note("分享好了。"); return; } catch (e) { if (e && e.name === "AbortError") return; } }
         try { await navigator.clipboard.writeText(msg); note("複製好了，貼給旅伴看吧。"); return; } catch (e) {}
@@ -1292,6 +1349,7 @@ try {
       ${prev ? `<a class="link" href="/column/${prev.slug}/">← 上一篇：${escHtml(prev.title)}</a>` : `<span style="color:var(--ink-48);font-size:0.88rem;">已是第一篇</span>`}
       ${next ? `<a class="link" href="/column/${next.slug}/">下一篇：${escHtml(next.title)} →</a>` : `<span style="color:var(--ink-48);font-size:0.88rem;">已是最新一篇</span>`}
     </nav>
+    </main>
     <footer class="footer">
       <div><a class="link" href="/column/">旅人專欄全部文章</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">回 FunGo365 首頁</a></div>
       ${FOOTER_CONTACT}
@@ -1322,8 +1380,10 @@ try {
   const colSchema = `<script type="application/ld+json">${JSON.stringify(colCrumb)}</script>`;
   const colHtml = columnHead("旅人專欄｜FunGo365", "寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷這個時間去划不划算。", colIndexUrl, colSchema) + `
 <body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
   <div class="wrap">
     ${siteTopNav("column")}
+    <main id="main" tabindex="-1">
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <span>旅人專欄</span>
     </nav>
@@ -1333,8 +1393,9 @@ try {
       <p style="color:var(--ink-72);font-size:0.94rem;margin:0;max-width:680px;">寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷：這個時間去，划不划算。共 ${articles.length} 篇。</p>
     </header>
     <div style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 18px;">
+      <label class="sr-only" for="colSearch">搜尋專欄文章</label>
       <input id="colSearch" type="search" placeholder="搜尋文章（例如：櫻花、釜山）" aria-label="搜尋專欄文章" style="flex:1 1 220px;min-height:44px;font-size:16px;padding:8px 12px;box-sizing:border-box;" />
-      ${[["all","全部"],["tokyo","東京"],["osaka","大阪"],["kyoto","京都"],["fukuoka","福岡"],["hokkaido","北海道"],["okinawa","沖繩"],["seoul","首爾"],["busan","釜山"]].map(([k, label]) => `<button type="button" class="col-filter" data-city="${k}" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;${k === "all" ? "font-weight:700;text-decoration:underline;text-underline-offset:5px;" : ""}">${label}</button>`).join("")}
+      ${[["all","全部"],["tokyo","東京"],["osaka","大阪"],["kyoto","京都"],["fukuoka","福岡"],["hokkaido","北海道"],["okinawa","沖繩"],["seoul","首爾"],["busan","釜山"]].map(([k, label]) => `<button type="button" class="col-filter" data-city="${k}" aria-pressed="${k === "all" ? "true" : "false"}" style="min-height:44px;padding:8px 6px;background:none;border:none;font-size:0.95rem;cursor:pointer;font-family:inherit;${k === "all" ? "font-weight:700;text-decoration:underline;text-underline-offset:5px;" : ""}">${label}</button>`).join("")}
     </div>
     <p id="colEmpty" hidden style="color:var(--ink-72);">找不到符合的文章，換個關鍵字或點「全部」。</p>
     <ul class="col-list" id="colList">
@@ -1367,12 +1428,13 @@ try {
       document.querySelectorAll(".col-filter").forEach(function (b) {
         b.addEventListener("click", function () {
           city = b.dataset.city;
-          document.querySelectorAll(".col-filter").forEach(function (x) { x.style.fontWeight = x === b ? "700" : ""; x.style.textDecoration = x === b ? "underline" : ""; });
+          document.querySelectorAll(".col-filter").forEach(function (x) { x.style.fontWeight = x === b ? "700" : ""; x.style.textDecoration = x === b ? "underline" : ""; x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
           apply();
         });
       });
     })();
     </script>
+    </main>
     <footer class="footer">
       <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">回 FunGo365 首頁</a></div>
       ${FOOTER_CONTACT}
@@ -1397,8 +1459,8 @@ try {
         <h2 style="font-family:'Noto Serif TC',serif;font-size:1.35rem;margin:0;letter-spacing:0.05em;">旅人專欄</h2>
         <a href="/column/" style="color:inherit;font-size:0.92rem;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px;">看全部 ${articles.length} 篇 →</a>
       </div>
-      <p style="color:rgba(26,26,24,0.72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷：這個時間去，划不划算。</p>
-      ${latest.map(a => `<div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/${a.slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">${escHtml(a.title)}</a><div style="font-size:0.88rem;color:rgba(26,26,24,0.62);margin-top:2px;">${escHtml(a.angle)} · 讀完約 ${a.wordCount} 字</div></div>`).join("\n      ")}
+      <p style="color:var(--ink-72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷：這個時間去，划不划算。</p>
+      ${latest.map(a => `<div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/${a.slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">${escHtml(a.title)}</a><div style="font-size:0.88rem;color:var(--ink-48);margin-top:2px;">${escHtml(a.angle)} · 讀完約 ${a.wordCount} 字</div></div>`).join("\n      ")}
     </section>
     <!-- COLUMN_TEASER_END -->`;
   const indexPath = path.resolve("index.html");
@@ -1420,6 +1482,31 @@ try {
       const html = fs.readFileSync(fp, "utf8");
       if (teaserRe.test(html)) fs.writeFileSync(fp, html.replace(teaserRe, teaser), "utf8");
     }
+  }
+  // 首頁靜態封面／月曆標頭跟 JS 預設一致：JS 預設是「下個月、東京、該月最佳 5 天」，
+  // build 時把靜態 HTML 同步成同一組，爬蟲與沒跑 JS 的人看到的跟進站後一樣。
+  {
+    const now = new Date();
+    let mIdx = now.getFullYear() < TARGET_YEAR ? 0
+      : (now.getFullYear() === TARGET_YEAR ? Math.min(11, now.getMonth() + 1) : 0);
+    if (now.getFullYear() === TARGET_YEAR - 1 && now.getMonth() < 11) mIdx = 0;
+    const cover = coverStaticFor(CITIES.tokyo, mIdx);
+    const monthEn = ["January","February","March","April","May","June","July","August","September","October","November","December"][mIdx];
+    let home = fs.readFileSync(indexPath, "utf8");
+    home = home
+      .replace(/(<div class="cover-seal" id="coverSeal">)[^<]*(<\/div>)/, `$1${cover.seal}$2`)
+      .replace(/(<p class="cover-kicker" id="coverKicker">)[^<]*(<\/p>)/, `$1${cover.kicker}$2`)
+      .replace(/(<h1 class="cover-title" id="coverTitle">)[\s\S]*?(<\/h1>)/, `$1${cover.title}$2`)
+      .replace(/(<p class="cover-lede" id="coverLede">)[^<]*(<\/p>)/, `$1${cover.lede}$2`)
+      .replace(/(<div class="cover-stat-n" id="coverStatPrice">)[^<]*(<\/div>)/, `$1${cover.price}$2`)
+      .replace(/(<div class="cover-stat-n" id="coverStatRain">)[^<]*(<\/div>)/, `$1${cover.rain}$2`)
+      .replace(/(<div class="cover-stat-n" id="coverStatDays">)[^<]*(<\/div>)/, `$1${cover.days}$2`)
+      .replace(/(<div id="monthLabel" class="cal-month-label">)[^<]*(<\/div>)/, `$1${TARGET_YEAR} 年 ${mIdx + 1} 月$2`)
+      .replace(/(<span id="monthEn" class="cal-month-en">)[^<]*(<\/span>)/, `$1${monthEn}$2`);
+    if (!home.includes(`id="monthLabel" class="cal-month-label">${TARGET_YEAR} 年 ${mIdx + 1} 月</div>`)) {
+      throw new Error("homepage static month label sync failed");
+    }
+    fs.writeFileSync(indexPath, home, "utf8");
   }
 } catch (e) {
   console.warn(`COLUMN_SKIP: content/column sources not available (${e.message}); existing column pages kept.`);
@@ -1642,9 +1729,14 @@ const HOLIDAY_COUNTRY = {
       const altHitText = altLocalHits.length
         ? `提醒一下，替代日會撞上${altLocalHits.map(h => h.name).join("、")}，人會變多。`
         : `替代日沒撞上當地連假。`;
-      const citySentence = `這段連假去${city.name}，住宿約平常價錢的 ${rCur.avgPrice} 倍，${priceWord(rCur.avgPrice)}（整個 ${pmIdx + 1} 月平均是 ${basePrice} 倍，連假這幾天會再往上跳）；氣溫 ${low}–${high}°C，${wear}。這段${curLeave === 0 ? "不用請假" : `要請 ${curLeave} 天假`}。`;
+      const vsMonth = rCur.avgPrice > basePrice + 0.05
+        ? `整個 ${pmIdx + 1} 月平均是 ${basePrice.toFixed(1)} 倍，連假這幾天比整月平均再貴一點`
+        : (rCur.avgPrice < basePrice - 0.05
+          ? `整個 ${pmIdx + 1} 月平均是 ${basePrice.toFixed(1)} 倍，連假這幾天反而比整月平均便宜一點`
+          : `跟整個 ${pmIdx + 1} 月平均 ${basePrice.toFixed(1)} 倍差不多`);
+      const citySentence = `這段連假去${city.name}，住宿約平常價錢的 ${rCur.avgPrice.toFixed(1)} 倍，${priceWord(rCur.avgPrice)}（${vsMonth}）；氣溫 ${low}–${high}°C，${wear}。這段${curLeave === 0 ? "不用請假" : `要請 ${curLeave} 天假`}。`;
       const altSentence = altCheaper
-        ? `如果日期能挪，我會改到 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}（同樣 ${days} 天），那段住宿約平常價錢的 ${altPrice} 倍，兩人（住 1 間房）機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}，${leaveDiffText}。${altHitText}同樣的${city.name}，只是換幾天出發。`
+        ? `如果日期能挪，我會改到 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}（同樣 ${days} 天），那段住宿約平常價錢的 ${altPrice.toFixed(1)} 倍，兩人（住 1 間房）機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}，${leaveDiffText}。${altHitText}同樣的${city.name}，只是換幾天出發。`
         : `前後兩個月我也比過了，挪過去省不到多少（最便宜那段 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))} 要請 ${altLeave} 天假）。別換了，照原日期去，記得提早訂房。`;
       const verdict = `${HOLIDAY_CORE[hp.slug]}${HOLIDAY_COUNTRY[hp.slug][country]}${citySentence}${h0 ? `這個月我最想追的是「${h0[0]}」——${h0[1]}。` : ""}${altSentence}`;
       if (verdictParas.has(verdict)) dupParas.push(`${hp.slug}-${cityId}`);
@@ -1657,13 +1749,13 @@ const HOLIDAY_COUNTRY = {
         ? `2027 勞動節撞日本黃金週，去${city.name}好嗎？房價倍率與最佳替代日｜FunGo365`
         : `2027 ${hp.name}去${city.name}好嗎？撞期、房價倍率與最佳替代日｜FunGo365`;
       const pageDesc = isGwJp
-        ? `2027 年勞動節連假（${mdShort(hack.start)}–${mdShort(hack.end)}）正撞日本黃金週（4/29–5/5），去${city.name}住宿約平常價錢的 ${rCur.avgPrice} 倍，兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}（住 1 間房）。還有撞期對照、5/6 之後便宜的那段時間、3 天怎麼玩。`
-        : `2027 年${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）去${city.name}會撞當地連假嗎？${city.name} ${pmIdx + 1} 月住宿約平常價錢的 ${basePrice} 倍，兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}。還有會不會撞上當地連假、改哪幾天更便宜、3 天怎麼玩。`;
+        ? `2027 年勞動節連假（${mdShort(hack.start)}–${mdShort(hack.end)}）正撞日本黃金週（4/29–5/5），去${city.name}住宿約平常價錢的 ${rCur.avgPrice.toFixed(1)} 倍，兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}（住 1 間房）。還有撞期對照、5/6 之後便宜的那段時間、3 天怎麼玩。`
+        : `2027 年${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）去${city.name}會撞當地連假嗎？這段連假${city.name}住宿約平常價錢的 ${rCur.avgPrice.toFixed(1)} 倍（整個 ${pmIdx + 1} 月平均 ${basePrice.toFixed(1)} 倍），兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}。還有會不會撞上當地連假、改哪幾天更便宜、3 天怎麼玩。`;
 
       const monthRows = [];
       for (let m = pmIdx; m <= emIdx; m++) {
         const [l2, h2, r2, p2, w2] = city.m[m];
-        monthRows.push(`<tr><td><strong>${m + 1} 月</strong></td><td>${p2} 倍</td><td>${l2}–${h2}°C</td><td>${r2}%</td><td>${w2}</td></tr>`);
+        monthRows.push(`<tr><td><strong>${m + 1} 月</strong></td><td>${p2.toFixed(1)} 倍</td><td>${l2}–${h2}°C</td><td>${r2}%</td><td>${w2}</td></tr>`);
       }
       const collisionBlock = collisions.length
         ? `<table><thead><tr><th>會撞上的當地連假</th><th>日期</th><th>要注意什麼</th></tr></thead><tbody>
@@ -1682,9 +1774,9 @@ const HOLIDAY_COUNTRY = {
         "@type": "FAQPage",
         "mainEntity": [
           { "@type": "Question", name: `2027 年${hp.name}連假去${city.name}會撞當地連假嗎？`, acceptedAnswer: { "@type": "Answer", text: collisions.length ? `會撞上${collisions.map(c => c.name).join("、")}，${collisions[0].lvl === "red" ? "人會很多、房價也高，能錯開就錯開，不然就提早訂房。" : "會比平常貴一點，提早訂房就好。"}` : `不會撞上${countryLabel[country]}大連假，人潮跟平常週末差不多。` } },
-          { "@type": "Question", name: `${city.name} ${pmIdx + 1} 月住宿大概是平常價錢的幾倍？`, acceptedAnswer: { "@type": "Answer", text: `${city.name} ${pmIdx + 1} 月住宿約平常價錢的 ${basePrice} 倍，氣溫 ${low}–${high}°C，下雨機率約 ${rainPct}%。` } },
-          { "@type": "Question", name: `2027 ${hp.name}去${city.name}會不會很貴？`, acceptedAnswer: { "@type": "Answer", text: `${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）${city.name}住宿約平常價錢的 ${rCur.avgPrice} 倍（${lvlLabel}），兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}。${altCheaper ? `改到 ${altIdx + 1} 月，大概能省 ${fmtTWD2(cur2 - alt2)}。` : "這段時間本來就是前後兩個月裡最便宜的。"}` } },
-          { "@type": "Question", name: `${hp.name}去${city.name}，改哪幾天去最划算？`, acceptedAnswer: { "@type": "Answer", text: altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}），住宿約平常價錢的 ${altPrice} 倍，兩人同樣 ${days} 天，機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}，${leaveDiffText}。${altHitText}` : `前後兩個月比過了，挪過去省不到多少，就照原日期去，記得提早訂房。` } }
+          { "@type": "Question", name: `${city.name} ${pmIdx + 1} 月住宿大概是平常價錢的幾倍？`, acceptedAnswer: { "@type": "Answer", text: `${city.name} ${pmIdx + 1} 月住宿約平常價錢的 ${basePrice.toFixed(1)} 倍，氣溫 ${low}–${high}°C，下雨機率約 ${rainPct}%。` } },
+          { "@type": "Question", name: `2027 ${hp.name}去${city.name}會不會很貴？`, acceptedAnswer: { "@type": "Answer", text: `${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）${city.name}住宿約平常價錢的 ${rCur.avgPrice.toFixed(1)} 倍（${lvlLabel}），兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}。${altCheaper ? `改到 ${altIdx + 1} 月，大概能省 ${fmtTWD2(cur2 - alt2)}。` : "這段時間本來就是前後兩個月裡最便宜的。"}` } },
+          { "@type": "Question", name: `${hp.name}去${city.name}，改哪幾天去最划算？`, acceptedAnswer: { "@type": "Answer", text: altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}），住宿約平常價錢的 ${altPrice.toFixed(1)} 倍，兩人同樣 ${days} 天，機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}，${leaveDiffText}。${altHitText}` : `前後兩個月比過了，挪過去省不到多少，就照原日期去，記得提早訂房。` } }
         ]
       };
       const pageBreadcrumb = {
@@ -1716,6 +1808,9 @@ const HOLIDAY_COUNTRY = {
   <meta property="og:description" content="${pageDesc}" />
   <meta property="og:url" content="${pageUrl}" />
   <meta property="og:image" content="${SITE_URL}/assets/og-${cityId}.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="${city.name}城市實景與 FunGo365 日韓旅期指數" />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">${JSON.stringify(pageFaq)}</script>
   <script type="application/ld+json">${JSON.stringify(pageBreadcrumb)}</script>
@@ -1786,8 +1881,10 @@ ${TOP_NAV_CSS}
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
   <div class="wrap">
     ${siteTopNav("holidays")}
+    <main id="main" tabindex="-1">
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <a href="/2027-holidays/">2027 台日韓連假總表</a> / <span>${hp.name} × ${city.name}</span>
     </nav>
@@ -1797,8 +1894,8 @@ ${TOP_NAV_CSS}
       <h1>2027 ${hp.name}去${city.name}好嗎？</h1>
       <p class="hero-sub">${hack.label}（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天）去${countryLabel[country]}${city.name}，會不會撞上當地連假、房價是平常的幾倍、機票加住宿要抓多少、改哪幾天更便宜，一次算給你看。</p>
       <div class="focus-row">
-        <div class="focus-num">${rCur.avgPrice}x</div>
-        <div class="focus-meta"><span class="pill ${lvlClass}">${lvlLabel}</span>　這段時間住宿約平常價錢的 ${rCur.avgPrice} 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}｜${curLeave === 0 ? "不用請假" : `要請 ${curLeave} 天假`}</div>
+        <div class="focus-num">${rCur.avgPrice.toFixed(1)}x</div>
+        <div class="focus-meta"><span class="pill ${lvlClass}">${lvlLabel}</span>　這段時間住宿約平常價錢的 ${rCur.avgPrice.toFixed(1)} 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}｜${curLeave === 0 ? "不用請假" : `要請 ${curLeave} 天假`}</div>
       </div>
       <a href="/?city=${cityId}&start=${hack.start}&end=${hack.end}" class="cta-btn">在月曆上看這組日期 →</a>
       <a href="/?city=${cityId}&start=${hack.start}&end=${hack.end}&save=1" class="cta-btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px;">把這組日期存進我的清單</a>
@@ -1811,7 +1908,7 @@ ${TOP_NAV_CSS}
       ${CHART_PAGES.has(pageSlug) && altCheaper ? barChart(`連假去 vs 換幾天去，差多少`, [
         { label: `${hp.name}連假 ${mdShort(hack.start)}–${mdShort(hack.end)}`, value: cur2, text: fmtTWD2(cur2), tone: "peak" },
         { label: `換到 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}`, value: alt2, text: fmtTWD2(alt2), tone: "opt" }
-      ], `兩個人 ${days} 天，來回機票加住宿的估算。住宿倍率：連假這段約平常的 ${rCur.avgPrice} 倍，換過去那段約 ${altPrice} 倍。`) : ""}
+      ], `兩個人 ${days} 天，來回機票加住宿的估算。住宿倍率：連假這段約平常的 ${rCur.avgPrice.toFixed(1)} 倍，換過去那段約 ${altPrice.toFixed(1)} 倍。`) : ""}
     </section>
 
     <section class="sec" aria-label="會不會撞上當地連假">
@@ -1830,7 +1927,7 @@ ${TOP_NAV_CSS}
 
     <section class="sec" aria-label="機票加住宿預算">
       <h2>四、機票加住宿，大概要抓多少（我們估的）</h2>
-      <p>${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天，${curLeave === 0 ? "不用請假" : `要請 ${curLeave} 天假`}）：平均每人約 ${fmtTWD2(rCur.perPerson)}，兩個人去約 ${fmtTWD2(cur2)}（機票每人一張、住宿 ${rCur.nights} 晚 1 間房）。${altCheaper ? `改到 <a class="link" href="/?city=${cityId}&start=${fmtD(altStart)}&end=${fmtD(altEnd)}">${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}）</a>兩人約 ${fmtTWD2(alt2)}，能省 ${fmtTWD2(cur2 - alt2)}，${leaveDiffText}。${altHitText}` : `前後兩個月最便宜的那段時間（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}，要請 ${altLeave} 天假），兩個人也要 ${fmtTWD2(alt2)}，省不到多少。`}</p>
+      <p>${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天，${curLeave === 0 ? "不用請假" : `要請 ${curLeave} 天假`}）：平均每人約 NT$ ${(cur2 / 2).toLocaleString("en-US")}，兩個人去約 ${fmtTWD2(cur2)}（機票每人一張、住宿 ${rCur.nights} 晚 1 間房）。${altCheaper ? `改到 <a class="link" href="/?city=${cityId}&start=${fmtD(altStart)}&end=${fmtD(altEnd)}">${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}）</a>兩人約 ${fmtTWD2(alt2)}，能省 ${fmtTWD2(cur2 - alt2)}，${leaveDiffText}。${altHitText}` : `前後兩個月最便宜的那段時間（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}，要請 ${altLeave} 天假），兩個人也要 ${fmtTWD2(alt2)}，省不到多少。`}</p>
       <p style="color:var(--ink-48);font-size:0.82rem;">這是我們用倍率估的數字，抓個大概就好。真的要訂的時候，價錢以平台當下顯示的為準。</p>
     </section>
 
@@ -1853,6 +1950,7 @@ ${TOP_NAV_CSS}
       </div>`).join("")}
     </section>
 
+    </main>
     <footer class="footer">
       <div><strong>同一個連假，其他城市：</strong>${otherCityLinks}</div>
       <div><strong>其他連假去${city.name}：</strong>${otherHolLinks}</div>
@@ -1954,8 +2052,10 @@ for (const p of STATIC_PAGES) {
   })}</script>`;
   const html = columnHead(p.title, p.desc, pageUrl, pageSchema, `${SITE_URL}/og-cover.png`, "website") + `
 <body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
   <div class="wrap">
     ${siteTopNav("")}
+    <main id="main" tabindex="-1">
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <span>${p.h1}</span>
     </nav>
@@ -1969,6 +2069,7 @@ for (const p of STATIC_PAGES) {
         ${paras.map(t => `<p style="margin:0 0 16px;">${t}</p>`).join("\n        ")}
       </section>`).join("\n      ")}
     </article>
+    </main>
     <footer class="footer">
       <div><a class="link" href="/column/">旅人專欄</a> · <a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/">回 FunGo365 首頁</a></div>
       ${FOOTER_CONTACT}
@@ -1992,11 +2093,9 @@ for (const p of STATIC_PAGES) {
 const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u, idx) => `  <url>
+${urls.map(u => `  <url>
     <loc>${u}</loc>
     <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>${idx === 0 ? "1.0" : (idx === 1 ? "0.95" : (u.match(/\/(tokyo|osaka|kyoto|fukuoka|hokkaido|okinawa|seoul|busan)\/$/) ? "0.9" : (u === `${SITE_URL}/column/` ? "0.85" : "0.8")))}</priority>
   </url>`).join("\n")}
 </urlset>
 `;

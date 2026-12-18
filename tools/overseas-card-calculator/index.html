@@ -14,9 +14,12 @@
   <link rel="canonical" href="https://fungo365.com/tools/overseas-card-calculator/" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="海外刷卡淨回饋試算｜扣掉 1.5% 手續費後，10 張卡誰最划算｜FunGo365" />
-  <meta property="og:description" content="出國刷卡先扣 1.5% 海外交易手續費再談回饋。輸入消費金額與目的地，比較 10 張主流信用卡的淨回饋排行。" />
+  <meta property="og:description" content="出國刷卡先扣 1.5% 海外交易手續費再談回饋。輸入消費金額與目的地（日本、韓國、泰國、其他國家），比較 10 張主流信用卡的淨回饋排行。資料 2026 年 10 月。" />
   <meta property="og:url" content="https://fungo365.com/tools/overseas-card-calculator/" />
   <meta property="og:image" content="https://fungo365.com/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="FunGo365 海外刷卡淨回饋試算" />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"海外刷卡手續費 1.5% 是怎麼來的？","acceptedAnswer":{"@type":"Answer","text":"外幣消費銀行收「國外交易服務費」，多為交易金額 1.5%：國際發卡組織 1%、發卡銀行 0.5%。少數卡別費率不同，手續費率可自行修改。"}},{"@type":"Question","name":"去日本刷 5 萬元，哪張卡淨回饋最高？","acceptedAnswer":{"@type":"Answer","text":"一銀一卡通聯名卡 3.5% 淨 1,000 元（回饋 1,750 元、手續費 750 元，需電子帳單＋自扣）。Richart 3.3% 淨 900 元；J 卡淨 750 元。"}},{"@type":"Question","name":"廣告寫回饋 6%、8%，為什麼這裡的數字比較低？","acceptedAnswer":{"@type":"Answer","text":"廣告數字是多重活動疊加的上限，各有金額上限與名額。本工具只計常態可達回饋率（例：J 卡日韓泰 3% 無上限），排除要登錄、限新戶的加碼。"}},{"@type":"Question","name":"點數回饋和現金回饋可以直接比嗎？","acceptedAnswer":{"@type":"Answer","text":"本工具以 1 點約等於 1 元估算。但點數有期限與折抵通路限制，現金直接入帳；同淨回饋率時，現金實際價值通常高一點。"}},{"@type":"Question","name":"在海外網站訂房、購物也算海外消費嗎？","acceptedAnswer":{"@type":"Answer","text":"交易幣別是外幣或商店登記在國外，多數銀行按海外消費收 1.5% 手續費；部分卡高回饋限國外實體商店面對面過卡，網購只給一般回饋；回饋率以實體消費為準。"}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://fungo365.com/"},{"@type":"ListItem","position":2,"name":"海外刷卡淨回饋試算","item":"https://fungo365.com/tools/overseas-card-calculator/"}]}</script>
@@ -97,9 +100,19 @@
     .site-nav-links { display:flex; align-items:center; gap:18px; white-space:nowrap; }
     .site-nav a { display:inline-flex; align-items:center; min-height:44px; font-size:0.84rem; letter-spacing:0.05em; color:var(--ink-72); text-decoration:none; white-space:nowrap; }
     .site-nav a:hover, .site-nav a.active { color:var(--ink); font-weight:700; text-decoration:underline; text-underline-offset:6px; }
+    .skip-link { position:absolute; left:16px; top:-60px; z-index:200; background:var(--ink); color:var(--surface); padding:12px 18px; border-radius:4px; font-size:15px; font-weight:700; text-decoration:none; transition:top 0.2s ease; }
+    .skip-link:focus { top:12px; }
+    :focus-visible { outline:3px solid #9E382A; outline-offset:2px; border-radius:2px; }
+    .footer a { display:inline-flex; align-items:center; min-height:44px; }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper:#171915; --surface:#211F1C; --ink:#EDE8DC; --ink-72:rgba(237,232,220,0.80); --ink-48:rgba(237,232,220,0.64); --ink-14:rgba(237,232,220,0.18); }
+      :focus-visible { outline-color:#F2B3A4; }
+    }
+    @media print { .site-nav, .skip-link { display:none !important; } body { background:#fff !important; } }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
   <div class="wrap">
     <nav class="site-nav" aria-label="全站導覽">
       <div class="site-nav-links">
@@ -109,6 +122,7 @@
         <a href="/tools/overseas-card-calculator/" class="active" aria-current="page">刷卡試算</a>
       </div>
     </nav>
+    <main id="main" tabindex="-1">
     <nav class="crumb" aria-label="麵包屑導覽">
       <a href="/">首頁</a> / <span>海外刷卡淨回饋試算</span>
     </nav>
@@ -204,6 +218,7 @@
       <p>回饋率資料日期 2026 年 10 月 22 日，來源為各銀行公開權益公告、新聞稿與卡優新聞網彙整，並以國泰世華官網 CUBE 卡權益頁交叉核對。信用卡權益每季調整，本站不即時追蹤，出發前請以各銀行官網公告為準。</p>
     </section>
 
+    </main>
     <footer class="footer">
       <div><a class="link" href="/2027-holidays/">2027 台日韓連假總表</a> · <a class="link" href="/column/">旅人專欄</a> · <a class="link" href="/">返回 FunGo365 首頁</a></div>
       <div style="margin-top:10px;">本站部分連結為分潤連結，透過連結訂房或購票，本站可能獲得佣金，不影響你的價格。價格與匯率為估算參考，實際以訂購平台當下顯示為準。</div>

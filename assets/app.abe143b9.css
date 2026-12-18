@@ -1087,3 +1087,86 @@
     .cover-seal[data-level="green"] { background: #1D5233; }
     .cover-seal[data-level="yellow"] { background: #7D5410; }
     .cover-seal[data-level="red"] { background: #9E382A; }
+
+    /* =========================================================================
+       第三輪實測修復（2026-12-18）：焦點可見／skip link／分類列置中不切／列印
+       ========================================================================= */
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .skip-link { position: absolute; left: 16px; top: -60px; z-index: 200; background: var(--ink); color: var(--surface); padding: 12px 18px; border-radius: 4px; font-size: 15px; font-weight: 700; text-decoration: none; transition: top 0.2s ease; }
+    .skip-link:focus { top: 12px; }
+    /* 鍵盤焦點要看得見：3px 外框，封面深底與黑底已選格改亮色 */
+    :focus-visible { outline: 3px solid #9E382A; outline-offset: 2px; border-radius: 2px; }
+    .cover :focus-visible, .day-cell.is-edge:focus-visible, .sticky-bar:focus-visible { outline-color: #FFD9A8; }
+    /* sticky 分類列在上方，Tab 跳到的東西不能被它蓋住 */
+    html { scroll-padding-top: 84px; }
+    section[id] { scroll-margin-top: 76px; }
+    /* 768–859px：分類列置中＋overflow 會把左邊切掉又捲不回去，改 safe center */
+    @media (min-width: 768px) {
+      .cat-nav { justify-content: safe center; }
+    }
+    .cat-chip { transition: color 0.15s ease; }
+    .cat-chip:hover { color: var(--ink); box-shadow: inset 0 -2px 0 rgba(158, 56, 42, 0.45); }
+    .cat-chip.active:hover { box-shadow: inset 0 -2px 0 #9E382A; }
+    /* 390px 日期標籤「三連休」不截斷：允許換行、字距收掉 */
+    .day-tag { white-space: normal; overflow: visible; text-overflow: clip; letter-spacing: 0; font-size: 0.75rem; line-height: 1.25; word-break: keep-all; }
+    .day-cell { min-height: 64px; }
+    /* 關鍵小字放大到至少 12px */
+    .m-chip { font-size: 0.78rem; }
+    .guide-kicker { font-size: 0.78rem; }
+    .theme-hit-sub { font-size: 0.78rem; }
+    .dow-row { font-size: 0.8rem; }
+    .legend { font-size: 0.9rem; }
+    .fx-line { font-size: 0.84rem; }
+    .cmp-meta { font-size: 0.84rem; }
+    @media (max-width: 360px) { .day-tag { font-size: 0.72rem; } }
+    /* 200% 文字縮放不橫向溢出 */
+    @media (min-width: 880px) { .main-grid { grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); } }
+    .main-grid > *, .detail-card, .city-banner { min-width: 0; max-width: 100%; }
+    .city-banner img { max-width: 100%; }
+    /* Windows 高對比模式：已選範圍與開關狀態不能只靠顏色 */
+    @media (forced-colors: active) {
+      .day-cell.in-range { outline: 2px solid Highlight; outline-offset: -2px; }
+      .day-cell.is-edge { outline: 3px solid Highlight; outline-offset: -3px; font-weight: 700; }
+      .day-cell.is-pending { outline: 3px dashed Highlight; outline-offset: -3px; }
+      .city-btn.active, .m-chip.active, .cat-chip.active, .pax-btn.active, .sub-sw-btn.active { outline: 2px solid Highlight; outline-offset: 1px; }
+      .m-dot, .theme-dot, .legend-dot { border: 1px solid ButtonText; forced-color-adjust: none; }
+      .cover-seal { border: 1px solid ButtonText; }
+    }
+    /* 列印：只印內容，導覽／影片／操作區全藏，封面縮小白底 */
+    @media print {
+      .sticky-bar, .cat-nav, .cover-video, .cover-nav, .cover-guide, .city-bar,
+      .city-bar-title, .sub-row, .leave-bar, .theme-bar, .month-strip, .nav-btn,
+      .btn-share, .btn-pk, .cta-grid, .cta-disc, .share-row, .skip-link,
+      .cover-seal, .pk-actions, .pk-back-btn { display: none !important; }
+      body { padding-bottom: 0; background: #fff; }
+      .cover { height: 200px; background: #fff; }
+      .cover::after { display: none; }
+      .cover-mast, .cover-txt { color: var(--ink); text-shadow: none; position: static; padding: 12px 0; }
+      .cover-title { font-size: 36px; }
+      .cover > img { height: 160px; }
+      .main-grid { grid-template-columns: 1fr; }
+      .detail-card { position: static; box-shadow: none; }
+      a { color: var(--ink); text-decoration: none; }
+    }
+    /* 深色模式基本版：跟系統走，變數換色＋朱紅文字提亮 */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #171915; --surface: #211F1C; --ink: #EDE8DC;
+        --ink-72: rgba(237, 232, 220, 0.80); --ink-48: rgba(237, 232, 220, 0.64);
+        --ink-12: rgba(237, 232, 220, 0.18); --ink-06: rgba(237, 232, 220, 0.08);
+        --opt-bg: #1E3325; --opt-ink: #A5D8B2; --opt-dot: #5FBF7E;
+        --std-bg: #3A2E14; --std-ink: #EBCB8B; --std-dot: #D9A83F;
+        --peak-bg: #3D2019; --peak-ink: #F2B3A4; --peak-dot: #E0705A;
+        --shadow-card: 0 14px 34px -18px rgba(0, 0, 0, 0.6);
+      }
+      .cover-guide-pk, .cover-guide-start, .cal-hint.is-pending, .pk-back-btn { color: #F2B3A4; }
+      .cover-guide-btn:hover { color: #F2B3A4; }
+      .cat-chip.active { box-shadow: inset 0 -2px 0 #E0705A; }
+      .city-btn.active::before { background: #E0705A; }
+      .day-cell.is-pending { box-shadow: 0 0 0 2px #E0705A; }
+      :focus-visible { outline-color: #F2B3A4; }
+      .sticky-bar { background: #EDE8DC; color: #171915; }
+      .skip-link { background: #EDE8DC; color: #171915; }
+    }
+    article.wrap a { display: inline-flex; align-items: center; min-height: 44px; }
+    .budget-num { white-space: normal; overflow-wrap: break-word; }
