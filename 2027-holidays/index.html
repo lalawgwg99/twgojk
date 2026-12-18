@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --paper:#F5F2EB; --surface:#FDFCF9; --ink:#1A1A18; --ink-72:rgba(26,26,24,0.72); --ink-48:rgba(26,26,24,0.48); --ink-12:rgba(26,26,24,0.12); --opt-bg:#E5EFE8; --opt-ink:#1D5233; --std-bg:#F6EFE0; --std-ink:#7D5410; --peak-bg:#F6E3DF; --peak-ink:#9E382A; }
+    :root { --paper:#F5F2EB; --surface:#FDFCF9; --ink:#1A1A18; --ink-72:rgba(26,26,24,0.72); --ink-48:rgba(26,26,24,0.62); --ink-12:rgba(26,26,24,0.12); --opt-bg:#E5EFE8; --opt-ink:#1D5233; --std-bg:#F6EFE0; --std-ink:#7D5410; --peak-bg:#F6E3DF; --peak-ink:#9E382A; }
     * { box-sizing:border-box; }
     body { margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans TC',sans-serif; line-height:1.7; letter-spacing:0.03em; }
     .wrap { max-width:960px; margin:0 auto; padding:0 16px; }
@@ -78,7 +78,7 @@
     .aff-list { display:flex; flex-wrap:wrap; gap:8px 20px; margin:0 0 12px; }
     .aff-list a { display:inline-flex; align-items:center; min-height:44px; color:#1A1A18; text-decoration:underline; text-underline-offset:4px; font-size:0.88rem; }
     .aff-list a:hover { opacity:0.72; }
-    .aff-disc { font-size:0.74rem; color:rgba(26,26,24,0.48); margin:0 0 18px; line-height:1.65; }
+    .aff-disc { font-size:0.84rem; color:rgba(26,26,24,0.62); margin:0 0 18px; line-height:1.65; }
   </style>
 </head>
 <body>
@@ -227,11 +227,16 @@
           
           <tr><td><strong>新年假期</strong></td><td style="font-family:'DM Mono',monospace;">1/1 – 1/3</td><td>大家都返鄉，1/1–1/2 很多小餐廳休息</td></tr>
           <tr><td><strong>成人之日三連休</strong></td><td style="font-family:'DM Mono',monospace;">1/9 – 1/11</td><td>滑雪場和溫泉區人會變多</td></tr>
+          <tr><td><strong>建國紀念日</strong></td><td style="font-family:'DM Mono',monospace;">2/11（四）</td><td>單日國定假，日本人請假湊長假，景點人變多</td></tr>
+          <tr><td><strong>天皇誕生日</strong></td><td style="font-family:'DM Mono',monospace;">2/23（二）</td><td>單日國定假，皇居一帶人多</td></tr>
           <tr><td><strong>春分三連休</strong></td><td style="font-family:'DM Mono',monospace;">3/20 – 3/22</td><td>櫻花快開了，週末住宿偏貴</td></tr>
           <tr><td><strong>日本黃金週（GW）</strong></td><td style="font-family:'DM Mono',monospace;">4/29 – 5/5</td><td>全年塞車最嚴重、住宿最貴的一週，先避開</td></tr>
           <tr><td><strong>海之日三連休</strong></td><td style="font-family:'DM Mono',monospace;">7/17 – 7/19</td><td>暑假開始，富良野薰衣草也開最滿</td></tr>
+          <tr><td><strong>山之日</strong></td><td style="font-family:'DM Mono',monospace;">8/11（三）</td><td>單日國定假，連著盂蘭盆一起請假的人多</td></tr>
           <tr><td><strong>盂蘭盆節</strong></td><td style="font-family:'DM Mono',monospace;">8/13 – 8/16</td><td>日本國內大移動，又熱，車票和飯店都貴</td></tr>
           <tr><td><strong>敬老之日三連休</strong></td><td style="font-family:'DM Mono',monospace;">9/18 – 9/20</td><td>2027 沒有 5 天長假，但這三天人還是偏多</td></tr>
+          <tr><td><strong>秋分之日</strong></td><td style="font-family:'DM Mono',monospace;">9/23（四）</td><td>單日國定假</td></tr>
+          <tr><td><strong>文化之日</strong></td><td style="font-family:'DM Mono',monospace;">11/3（三）</td><td>單日國定假，賞楓季人多</td></tr>
           <tr><td><strong>體育之日三連休</strong></td><td style="font-family:'DM Mono',monospace;">10/9 – 10/11</td><td>與台灣國慶連假完全重疊</td></tr>
           <tr><td><strong>勤勞感謝賞楓週</strong></td><td style="font-family:'DM Mono',monospace;">11/21 – 11/23</td><td>京都、東京紅葉最紅的時候，住宿全年最難訂</td></tr>
         </tbody>
@@ -246,7 +251,8 @@
           <tr><td><strong>韓國農曆新年（Seollal）</strong></td><td style="font-family:'DM Mono',monospace;">2/6 – 2/9</td><td>跟台灣春節重疊，很多在地食堂和傳統市場休息 2–3 天，KTX 火車票很難買。</td></tr>
           <tr><td><strong>韓國五月連假</strong></td><td style="font-family:'DM Mono',monospace;">5/1 – 5/5</td><td>勞動節加兒童節，韓國家庭都出門玩，首爾、釜山觀光區人會變多。</td></tr>
           <tr><td><strong>韓國中秋（Chuseok）</strong></td><td style="font-family:'DM Mono',monospace;">9/14 – 9/16</td><td>跟台灣中秋重疊，很多在地老店休息，出發前先確認有沒有開。</td></tr>
-          <tr><td><strong>韓國十月連假週</strong></td><td style="font-family:'DM Mono',monospace;">10/3 – 10/9</td><td>開天節和韓文節擠在一起，飯店會貴一點。</td></tr>
+          <tr><td><strong>韓國十月連假週</strong></td><td style="font-family:'DM Mono',monospace;">10/3 – 10/9</td><td>開天節和韓文節擠在一起，飯店會貴一點。10/11 還有韓文節補假。</td></tr>
+          <tr><td><strong>韓國其他國定假</strong></td><td style="font-family:'DM Mono',monospace;">1/1–1/3、3/1、5/13、7/17–7/19、8/14–8/16、12/25–12/27</td><td>新年三連休、三一節、佛誕節、制憲節三連休、光復節三連休、聖誕三連休，這幾段當地人也放假，景點和海邊人會變多。</td></tr>
         </tbody>
       </table>
     </section>
@@ -259,7 +265,7 @@
 
     <footer class="footer">
       FUNGO365 · EAST ASIA TRAVEL TIMING INDEX｜<a href="/" class="link">回月曆挑日期</a>
-      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a> · <a class="link" href="/about/">關於 FunGo365</a> · <a class="link" href="/privacy/">隱私政策</a></div>
+      <div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">聯絡信箱</a> · <a class="link" href="/about/">關於 FunGo365</a> · <a class="link" href="/privacy/">隱私政策</a></div>
     </footer>
   </div>
   <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->

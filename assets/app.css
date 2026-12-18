@@ -1006,3 +1006,64 @@
       .cover-guide { grid-column: 1 / -1; margin-top: 6px; }
       .cat-nav { justify-content: flex-start; }
     }
+
+    /* =========================================================================
+       使用者嚴厲測試修復（2026-12-18）：對比／觸控／字級／sticky 摘要
+       ========================================================================= */
+    :root { --ink-48: rgba(26, 26, 24, 0.62); }
+    body { padding-bottom: 84px; }
+    .city-bar-title { font-family: 'Noto Serif TC', serif; font-size: 1.15rem; margin: 26px 0 0; letter-spacing: 0.05em; }
+    .city-bar { padding-top: 6px; }
+    .city-btn { min-width: 48px; min-height: 44px; padding: 10px 6px; }
+    .cover-guide-start { color: #9E382A; }
+    .best-jump-btn { min-height: 44px; padding: 10px 4px; font-size: 0.9rem; }
+    .legend { font-size: 0.88rem; }
+    .dow-row { font-size: 0.76rem; color: var(--ink-72); }
+    .day-tag { font-size: 0.72rem; }
+    .day-cell.is-pending { box-shadow: 0 0 0 2px #9E382A; }
+    .cal-hint { font-size: 0.92rem; color: var(--ink-72); }
+    .cal-hint.is-pending { color: #9E382A; font-weight: 700; font-size: 1rem; }
+    .check-label { font-size: 0.84rem; }
+    .check-item { font-size: 0.94rem; }
+    .budget-label { font-size: 0.86rem; }
+    .budget-sub { font-size: 0.88rem; }
+    .fx-line { font-size: 0.82rem; }
+    .pax-btn { min-height: 44px; min-width: 48px; padding: 10px 14px; font-size: 0.88rem; }
+    .btn-primary, .btn-outline { min-height: 48px; display: flex; align-items: center; justify-content: center; font-size: 0.92rem; }
+    .btn-share, .btn-pk { min-height: 44px; padding: 12px 10px; font-size: 0.9rem; }
+    .btn-pk.is-saved { color: var(--opt-ink); border-color: var(--opt-ink); font-weight: 700; }
+    .cta-disc { font-size: 0.84rem; color: var(--ink-72); line-height: 1.65; margin: 4px 0 12px; }
+    .cta-disc a { color: var(--ink); text-underline-offset: 3px; }
+    .guide-foot { font-size: 0.9rem; }
+    .guide-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.94rem; }
+    .guide-kicker { font-size: 0.74rem; }
+    .guide-list { font-size: 0.92rem; }
+    .fav-meta { font-size: 0.9rem; color: var(--ink-72); }
+    .copy-msg { font-size: 0.88rem; }
+    .pk-hint { font-size: 0.94rem; color: var(--ink-72); margin: 0 0 12px; line-height: 1.7; }
+    .pk-back-btn { background: none; border: none; padding: 10px 6px; min-height: 44px; font-size: 0.94rem; font-weight: 700; color: #9E382A; cursor: pointer; font-family: inherit; text-decoration: underline; text-underline-offset: 4px; }
+    .pk-warn { background: var(--std-bg); color: var(--std-ink); font-size: 0.94rem; font-weight: 700; padding: 12px 14px; border-radius: 4px; margin: 0 0 14px; line-height: 1.6; }
+    .pk-col-head { font-size: 0.84rem; }
+    .pk-col-meta { font-size: 0.88rem; line-height: 1.7; }
+    .pk-diff-pill { font-size: 0.9rem; padding: 8px 14px; }
+    .pk-actions { align-items: center; }
+    .pk-share-btn { width: auto; padding: 12px 18px; }
+    .pk-close-btn { width: auto; padding: 12px 18px; }
+    .pk-share-msg { font-size: 0.9rem; color: var(--opt-ink); font-weight: 700; }
+    .footer { font-size: 0.86rem; }
+    .footer a { display: inline-block; padding: 6px 2px; }
+    .cover-stat-l { font-size: 15px; }
+    .sticky-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+      min-height: 56px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: var(--ink); color: var(--surface); border: none;
+      font-family: inherit; font-size: 0.98rem; font-weight: 700; letter-spacing: 0.03em;
+      cursor: pointer; text-align: center; line-height: 1.45;
+      transition: transform 0.25s ease;
+    }
+    .sticky-bar.is-hidden { transform: translateY(110%); }
+    @media (prefers-reduced-motion: reduce) { .sticky-bar { transition: none; } }
+    .cover-kicker { white-space: normal; line-height: 1.6; }
+    @media (max-width: 640px) { .cover-kicker { font-size: 13px; letter-spacing: 0.14em; } }
+    html { scroll-padding-bottom: 96px; }
+    section, button, a { scroll-margin-bottom: 96px; }
