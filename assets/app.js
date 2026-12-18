@@ -123,9 +123,17 @@
     }
     function levelLabel(r) {
       if (r.level === "red") return r.avgPrice > 1.35 ? "人多又貴" : "人很多";
-      if (r.level === "yellow") return r.avgPrice > 1.15 ? priceShort(r.avgPrice) : "價格普通";
+      if (r.level === "yellow") return priceShort(r.avgPrice);
       return r.avgPrice <= 1.15 ? "最划算" : "比較划算";
     }
+    // 日期合法性 round-trip：2/31、13/1、0/10 這種不存在的日子直接擋，不靜默換組
+    function validDateStr(s) {
+      if (!/^2027-\d{2}-\d{2}$/.test(s || "")) return false;
+      const [y, m, d] = s.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+    }
+    function roomsFor(pax) { return Math.ceil((pax || 1) / 2); }
     // 台灣 2027 國定假日（扣請假天數用；含端午 6/9、中秋 9/15 單日）
     const TW_HOLIDAY_DATES = new Set([
       "2027-01-01",
@@ -194,14 +202,14 @@
       { id: "sakura", label: "追櫻賞花", picks: [
         { city: "fukuoka", month: 2, note: "3月底最早滿開", start: "2027-03-25", end: "2027-03-29" },
         { city: "tokyo",   month: 2, note: "3月底目黑川夜櫻", start: "2027-03-26", end: "2027-03-30" },
-        { city: "seoul",   month: 3, note: "4月初石村湖很划算", start: "2027-04-03", end: "2027-04-07" },
+        { city: "seoul",   month: 3, note: "4月初石村湖櫻花（房價貴）", start: "2027-04-03", end: "2027-04-07" },
         { city: "hokkaido",month: 3, note: "4月底避開黃金週", start: "2027-04-24", end: "2027-04-28" }
       ]},
       { id: "maple", label: "秋楓銀杏", picks: [
         { city: "hokkaido",month: 9, note: "10月底北大銀杏" },
         { city: "seoul",   month: 10, note: "11月初古宮楓葉" },
         { city: "tokyo",   month: 10, note: "11月底外苑銀杏" },
-        { city: "kyoto",   month: 11, note: "12月初晚楓半價" }
+        { city: "kyoto",   month: 11, note: "12月初晚楓，房價約11月的68%" }
       ]},
       { id: "snow", label: "滑雪粉雪", picks: [
         { city: "hokkaido",month: 0, note: "1月最厚乾爽粉雪" },
@@ -215,9 +223,9 @@
         { city: "tokyo",   month: 0, note: "1月巨蛋巡演＋折扣" },
         { city: "osaka",   month: 9, note: "10月萬聖節＋巨蛋" }
       ]},
-      { id: "budget", label: "2萬內最省", picks: [
+      { id: "budget", label: "1人2萬內最省", picks: [
         { city: "busan",   month: 0, note: "1月晴朗住宿最低" },
-        { city: "okinawa", month: 0, note: "1月賞鯨渡假村半價" },
+        { city: "okinawa", month: 0, note: "1月賞鯨、住宿便宜" },
         { city: "fukuoka", month: 1, note: "2月美食快閃超省" },
         { city: "osaka",   month: 1, note: "2月全年最低房價" }
       ]},
@@ -298,7 +306,10 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "theme-hit";
-        btn.innerHTML = `<span class="dot dot-g"></span><strong>${c.name} ${p.month + 1}月</strong><span class="theme-hit-sub">${p.note}</span>`;
+        const dotCls = p.start && p.end
+          ? ({ green: "dot-g", yellow: "dot-y", red: "dot-r" })[evalRange(c, p.start, p.end).level]
+          : (c.m[p.month][3] >= 1.9 ? "dot-r" : (c.m[p.month][3] >= 1.4 ? "dot-y" : "dot-g"));
+        btn.innerHTML = `<span class="dot ${dotCls}"></span><strong>${c.name} ${p.month + 1}月</strong><span class="theme-hit-sub">${p.note}</span>`;
         btn.onclick = () => {
           state.cityId = p.city;
           state.year = 2027;
@@ -350,8 +361,13 @@
       { country: "KR", rec: false, s: "2028-01-26", e: "2028-01-29", tag: "韓春節", name: "韓國農曆新年（多數在地商家公休）", lvl: "red", boost: 0.7 },
       { country: "KR", rec: false, s: "2026-09-24", e: "2026-09-26", tag: "韓中秋", name: "韓國中秋連假（在地餐飲大量店休）", lvl: "red", boost: 0.75 },
       { country: "KR", rec: false, s: "2027-09-14", e: "2027-09-16", tag: "韓中秋", name: "韓國中秋連假（9/14–9/16，在地餐飲大量店休）", lvl: "red", boost: 0.75 },
-      { country: "KR", rec: true,  s: "05-01", e: "05-05", tag: "韓連假", name: "韓國五月連假", lvl: "yellow", boost: 0.4 },
-      { country: "KR", rec: true,  s: "10-03", e: "10-09", tag: "韓連假", name: "韓國開天／韓文節連假週", lvl: "yellow", boost: 0.45 },
+      { country: "KR", rec: false, s: "2027-05-01", e: "2027-05-01", tag: "勞動節", name: "韓國勞動節（5/1 週六）", lvl: "yellow", boost: 0.4 },
+      { country: "KR", rec: false, s: "2027-05-03", e: "2027-05-03", tag: "韓補假", name: "韓國勞動節補假（5/3 週一）", lvl: "yellow", boost: 0.4 },
+      { country: "KR", rec: false, s: "2027-05-05", e: "2027-05-05", tag: "兒童節", name: "韓國兒童節（5/5 週三，樂園人多）", lvl: "yellow", boost: 0.4 },
+      { country: "KR", rec: false, s: "2027-06-06", e: "2027-06-06", tag: "顯忠日", name: "韓國顯忠日（6/6 週日）", lvl: "yellow", boost: 0.25 },
+      { country: "KR", rec: false, s: "2027-10-03", e: "2027-10-03", tag: "開天節", name: "韓國開天節（10/3 週日）", lvl: "yellow", boost: 0.45 },
+      { country: "KR", rec: false, s: "2027-10-04", e: "2027-10-04", tag: "韓補假", name: "韓國開天節補假（10/4 週一）", lvl: "yellow", boost: 0.45 },
+      { country: "KR", rec: false, s: "2027-10-09", e: "2027-10-09", tag: "韓文節", name: "韓國韓文節（10/9 週六）", lvl: "yellow", boost: 0.45 },
 
       // 台灣 2027（民國 116 年）官方連假
       { country: "TW", rec: false, s: "2027-02-04", e: "2027-02-10", tag: "台春節", name: "台灣農曆春節 7 日連假（2/4–2/10，機票全年最貴）", lvl: "red", boost: 0.45 },
@@ -414,7 +430,7 @@
           [2,10,22,1.1,"保暖大衣","住宿便宜・北野天滿宮梅花",""],
           [5,14,30,1.7,"洋蔥式穿搭","三月底古都櫻花陸續盛開","花季"],
           [10,20,32,2.1,"薄外套","櫻花開最滿・住宿貴很多","最貴"],
-          [15,25,28,1.3,"短袖與薄衫","青楓新綠很美・住宿價錢回到正常",""],
+          [15,25,28,1.3,"短袖與薄衫","青楓新綠很美・住宿比櫻花季便宜",""],
           [19,27,44,1.1,"隨身攜帶雨傘","雨中的苔寺特別有味道・人少又便宜","梅雨"],
           [24,33,36,1.4,"防曬與補水","祇園祭盛典・鴨川納涼床","酷暑"],
           [25,34,30,1.4,"避暑穿搭","五山送火・建議清晨走訪寺院","酷暑"],
@@ -1153,7 +1169,7 @@
         },
         1: {
           tags: ["河津櫻先行", "梅花季", "春節最擠的時候"],
-          note: "台灣春節 2/4–10 機票全年最貴、東京住宿也跟著漲；避開這週，2 月中下旬河津櫻與梅花接著來，價格明顯回落。",
+          note: "台灣春節 2/4–10 機票全年最貴，東京當地人潮正常、住宿沒跟著漲；想省機票錢避開這週，2 月中下旬河津櫻與梅花接著來。",
           highlights: [
             ["早櫻先行", "伊豆河津櫻 2 月上旬起開花、2 月下旬開最滿，比染井吉野早一個月"],
             ["梅花滿開", "湯島天滿宮梅祭 2 月開始，學問之神配白梅紅梅正是時候"],
@@ -1631,10 +1647,10 @@
           ]
         },
         4: {
-          tags: ["韓國五月連假", "漢江野餐", "玫瑰季"],
-          note: "韓國五月連假 5/1–5（勞動節加兒童節）國內出遊人潮高，住宿約 1.3 倍；5/6 後氣候 13–24°C 進入漢江野餐最佳季節。",
+          tags: ["韓國勞動節與兒童節", "漢江野餐", "玫瑰季"],
+          note: "韓國 5/1 勞動節、5/3 補假、5/5 兒童節，國內出遊人潮高，住宿約 1.3 倍；5/6 後氣候 13–24°C 進入漢江野餐最佳季節。",
           highlights: [
-            ["連假避開", "5/1–5 韓國連假景點與樂園排隊最長，延後一週出發差很多"],
+            ["連假避開", "5/1、5/3、5/5 韓國放假，景點與樂園排隊最長，延後一週出發差很多"],
             ["漢江野餐", "5 月漢江河畔野餐季，租帳篷吃炸雞配河景是首爾人日常"],
             ["玫瑰盛開", "中浪玫瑰公園 5 月中旬玫瑰開最滿，河岸花海免費參觀"]
           ],
@@ -1793,7 +1809,7 @@
           spots: [
             ["天空公園", "9 月下旬芒草與粉黛亂子草漸盛，黃昏逆光最美"],
             ["北村韓屋村", "中秋過後人潮回穩，韓屋巷弄散步最悠閒"],
-            ["漢江盤浦大橋", "秋夜涼風配彩虹噴泉，避開連假週更舒服"]
+            ["漢江盤浦大橋", "秋夜涼風配彩虹噴泉，避開 10/9 韓文節更舒服"]
           ],
           itinerary: [
             ["D1", "景福宮 → 北村韓屋 → 仁寺洞晚餐"],
@@ -1802,11 +1818,11 @@
           ]
         },
         9: {
-          tags: ["全年最晴朗", "韓國連假週", "天空公園芒草"],
-          note: "10/3–9 韓國開天與韓文節連假週、10/9–11 台灣雙十連假接著來，10 月上旬住宿約平常價錢的 1.5 倍；月中後出發相對平穩。",
+          tags: ["全年最晴朗", "韓文節補假", "天空公園芒草"],
+          note: "韓國 10/3 開天節、10/4 補假、10/9 韓文節、10/11 補假，10/5–10/8 是平常上班日；10/9–11 台灣雙十連假接著來，10 月住宿約平常價錢的 1.5 倍，10/5–10/8 或月中後出發相對平穩。",
           highlights: [
-            ["晴空之月", "10 月降雨率全年最低，乾爽涼快，戶外行程幾乎不受天氣干擾"],
-            ["連假接著來", "韓國連假週與台灣雙十連假相連，10 月上旬景點與餐廳偏擠"],
+            ["晴空之月", "10 月下雨機率低（約 26%），乾爽涼快，戶外行程幾乎不受天氣干擾"],
+            ["連假接著來", "10/9 韓文節、10/11 補假撞台灣雙十連假，那幾天景點與餐廳偏擠；10/5–10/8 是平常上班日"],
             ["秋色初起", "10 月下旬古宮銀杏轉黃，南怡島水杉大道開始變色"]
           ],
           spots: [
@@ -2472,8 +2488,8 @@
         },
         4: {
           tags: ["五月連假", "無人機秀", "影島海岸"],
-          note: "韓國五月連假 5/1–5 本地人潮集中，台灣勞動連假 4/30–5/2 同期旅客多；住宿約平常價錢的 1.2 倍，連假後平日最舒適。",
-          highlights: [["連假人潮", "5/1–5 韓國本地連假，廣安里與海雲台週末最擁擠"], ["週六夜空", "廣安里無人機展演週六常態舉行，海灘看秀配夜景最佳"], ["初夏海岸", "5月 15–23°C 海風舒適，影島白淺灘適合散步看海"]],
+          note: "韓國 5/1 勞動節、5/3 補假、5/5 兒童節，本地人潮集中，台灣勞動連假 4/30–5/2 同期旅客多；住宿約平常價錢的 1.2 倍，連假後平日最舒適。",
+          highlights: [["連假人潮", "5/1、5/3、5/5 韓國放假，廣安里與海雲台最擁擠"], ["週六夜空", "廣安里無人機展演週六常態舉行，海灘看秀配夜景最佳"], ["初夏海岸", "5月 15–23°C 海風舒適，影島白淺灘適合散步看海"]],
           spots: [["廣安里海水浴場", "週六無人機秀主場，提早卡位看廣安大橋夜景"], ["白淺灘文化村", "影島海岸小巷與咖啡店，初夏散步最舒服"], ["海雲台海水浴場", "戲水季前人潮適中，沙灘與海景酒吧剛熱鬧起來"]],
           itinerary: [["D1", "廣安里海灘 → 民樂水邊公園 → 無人機秀夜景"], ["D2", "影島白淺灘 → 太宗台 → 南浦洞晚餐"], ["D3", "海雲台散步 → 青沙浦咖啡 → 機場"]]
         },
@@ -2506,12 +2522,12 @@
           itinerary: [["D1", "海雲台藍線公園 → 青沙浦咖啡 → 廣安里散步"], ["D2", "甘川洞文化村 → 札嘎其市場 → 南浦洞晚餐"], ["D3", "影島白淺灘 → 松島纜車 → 機場"]]
         },
         9: {
-          tags: ["釜山影展", "全年天氣最穩", "韓國連假週"],
-          note: "釜山國際影展 10 月上旬舉行，海雲台一帶住宿偏貴；10/3–9 韓國連假週與 10/9–11 台灣雙十連假接著來，月中後出發最平穩。",
+          tags: ["釜山影展", "全年天氣最穩", "韓文節補假"],
+          note: "釜山國際影展 10 月上旬舉行，海雲台一帶住宿偏貴；韓國 10/3 開天節、10/4 補假、10/9 韓文節、10/11 補假，10/5–10/8 是平常上班日，10/9–11 台灣雙十連假接著來，月中後出發最平穩。",
           highlights: [
             ["影展之城", "10 月上旬釜山國際影展，電影殿堂與海雲台星光大道最熱鬧"],
-            ["晴空海岸", "10 月降雨率全年最低，14–22°C 海風舒適，戶外行程零負擔"],
-            ["連假接著來", "韓國連假週與台灣雙十連假相連，10 月上旬膠囊列車需搶票"]
+            ["晴空海岸", "10 月下雨機率低，14–22°C 海風舒適，戶外行程零負擔"],
+            ["連假接著來", "10/9 韓文節、10/11 補假撞台灣雙十連假，那幾天膠囊列車需搶票；10/5–10/8 是平常上班日"]
           ],
           spots: [
             ["海雲台藍線公園", "海岸膠囊列車配秋日海色，建議線上提早預約時段"],
@@ -2619,6 +2635,37 @@
     function fmtTWD(n) {
       return `NT$ ${Math.round(n / 100) * 100}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     }
+    function daysNightsText(r) { return r.nights === 0 ? "1天・當日來回" : `${r.dayInfos.length}天${r.nights}夜`; }
+    function shareUrl() {
+      const params = { city: state.cityId, start: state.startStr, end: state.endStr, pax: String(state.pax) };
+      if (planA) { params.pkCity = planA.cityId; params.pkStart = planA.startStr; params.pkEnd = planA.endStr; }
+      return `${window.location.origin}${window.location.pathname}?${new URLSearchParams(params).toString()}`;
+    }
+    function pendingBlock() {
+      if (!state.pendingStart) return false;
+      showMsg(`已選 ${fmtMD(state.pendingStart)} 出發，先在月曆再點一天選回程，才能收藏、比價和分享。`, 4500);
+      document.getElementById("sec-calendar").scrollIntoView({ behavior: "smooth" });
+      return true;
+    }
+    // 複製／新分頁被擋時的頁面內備援：可選取文字（LINE 內建瀏覽器常擋複製與彈窗）
+    function showSelectableFallback(text, note) {
+      let box = document.getElementById("fallbackBox");
+      if (!box) {
+        box = document.createElement("div"); box.id = "fallbackBox";
+        box.style.cssText = "margin:14px 0;padding:14px 0;border-top:1px solid rgba(26,26,24,0.14);";
+        document.getElementById("copyMsg").after(box);
+      }
+      box.innerHTML = "";
+      const pEl = document.createElement("p");
+      pEl.style.cssText = "font-size:0.9rem;line-height:1.7;margin:0 0 8px;";
+      pEl.textContent = note || "複製被瀏覽器擋住了。長按下面這段文字選「複製」，就能貼給旅伴。在 LINE 裡打不開時，點右上角「⋯」選「以預設瀏覽器開啟」再試。";
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.readOnly = true; ta.rows = Math.min(8, text.split("\n").length + 1);
+      ta.style.cssText = "width:100%;font-size:16px;line-height:1.6;padding:10px;box-sizing:border-box;";
+      box.append(pEl, ta);
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      ta.focus(); ta.setSelectionRange(0, ta.value.length);
+    }
 
     function getDayHolidays(country, dt) {
       const yr = dt.getFullYear();
@@ -2648,11 +2695,13 @@
       const isFriSat = (dow === 5 || dow === 6);
       const hits = getDayHolidays(city.country, dt);
 
-      const redHit = hits.find(h => h.lvl === "red");
-      const yellowHit = hits.find(h => h.lvl === "yellow");
+      const localHits = hits.filter(h => h.country !== "TW");
+      const redHit = localHits.find(h => h.lvl === "red");
+      const yellowHit = localHits.find(h => h.lvl === "yellow");
 
+      // 台灣放假不會讓海外飯店漲價：台灣連假只推機票（evalRange 的 flightMult），不進房價與燈號
       let price = basePrice + (isFriSat ? 0.2 : 0);
-      hits.forEach(h => { price += h.boost; });
+      localHits.forEach(h => { price += h.boost; });
       price = Math.min(3.4, +price.toFixed(1));
 
       let level = "green";
@@ -2661,7 +2710,7 @@
       if (redHit || price >= 2.1) {
         level = "red";
         tag = redHit ? redHit.tag : (peakTag || "貴");
-      } else if (yellowHit || price >= 1.5 || rainPct >= 42 || high >= 33) {
+      } else if (yellowHit || price >= 1.4 || rainPct >= 42 || high >= 33) {
         level = "yellow";
         if (yellowHit) tag = yellowHit.tag;
         else if (rainPct >= 42) tag = peakTag || "多雨";
@@ -2675,17 +2724,22 @@
       return { dt, dateStr: fmtDate(dt), level, tag, price, low, high, rainPct, wear, bonus, hits };
     }
 
-    function evalRange(city, startStr, endStr) {
+    function evalRange(city, startStr, endStr, pax = 1) {
       const sDt = parseDate(startStr), eDt = parseDate(endStr);
       const dayInfos = [];
       for (let d = new Date(sDt); d <= eDt; d.setDate(d.getDate() + 1)) {
         dayInfos.push(evalSingleDay(city, new Date(d)));
       }
-      const nights = Math.max(1, dayInfos.length - 1);
-      const avgPrice = +(dayInfos.reduce((a, b) => a + b.price, 0) / dayInfos.length).toFixed(1);
+      // 住幾晚就只算幾晚的房價：退房那天沒住，不進平均。1 天當日來回＝0 夜、住宿 0 元。
+      const nights = Math.max(0, dayInfos.length - 1);
+      const hotelDays = nights > 0 ? dayInfos.slice(0, nights) : dayInfos;
+      const avgPrice = +(hotelDays.reduce((a, b) => a + b.price, 0) / hotelDays.length).toFixed(1);
       const hasRed = dayInfos.some(di => di.level === "red");
       const hasYellow = dayInfos.some(di => di.level === "yellow");
-      const level = hasRed ? "red" : (hasYellow ? "yellow" : "green");
+      let level = hasRed ? "red" : (hasYellow ? "yellow" : "green");
+      // 燈號跟倍率文案不打架：綠燈不配貴四成，紅燈不配跟平常差不多
+      if (level === "green" && avgPrice >= 1.4) level = "yellow";
+      if (level === "red" && avgPrice <= 1.15) level = "yellow";
       const mid = dayInfos[Math.floor(dayInfos.length / 2)];
 
       const allHits = [];
@@ -2696,19 +2750,22 @@
 
       const hasTwHoliday = allHits.some(h => h.country === "TW");
       const flightMult = Math.min(2.2, 1 + (avgPrice - 1) * 0.45 + (hasTwHoliday ? 0.35 : 0));
-      // 先四捨五入到百元再相加：舊版機票＋旅宿各自顯示時四捨五入，1/2/4 人總價不是整數倍（27,300／54,700／109,300），使用者心算會覺得算錯。
       const round100 = (n) => Math.round(n / 100) * 100;
+      const n = [1, 2, 4].includes(pax) ? pax : 1;
+      const rooms = roomsFor(n);
+      // 機票每人一張；住宿照房間算（2 人 1 房、4 人 2 房），跟 Agoda 連結同一個算法
       const estFlight = round100(city.baseFlight * flightMult);
-      const estHotel = round100(city.baseNight * avgPrice * nights);
-      const perPerson = estFlight + estHotel;
+      const estHotel = nights === 0 ? 0 : round100(city.baseNight * avgPrice * nights * rooms);
+      const total = estFlight * n + estHotel;
+      const perPerson = total / n;
 
-      return { dayInfos, nights, avgPrice, level, mid, allHits, estFlight, estHotel, perPerson };
+      return { dayInfos, nights, avgPrice, level, mid, allHits, estFlight, estHotel, perPerson, total, rooms, pax: n };
     }
 
     function getMonthDotClass(city, monthIdx) {
       const [, high, rainPct, basePrice] = city.m[monthIdx];
       if (basePrice >= 1.9) return "dot-r";
-      if (basePrice >= 1.5 || rainPct >= 42 || high >= 33) return "dot-y";
+      if (basePrice >= 1.4 || rainPct >= 42 || high >= 33) return "dot-y";
       return "dot-g";
     }
 
@@ -2783,6 +2840,8 @@
       });
       renderDetail();
       renderPk();
+      renderCompare();
+      syncUrl();
     }
 
     function renderCalendar() {
@@ -2816,7 +2875,7 @@
         // 無障礙標籤：只念 innerHTML 會變成「17 適宜」，聽不出星期、貴不貴、是不是連假。
         // 等級文案沿用站上既有 lblMap（最佳窗口／季節常態／高峰警戒），不另創一套；
         // info.tag 若與連假 tag 相同就不重複念，改念連假全名（info.hits[].name）。
-        const lvlLabel = info.level === "green" ? (info.price <= 1.15 ? "最划算" : "比較划算") : (info.level === "yellow" ? "價格普通" : "人多又貴");
+        const lvlLabel = info.level === "green" ? (info.price <= 1.15 ? "最划算" : "比較划算") : (info.level === "yellow" ? priceShort(info.price) : (info.price > 1.35 ? "人多又貴" : "人很多"));
         const tagPart = info.tag && !info.hits.some(h => h.tag === info.tag) ? `，${info.tag}` : "";
         const hitPart = info.hits.length ? `，${info.hits.map(h => h.name).join("；")}` : "";
         btn.setAttribute("aria-label",
@@ -2825,9 +2884,13 @@
       }
       const hint = document.getElementById("calHint");
       if (hint) {
-        hint.textContent = state.pendingStart
+        const edgeNote = state.month === 0 ? "本站只看 2027 年，1 月之前沒有月曆。" : (state.month === 11 ? "本站只看 2027 年，跨到 2028 年 1 月的行程還不支援，先選到 12/31。" : "");
+        hint.textContent = (state.pendingStart
           ? `已選 ${fmtMD(state.pendingStart)} 出發，再點一天選回程（可以翻到下個月再點）`
-          : "先點出發那天，再點回來那天，整段旅程就選好了。";
+          : "先點出發那天，再點回來那天，整段旅程就選好了。") + (edgeNote ? ` ${edgeNote}` : "");
+        const prevBtn = document.getElementById("navPrev"), nextBtn = document.getElementById("navNext");
+        if (prevBtn) { prevBtn.disabled = state.month === 0; prevBtn.setAttribute("aria-disabled", String(state.month === 0)); }
+        if (nextBtn) { nextBtn.disabled = state.month === 11; nextBtn.setAttribute("aria-disabled", String(state.month === 11)); }
         hint.classList.toggle("is-pending", !!state.pendingStart);
       }
     }
@@ -2874,7 +2937,7 @@
 
     function renderDetail() {
       const city = CITIES[state.cityId];
-      const r = evalRange(city, state.startStr, state.endStr);
+      const r = evalRange(city, state.startStr, state.endStr, state.pax);
 
       // Banner image & text
       const img = document.getElementById("cityBannerImg");
@@ -2894,6 +2957,7 @@
         const mNames = ["一","二","三","四","五","六","七","八","九","十","十一","十二"];
         const mNum = Number(state.startStr.slice(5, 7));
         const seal = document.getElementById("coverSeal");
+        seal.dataset.level = state.pendingStart ? "yellow" : r.level;
         const title = document.getElementById("coverTitle");
         if (state.pendingStart) {
           seal.textContent = "選回程";
@@ -2903,7 +2967,7 @@
           title.innerHTML = `${city.name}，<br />${mNames[mNum - 1]}月先避開`;
         } else if (r.level === "yellow") {
           seal.textContent = levelLabel(r);
-          title.innerHTML = `${city.name}，<br />${mNames[mNum - 1]}月${r.avgPrice > 1.15 ? priceShort(r.avgPrice) : "價格普通"}`;
+          title.innerHTML = `${city.name}，<br />${mNames[mNum - 1]}月${priceShort(r.avgPrice)}`;
         } else {
           seal.textContent = levelLabel(r);
           title.innerHTML = r.avgPrice <= 1.15
@@ -2914,11 +2978,15 @@
           ? `2027 · ${city.en.toUpperCase()} · 已選 ${fmtMD(state.pendingStart)}，再點一天選回程`
           : `2027 · ${city.en.toUpperCase()} · ${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}`;
         const priceSay = priceWord(r.avgPrice);
+        const localHits = r.allHits.filter(h => h.country !== "TW");
+        const twHits = r.allHits.filter(h => h.country === "TW");
         document.getElementById("coverLede").textContent = state.pendingStart
           ? `已選 ${fmtMD(state.pendingStart)} 出發，再點一天選回程，整段旅程的價錢就會算給你看。`
-          : (r.allHits.length
-            ? `這段時間撞上${r.allHits.map(h => h.name).join("、")}，人會很多，${priceSay}。${r.dayInfos.length}天${r.nights}夜，${leaveText(state.startStr, state.endStr)}，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`
-            : `沒撞上當地連假，${priceSay}。${r.dayInfos.length}天${r.nights}夜，${leaveText(state.startStr, state.endStr)}，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`);
+          : (localHits.length
+            ? `這段時間撞上${localHits.map(h => h.name).join("、")}，人會很多，${priceSay}。${daysNightsText(r)}，${leaveText(state.startStr, state.endStr)}，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`
+            : (twHits.length
+              ? `台灣這段放假（${twHits.map(h => h.name).join("、")}），機票會貴一點；當地沒撞上大連假，人潮正常，${priceSay}。${daysNightsText(r)}，${leaveText(state.startStr, state.endStr)}，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`
+              : `沒撞上當地連假，${priceSay}。${daysNightsText(r)}，${leaveText(state.startStr, state.endStr)}，${r.mid.low}–${r.mid.high}°C，下雨機率 ${r.mid.rainPct}%。`));
         document.getElementById("coverStatPrice").textContent = `${r.avgPrice}×`;
         document.getElementById("coverStatRain").textContent = `${r.mid.rainPct}%`;
         document.getElementById("coverStatDays").textContent = `${r.dayInfos.length}天`;
@@ -2928,7 +2996,7 @@
 
       const rangeText = state.pendingStart
         ? `${city.name}・已選 ${fmtMD(state.pendingStart)} 出發，再點一天選回程`
-        : `${city.name}・${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}（${r.dayInfos.length}天${r.nights}夜）`;
+        : `${city.name}・${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}（${daysNightsText(r)}）`;
       document.getElementById("rangeBadge").textContent = rangeText;
 
       const vDot = document.getElementById("verdictDot");
@@ -2941,7 +3009,7 @@
         vTxt.textContent = levelLabel(r) + (r.allHits.some(h => h.lvl === "red") ? "・撞上連假" : "・這時候房價高");
       } else if (r.level === "yellow") {
         vDot.className = "verdict-dot dot-y";
-        const priceW = r.avgPrice > 1.15 ? `比平常${priceShort(r.avgPrice)}` : "價格普通";
+        const priceW = r.avgPrice > 1.15 ? `比平常${priceShort(r.avgPrice)}` : "跟平常差不多";
         vTxt.textContent = r.mid.rainPct >= 42 ? `${priceW}・小心下雨` : priceW;
       } else {
         vDot.className = "verdict-dot dot-g";
@@ -2950,9 +3018,14 @@
 
       const dH = document.getElementById("dotHoliday");
       const vH = document.getElementById("valHoliday");
-      if (r.allHits.length) {
-        dH.className = `check-dot ${r.allHits.some(h => h.lvl === "red") ? "dot-r" : "dot-y"}`;
-        vH.textContent = r.allHits.map(h => h.name).join("；");
+      const localHits2 = r.allHits.filter(h => h.country !== "TW");
+      const twHits2 = r.allHits.filter(h => h.country === "TW");
+      if (localHits2.length) {
+        dH.className = `check-dot ${localHits2.some(h => h.lvl === "red") ? "dot-r" : "dot-y"}`;
+        vH.textContent = localHits2.map(h => h.name).join("；") + (twHits2.length ? `；台灣也放假：${twHits2.map(h => h.name).join("、")}（機票貴一點）` : "");
+      } else if (twHits2.length) {
+        dH.className = "check-dot dot-y";
+        vH.textContent = `當地沒撞上大連假，人潮正常；台灣放假：${twHits2.map(h => h.name).join("、")}，貴的是機票`;
       } else {
         dH.className = "check-dot dot-g";
         vH.textContent = "沒撞上當地大連假，人潮正常";
@@ -2961,7 +3034,7 @@
       const dP = document.getElementById("dotPrice");
       const vP = document.getElementById("valPrice");
       dP.className = `check-dot ${r.avgPrice <= 1.15 ? "dot-g" : (r.avgPrice <= 1.7 ? "dot-y" : "dot-r")}`;
-      vP.textContent = `${priceWord(r.avgPrice)}（約 ${r.avgPrice} 倍）`;
+      vP.textContent = r.avgPrice > 2 ? priceWord(r.avgPrice) : `${priceWord(r.avgPrice)}（約 ${r.avgPrice} 倍）`;
 
       const dL = document.getElementById("dotLeave");
       const vL = document.getElementById("valLeave");
@@ -2978,9 +3051,16 @@
       dW.className = `check-dot ${r.mid.rainPct >= 42 || r.mid.high >= 33 ? "dot-y" : "dot-g"}`;
       vW.textContent = `${r.mid.low}–${r.mid.high}°C，穿${r.mid.wear}・下雨機率 ${r.mid.rainPct}%`;
 
-      const total = r.perPerson * state.pax;
-      document.getElementById("budgetNum").textContent = `${fmtTWD(total)} ${state.pax > 1 ? `／ ${state.pax}人` : "／ 單人"}`;
-      document.getElementById("budgetSub").textContent = `來回機票約 ${fmtTWD(r.estFlight)}，住 ${r.nights} 晚約 ${fmtTWD(r.estHotel)}，這是每個人的份`;
+      const total = r.total;
+      if (state.pendingStart) {
+        document.getElementById("budgetNum").textContent = "先選回程";
+        document.getElementById("budgetSub").textContent = `已選 ${fmtMD(state.pendingStart)} 出發，再點一天選回程，機票加住宿才算得出來。`;
+      } else {
+        document.getElementById("budgetNum").textContent = `${fmtTWD(total)} ${state.pax > 1 ? `／ ${state.pax}人` : "／ 單人"}`;
+        document.getElementById("budgetSub").textContent = r.nights === 0
+          ? `當日來回，不用住宿。來回機票每人約 ${fmtTWD(r.estFlight)}${state.pax > 1 ? `，${state.pax} 人共 ${fmtTWD(total)}` : ""}。`
+          : `來回機票每人約 ${fmtTWD(r.estFlight)}，住 ${r.nights} 晚、${r.rooms} 間房約 ${fmtTWD(r.estHotel)}（2 人住 1 房，4 人住 2 房）。`;
+      }
 
       // Live FX local currency equivalent
       const isJP = city.country === "JP";
@@ -2988,7 +3068,7 @@
       const localAmt = Math.round((total / rate) / 100) * 100;
       const sym = isJP ? "¥" : "₩";
       const curCode = isJP ? "JPY" : "KRW";
-      document.getElementById("fxLocal").textContent = `約 ${sym}${localAmt.toLocaleString("en-US")}`;
+      document.getElementById("fxLocal").textContent = state.pendingStart ? "選好回程再算" : `約 ${sym}${localAmt.toLocaleString("en-US")}`;
       document.getElementById("fxRate").textContent = `${fxRates.live ? "即時" : "參考"} 1 ${curCode} ≈ ${rate} TWD`;
 
       document.getElementById("valBonus").textContent = r.mid.bonus;
@@ -2998,16 +3078,14 @@
       try {
         const u = new URL(baseAgoda);
         u.searchParams.set("checkIn", state.startStr);
-        u.searchParams.set("los", String(Math.min(14, r.nights)));
+        u.searchParams.set("los", String(Math.max(1, Math.min(14, r.nights))));
         u.searchParams.set("adults", String(state.pax));
         u.searchParams.set("rooms", String(Math.ceil(state.pax / 2)));
         agodaUrl = u.toString();
       } catch {}
       document.getElementById("agodaBtn").href = agodaTrack(agodaUrl);
 
-      const retStr = state.startStr === state.endStr
-        ? fmtDate(new Date(parseDate(state.startStr).getTime() + r.nights * 86400000))
-        : state.endStr;
+      const retStr = state.endStr;
       if (SITE_CONFIG.tripAllianceId) {
         const tripUrl = new URL("https://tw.trip.com/flights/taipei-to-" + city.id + "/tickets-tpe-" + city.iata.toLowerCase());
         tripUrl.searchParams.set("dcity", "tpe");
@@ -3029,23 +3107,45 @@
       if (sticky) {
         sticky.textContent = state.pendingStart
           ? `${city.name}・已選 ${fmtMD(state.pendingStart)} 出發，再點一天選回程`
-          : `${city.name} ${fmtMD(state.startStr)}–${fmtMD(state.endStr)}・${r.dayInfos.length}天${r.nights}夜・${leaveText(state.startStr, state.endStr)}・約 ${fmtTWD(r.perPerson * state.pax)}　看結果 ↓`;
+          : `${city.name} ${fmtMD(state.startStr)}–${fmtMD(state.endStr)}・${daysNightsText(r)}・${leaveText(state.startStr, state.endStr)}・約 ${fmtTWD(r.total)}／${state.pax}人　看結果 ↓`;
       }
+      renderColumnTeaser(city);
       document.getElementById("esimLink").href = city.country === "KR" ? LINKS.esim_kr : LINKS.esim_jp;
       document.getElementById("simoptLink").href = city.country === "KR" ? LINKS.simopt_kr : LINKS.simopt_jp;
     }
 
+    const COLUMN_BY_CITY = {
+      tokyo: [["tokyo-june","東京 6 月 1.1 倍房價低點，順便看鎌倉紫陽花"],["kiyosumi-shirakawa","清澄白河 10 月住宿 1.3 倍，躲開人潮的那個下午"],["tokyo-december-lights","東京 12 月點燈 1.5 倍，1 月 1.1 倍撿便宜"]],
+      osaka: [["osaka-february","大阪 2 月 1.0 倍，全年住宿價格低點"],["osaka-castle","大阪城公園 10 月住宿 1.3 倍，避開道頓堀人潮"],["japan-korea-off-season","日本／韓國淡季總表：哪幾個月住宿倍率最低"]],
+      kyoto: [["ohara-sanzenin","大原三千院 5 月住宿 1.3 倍，避開 11 月賞楓高價"],["kyoto-october","京都 10 月住宿 1.4 倍，還沒進入賞楓高價"],["kyoto-maple","京都 11 月 2.2 倍全年最貴，10 月才是聰明選擇"]],
+      fukuoka: [["fukuoka-winter","福岡 1–2 月住宿 1.0 倍，全站最甜的冬天"],["fukuoka-228","228 連假去福岡：太宰府梅花季＋屋台淡季組合"],["itoshima-coast","福岡隱藏版：糸島海岸一日"]],
+      hokkaido: [["hokkaido-june","北海道 6 月，全日本唯一無梅雨季"],["hokkaido-snow","北海道 2 月雪祭最貴，3 月春雪才是聰明選擇"],["hokkaido-november","北海道 11 月住宿 1.1 倍，週末快閃划算嗎？"]],
+      okinawa: [["okinawa-whale","沖繩 1 月賞鯨季，住宿 1.0 倍"],["okinawa-december","沖繩 12 月住宿 1.1 倍，90 分鐘直飛暖冬海島"],["japan-korea-off-season","日本／韓國淡季總表：哪幾個月住宿倍率最低"]],
+      seoul: [["iksun-dong","益善洞韓屋街，早上 9 點前與下午是兩個地方"],["seoul-october","首爾 10 月住宿 1.5 倍，全年最晴朗但不便宜"],["korea-mid-autumn","中秋撞韓國中秋 9/14–9/16，出發前先看"]],
+      busan: [["busan-winter","釜山 1–2 月 1.0 倍，淡季預約海岸膠囊列車"],["gamcheon-village","甘川洞文化村 5 月住宿 1.2 倍"],["busan-october","釜山 10 月住宿 1.4 倍，國際電影節＋天氣最穩"]]
+    };
+    function renderColumnTeaser(city) {
+      const sec = document.getElementById("sec-column");
+      if (!sec || sec.dataset.city === city.id) return;
+      sec.dataset.city = city.id;
+      const items = COLUMN_BY_CITY[city.id] || COLUMN_BY_CITY.tokyo;
+      sec.innerHTML = `<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+        <h2 style="font-family:'Noto Serif TC',serif;font-size:1.35rem;margin:0;letter-spacing:0.05em;">${city.name}旅人專欄</h2>
+        <a href="/column/" style="color:inherit;font-size:0.92rem;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px;">看全部 32 篇 →</a></div>
+      <p style="color:rgba(26,26,24,0.72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">先看${city.name}的文章，每篇都附月曆數字，幫你判斷這個時間去划不划算。</p>
+      ${items.map(([slug, title]) => `<div style="padding:4px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/${slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;display:flex;align-items:center;min-height:44px;">${title}</a></div>`).join("")}`;
+    }
+
     function renderCompare() {
       const range = state.startStr === state.endStr ? fmtMD(state.startStr) : `${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}`;
-      document.getElementById("compareTitle").textContent = `${range}，8 個城市比一比`;
+      document.getElementById("compareTitle").textContent = state.pendingStart ? "先選好回程，再比 8 個城市" : `${range}，8 個城市比一比（依 ${state.pax} 人總價排序，便宜在前）`;
 
       const grid = document.getElementById("compareGrid");
       grid.innerHTML = "";
 
-      const order = { green: 0, yellow: 1, red: 2 };
       Object.values(CITIES)
-        .map(c => ({ c, r: evalRange(c, state.startStr, state.endStr) }))
-        .sort((a, b) => order[a.r.level] - order[b.r.level] || a.r.avgPrice - b.r.avgPrice)
+        .map(c => ({ c, r: evalRange(c, state.startStr, state.endStr, state.pax) }))
+        .sort((a, b) => a.r.total - b.r.total)
         .forEach(({ c, r }) => {
           const btn = document.createElement("button");
           btn.type = "button";
@@ -3058,13 +3158,14 @@
           const lbl = levelLabel(r);
           btn.innerHTML = `
             <span class="cmp-city">${c.name}</span>
-            <span class="cmp-meta">${lbl} · ${r.avgPrice}x</span>
+            <span class="cmp-meta">${state.pendingStart ? `${lbl} · ${r.avgPrice}x` : `約 ${fmtTWD(r.total)}／${state.pax}人 · ${lbl} · ${r.avgPrice}x`}</span>
           `;
           grid.appendChild(btn);
         });
     }
 
     function pinAsPlanA() {
+      if (pendingBlock()) return;
       planA = { cityId: state.cityId, startStr: state.startStr, endStr: state.endStr };
       renderPk();
       syncUrl();
@@ -3091,11 +3192,11 @@
 
       const cityA = CITIES[planA.cityId];
       const cityB = CITIES[state.cityId];
-      const rA = evalRange(cityA, planA.startStr, planA.endStr);
-      const rB = evalRange(cityB, state.startStr, state.endStr);
+      const rA = evalRange(cityA, planA.startStr, planA.endStr, state.pax);
+      const rB = evalRange(cityB, state.startStr, state.endStr, state.pax);
 
-      const totA = Math.round(rA.perPerson * state.pax / 100) * 100;
-      const totB = Math.round(rB.perPerson * state.pax / 100) * 100;
+      const totA = rA.total;
+      const totB = rB.total;
       const diff = totA - totB;
       const daysA = rA.dayInfos.length, daysB = rB.dayInfos.length;
       const dailyA = Math.round(rA.perPerson / daysA / 100) * 100;
@@ -3118,14 +3219,14 @@
         <div class="pk-col-head"><span>方案 A（定好了）</span><span class="lg"><span class="dot ${dotMap[rA.level]}"></span>${levelLabel(rA)}</span></div>
         <div class="pk-col-city">${cityA.name}・${fmtMD(planA.startStr)} – ${fmtMD(planA.endStr)}</div>
         <div class="pk-col-price">${fmtTWD(totA)} ${state.pax > 1 ? `／ ${state.pax}人` : "／ 單人"}</div>
-        <div class="pk-col-meta">${daysA}天${rA.nights}夜・${leaveText(planA.startStr, planA.endStr)}・每人每天約 ${fmtTWD(dailyA)}<br />房價約平常的 ${rA.avgPrice} 倍（${priceShort(rA.avgPrice)}）・下雨機率 ${rA.mid.rainPct}%・${rA.allHits.length ? rA.allHits[0].tag : "沒撞連假"}</div>
+        <div class="pk-col-meta">${daysNightsText(rA)}・${leaveText(planA.startStr, planA.endStr)}・每人每天約 ${fmtTWD(dailyA)}<br />房價約平常的 ${rA.avgPrice} 倍（${priceShort(rA.avgPrice)}）・下雨機率 ${rA.mid.rainPct}%・${rA.allHits.length ? rA.allHits[0].tag : "沒撞連假"}</div>
       `;
 
       colB.innerHTML = `
         <div class="pk-col-head"><span>方案 B（現在選的）</span><span class="lg"><span class="dot ${dotMap[rB.level]}"></span>${levelLabel(rB)}</span></div>
         <div class="pk-col-city">${cityB.name}・${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}</div>
         <div class="pk-col-price">${fmtTWD(totB)} ${state.pax > 1 ? `／ ${state.pax}人` : "／ 單人"}</div>
-        <div class="pk-col-meta">${daysB}天${rB.nights}夜・${leaveText(state.startStr, state.endStr)}・每人每天約 ${fmtTWD(dailyB)}<br />房價約平常的 ${rB.avgPrice} 倍（${priceShort(rB.avgPrice)}）・下雨機率 ${rB.mid.rainPct}%・${rB.allHits.length ? rB.allHits[0].tag : "沒撞連假"}</div>
+        <div class="pk-col-meta">${daysNightsText(rB)}・${leaveText(state.startStr, state.endStr)}・每人每天約 ${fmtTWD(dailyB)}<br />房價約平常的 ${rB.avgPrice} 倍（${priceShort(rB.avgPrice)}）・下雨機率 ${rB.mid.rainPct}%・${rB.allHits.length ? rB.allHits[0].tag : "沒撞連假"}</div>
       `;
 
       const warn = document.getElementById("pkWarn");
@@ -3137,11 +3238,11 @@
       if (sameSelection) {
         pill.textContent = "再點一組日期，就能比價";
       } else if (!sameDays) {
-        pill.textContent = dailyA === dailyB ? "每天花費差不多" : (dailyB < dailyA ? `B 每天便宜 ${fmtTWD(dailyA - dailyB)}` : `A 每天便宜 ${fmtTWD(dailyB - dailyA)}`);
+        pill.textContent = dailyA === dailyB ? "每天花費差不多" : (dailyB < dailyA ? `B 每人每天便宜 ${fmtTWD(dailyA - dailyB)}` : `A 每人每天便宜 ${fmtTWD(dailyB - dailyA)}`);
       } else if (diff > 0) {
-        pill.textContent = `選 B 省下 ${fmtTWD(diff)}`;
+        pill.textContent = `選 B 省下 ${fmtTWD(diff)}（${state.pax} 人）`;
       } else if (diff < 0) {
-        pill.textContent = `A 比較便宜，省 ${fmtTWD(Math.abs(diff))}`;
+        pill.textContent = `A 比較便宜，省 ${fmtTWD(Math.abs(diff))}（${state.pax} 人）`;
       } else {
         pill.textContent = "兩組花費差不多";
       }
@@ -3150,21 +3251,21 @@
     }
 
     async function copyPkShare() {
-      if (!planA) return;
+      if (!planA || pendingBlock()) return;
       const cityA = CITIES[planA.cityId], cityB = CITIES[state.cityId];
-      const rA = evalRange(cityA, planA.startStr, planA.endStr);
-      const rB = evalRange(cityB, state.startStr, state.endStr);
-      const totA = fmtTWD(rA.perPerson * state.pax), totB = fmtTWD(rB.perPerson * state.pax);
+      const rA = evalRange(cityA, planA.startStr, planA.endStr, state.pax);
+      const rB = evalRange(cityB, state.startStr, state.endStr, state.pax);
+      const totA = fmtTWD(rA.total), totB = fmtTWD(rB.total);
       const dailyA = fmtTWD(Math.round(rA.perPerson / rA.dayInfos.length / 100) * 100);
       const dailyB = fmtTWD(Math.round(rB.perPerson / rB.dayInfos.length / 100) * 100);
       const diffTxt = document.getElementById("pkDiffPill").textContent;
       const lines = [
-        `【分享給旅伴一起看】哪組日期比較好？`,
-        `A ${cityA.name}（${fmtMD(planA.startStr)}–${fmtMD(planA.endStr)}，${rA.dayInfos.length}天${rA.nights}夜，${leaveText(planA.startStr, planA.endStr)}）約 ${totA}，每人每天約 ${dailyA}`,
-        `B ${cityB.name}（${fmtMD(state.startStr)}–${fmtMD(state.endStr)}，${rB.dayInfos.length}天${rB.nights}夜，${leaveText(state.startStr, state.endStr)}）約 ${totB}，每人每天約 ${dailyB}`
+        `【分享給旅伴一起看】哪組日期比較好？（${state.pax} 人，住宿 ${roomsFor(state.pax)} 間房）`,
+        `A ${cityA.name}（${fmtMD(planA.startStr)}–${fmtMD(planA.endStr)}，${daysNightsText(rA)}，${leaveText(planA.startStr, planA.endStr)}）約 ${totA}，每人每天約 ${dailyA}`,
+        `B ${cityB.name}（${fmtMD(state.startStr)}–${fmtMD(state.endStr)}，${daysNightsText(rB)}，${leaveText(state.startStr, state.endStr)}）約 ${totB}，每人每天約 ${dailyB}`
       ];
       if (rA.dayInfos.length !== rB.dayInfos.length) lines.push(`天數不同，總價不能直接比，先看每天花多少。`);
-      lines.push(`👉 ${diffTxt}`, `點開看兩組差多少：${window.location.href}`);
+      lines.push(`👉 ${diffTxt}`, `點開看兩組差多少：${shareUrl()}`);
       await shareOrCopy(lines.join("\n"), "複製好了，貼給旅伴一起看吧。", "pkShareMsg");
     }
 
@@ -3178,31 +3279,33 @@
       try {
         const raw = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
         if (!Array.isArray(raw)) return [];
-        return raw.filter(f => f && CITIES[f.cityId]
-          && /^\d{4}-\d{2}-\d{2}$/.test(f.startStr || "") && /^\d{4}-\d{2}-\d{2}$/.test(f.endStr || "")
-          && f.startStr.startsWith("2027-") && f.endStr.startsWith("2027-") && f.endStr >= f.startStr);
+        return raw.filter(f => f && CITIES[f.cityId] && validDateStr(f.startStr) && validDateStr(f.endStr) && f.endStr >= f.startStr)
+          .map(f => ({ ...f, pax: [1, 2, 4].includes(f.pax) ? f.pax : 1 }));
       } catch { return []; }
     }
     function saveFavs(list) {
       try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); return true; }
       catch { showMsg("這個瀏覽器不讓我們存東西，收藏存不起來（無痕模式常常這樣）。", 4000); return false; }
     }
+    function favKey(cityId, startStr, endStr, pax) { return `${cityId}|${startStr}|${endStr}|${pax || 1}`; }
     function addCurrentFav() {
+      if (pendingBlock()) return false;
       const list = loadFavs();
-      const key = `${state.cityId}|${state.startStr}|${state.endStr}`;
-      if (list.some(f => `${f.cityId}|${f.startStr}|${f.endStr}` === key)) {
+      const key = favKey(state.cityId, state.startStr, state.endStr, state.pax);
+      if (list.some(f => favKey(f.cityId, f.startStr, f.endStr, f.pax) === key)) {
         showMsg("這組已經收藏過了。", 2500);
-        return;
+        return "dup";
       }
       if (list.length >= FAV_MAX) {
         showMsg(`最多收藏 ${FAV_MAX} 組，先刪掉用不到的。`, 3500);
-        return;
+        return false;
       }
       list.unshift({ id: `${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, cityId: state.cityId, startStr: state.startStr, endStr: state.endStr, pax: state.pax, savedAt: Date.now() });
-      if (!saveFavs(list)) return;
+      if (!saveFavs(list)) return false;
       renderFavs();
       syncFavButtons();
       showMsg("收藏好了，在下面「我收藏的日期」裡。", 2500);
+      return true;
     }
     function removeFav(id) {
       saveFavs(loadFavs().filter(f => f.id !== id));
@@ -3213,8 +3316,8 @@
     // 首屏引導列：收藏目前窗口 / 鎖定為方案 A 再選一組 PK（接既有邏輯，不另做一套）
     function syncCoverGuide() { syncFavButtons(); }
     function syncFavButtons() {
-      const key = `${state.cityId}|${state.startStr}|${state.endStr}`;
-      const saved = !state.pendingStart && loadFavs().some(f => `${f.cityId}|${f.startStr}|${f.endStr}` === key);
+      const key = favKey(state.cityId, state.startStr, state.endStr, state.pax);
+      const saved = !state.pendingStart && loadFavs().some(f => favKey(f.cityId, f.startStr, f.endStr, f.pax) === key);
       const coverBtn = document.getElementById("coverFavBtn");
       if (coverBtn) {
         coverBtn.textContent = saved ? "✓ 已收藏，去看我的清單" : "＋ 收藏這組日期";
@@ -3227,8 +3330,9 @@
       }
     }
     function favBtnClick() {
-      const key = `${state.cityId}|${state.startStr}|${state.endStr}`;
-      if (loadFavs().some(f => `${f.cityId}|${f.startStr}|${f.endStr}` === key)) {
+      if (pendingBlock()) return;
+      const key = favKey(state.cityId, state.startStr, state.endStr, state.pax);
+      if (loadFavs().some(f => favKey(f.cityId, f.startStr, f.endStr, f.pax) === key)) {
         document.getElementById("sec-fav").scrollIntoView({ behavior: "smooth" });
         return;
       }
@@ -3236,8 +3340,9 @@
       addCurrentFav();
     }
     function coverFav() {
-      const key = `${state.cityId}|${state.startStr}|${state.endStr}`;
-      if (loadFavs().some(f => `${f.cityId}|${f.startStr}|${f.endStr}` === key)) {
+      if (pendingBlock()) return;
+      const key = favKey(state.cityId, state.startStr, state.endStr, state.pax);
+      if (loadFavs().some(f => favKey(f.cityId, f.startStr, f.endStr, f.pax) === key)) {
         document.getElementById("sec-fav").scrollIntoView({ behavior: "smooth" });
         return;
       }
@@ -3277,11 +3382,11 @@
       }
       box.innerHTML = list.map(f => {
         const city = CITIES[f.cityId];
-        const r = evalRange(city, f.startStr, f.endStr);
+        const r = evalRange(city, f.startStr, f.endStr, f.pax || 1);
         const range = f.startStr === f.endStr
-          ? f.startStr.replaceAll("-", "/")
-          : `${fmtMD(f.startStr)}–${fmtMD(f.endStr)}（${r.dayInfos.length}天${r.nights}夜）`;
-        const total = Math.round(r.perPerson * (f.pax || 1) / 100) * 100;
+          ? `${f.startStr.replaceAll("-", "/")}（當日來回）`
+          : `${fmtMD(f.startStr)}–${fmtMD(f.endStr)}（${daysNightsText(r)}）`;
+        const total = r.total;
         const redHit = r.allHits.find(h => h.lvl === "red");
         const note = redHit ? redHit.tag : (r.allHits.length ? r.allHits[0].tag : "沒撞連假");
         return `<div class="fav-item">
@@ -3297,8 +3402,9 @@
     }
 
     function downloadIcs() {
+      if (pendingBlock()) return;
       const city = CITIES[state.cityId];
-      const r = evalRange(city, state.startStr, state.endStr);
+      const r = evalRange(city, state.startStr, state.endStr, state.pax);
       const sDt = parseDate(state.startStr);
       const eDt = parseDate(state.endStr);
       const endExclusive = new Date(eDt.getTime() + 86400000);
@@ -3309,7 +3415,7 @@
       const tomorrow = new Date(Date.now() + 86400000);
       const finalRem = remDt > tomorrow ? remDt : tomorrow;
       const remEnd = new Date(finalRem.getTime() + 86400000);
-      const shareUrl = window.location.href;
+      const sUrl = shareUrl();
       const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
 
       const ics = [
@@ -3322,7 +3428,7 @@
         `DTSTART;VALUE=DATE:${fmtIcsDate(sDt)}`,
         `DTEND;VALUE=DATE:${fmtIcsDate(endExclusive)}`,
         `SUMMARY:${city.name}之旅（FunGo365：${document.getElementById("verdictText").textContent}）`,
-        `DESCRIPTION:機票加住宿大概：${fmtTWD(r.perPerson)}／人\\n這個季節的亮點：${r.mid.bonus}\\n看房價和月曆：${shareUrl}`,
+        `DESCRIPTION:機票加住宿大概：${fmtTWD(r.total)}／${state.pax}人（住宿 ${r.rooms} 間房）\\n這個季節的亮點：${r.mid.bonus}\\n看房價和月曆：${sUrl}`,
         "END:VEVENT",
         "BEGIN:VEVENT",
         `UID:fungo365-remind-${city.id}-${state.startStr}@fungo365.com`,
@@ -3330,7 +3436,7 @@
         `DTSTART;VALUE=DATE:${fmtIcsDate(finalRem)}`,
         `DTEND;VALUE=DATE:${fmtIcsDate(remEnd)}`,
         `SUMMARY:【提醒】可以訂 ${city.name}（${fmtMD(state.startStr)}–${fmtMD(state.endStr)}）的機票和飯店了`,
-        `DESCRIPTION:離出發還有約 90 天，這時候訂通常最便宜。\\n點這裡看房價和機票：${shareUrl}`,
+        `DESCRIPTION:離出發還有約 90 天，這時候訂通常最便宜。\\n點這裡看房價和機票：${sUrl}`,
         "END:VEVENT",
         "END:VCALENDAR"
       ].join("\r\n");
@@ -3338,9 +3444,17 @@
       const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       if (isIOSDevice()) {
-        // iOS Safari 不吃 <a download>：開新分頁顯示行事曆檔，點一下即可加入行事曆。
         const w = window.open(url, "_blank");
-        showMsg(w ? "行事曆檔案在新分頁開好了，點一下就能加進去。" : "瀏覽器擋住了新分頁，請允許彈出視窗後再點一次。", 5000);
+        if (w) showMsg("行事曆檔案在新分頁開好了，點一下就能加進去。", 5000);
+        else {
+          showMsg("新分頁被擋住了，下面有備援。", 5000);
+          showSelectableFallback(sUrl, "行事曆檔案被瀏覽器擋住了。在 LINE 裡先點右上角「⋯」選「以預設瀏覽器開啟」，再點一次「加到行事曆」；或長按複製下面網址，貼到 Safari 開啟後再加。");
+          const a = document.createElement("a");
+          a.href = url; a.download = `FunGo365-${city.id}-${state.startStr}.ics`;
+          a.textContent = "下載行事曆檔案（.ics）";
+          a.style.cssText = "display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;";
+          document.getElementById("fallbackBox").appendChild(a);
+        }
       } else {
         const a = document.createElement("a");
         a.href = url;
@@ -3358,7 +3472,8 @@
       // 進頁第一次不同步網址：避免 GA 加強型評估把歷史變更誤記成多一次 page_view；使用者操作後才同步
       if (urlSyncFirst) { urlSyncFirst = false; return; }
       try {
-        const params = { city: state.cityId, start: state.startStr, end: state.endStr };
+        const params = { city: state.cityId, start: state.startStr, end: state.endStr, pax: String(state.pax) };
+        if (state.pendingStart) params.pending = "1";
         if (planA) {
           params.pkCity = planA.cityId;
           params.pkStart = planA.startStr;
@@ -3384,8 +3499,9 @@
     }
 
     function downloadCardPng() {
+      if (pendingBlock()) return;
       const city = CITIES[state.cityId];
-      const r = evalRange(city, state.startStr, state.endStr);
+      const r = evalRange(city, state.startStr, state.endStr, state.pax);
       const verdict = document.getElementById("verdictText").textContent;
       const holText = document.getElementById("valHoliday").textContent;
       const priceText = document.getElementById("valPrice").textContent;
@@ -3393,8 +3509,8 @@
       const budgetText = document.getElementById("budgetNum").textContent;
       const budgetSub = document.getElementById("budgetSub").textContent;
       const range = state.startStr === state.endStr
-        ? state.startStr.replaceAll("-", "/")
-        : `${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}（${r.dayInfos.length}天${r.nights}夜）`;
+        ? `${state.startStr.replaceAll("-", "/")}（當日來回）`
+        : `${fmtMD(state.startStr)} – ${fmtMD(state.endStr)}（${daysNightsText(r)}）`;
 
       const W = 900, H = 1080;
       const canvas = document.createElement("canvas");
@@ -3513,7 +3629,15 @@
         const url = URL.createObjectURL(blob);
         if (isIOSDevice()) {
           const w = window.open(url, "_blank");
-          showMsg(w ? "圖卡在新分頁開好了，長按圖片就能存下來。" : "瀏覽器擋住了新分頁，請允許彈出視窗後再點一次。", 5000);
+          if (w) showMsg("圖卡在新分頁開好了，長按圖片就能存下來。", 5000);
+          else {
+            showMsg("新分頁被擋住了，圖卡直接放在下面。", 5000);
+            showSelectableFallback(shareUrl(), "圖卡在下面，長按圖片就能存下來。在 LINE 裡存不下來時，點右上角「⋯」選「以預設瀏覽器開啟」再試。");
+            const img = document.createElement("img");
+            img.src = url; img.alt = "旅程圖卡，長按存圖";
+            img.style.cssText = "display:block;width:100%;max-width:420px;height:auto;margin-top:12px;";
+            document.getElementById("fallbackBox").appendChild(img);
+          }
         } else {
           const link = document.createElement("a");
           link.download = fileName;
@@ -3540,15 +3664,17 @@
         catch (e) { if (e && e.name === "AbortError") return; }
       }
       if (await copyTextWithFallback(msg)) note(okMsg);
-      else note("複製失敗，請直接複製網址。");
+      else { note("複製被擋住了，下面可以直接選取。"); showSelectableFallback(msg); }
     }
 
     async function copyShare() {
+      if (pendingBlock()) return;
       const city = CITIES[state.cityId];
       const verdict = document.getElementById("verdictText").textContent;
       const budget = document.getElementById("budgetNum").textContent;
       const range = state.startStr === state.endStr ? fmtMD(state.startStr) : `${fmtMD(state.startStr)}–${fmtMD(state.endStr)}`;
-      const msg = `【FunGo365】${city.name}（${range}，${leaveText(state.startStr, state.endStr)}）\n這段時間：${verdict}\n機票加住宿大概：${budget}\n看月曆：${window.location.href}`;
+      const r = evalRange(city, state.startStr, state.endStr, state.pax);
+      const msg = `【FunGo365】${city.name}（${range}，${daysNightsText(r)}，${leaveText(state.startStr, state.endStr)}，${state.pax} 人）\n這段時間：${verdict}\n機票加住宿大概：${budget}（住宿 ${r.rooms} 間房）\n看月曆：${shareUrl()}`;
       await shareOrCopy(msg, "複製好了，貼給旅伴看吧。");
     }
 
@@ -3644,22 +3770,30 @@
       const q = new URLSearchParams(window.location.search);
       const reqCity = q.get("city") || window.__DEFAULT_CITY__;
       if (reqCity && CITIES[reqCity]) state.cityId = reqCity;
-
-      // Restore PK Plan A from shared URL if present（只接受 2027，否則丟棄）
-      const pkC = q.get("pkCity"), pkS = q.get("pkStart"), pkE = q.get("pkEnd");
-      if (pkC && CITIES[pkC] && pkS && pkE && /^\d{4}-\d{2}-\d{2}$/.test(pkS) && /^\d{4}-\d{2}-\d{2}$/.test(pkE) && pkS.startsWith("2027-") && pkE.startsWith("2027-")) {
-        planA = { cityId: pkC, startStr: pkS, endStr: pkE >= pkS ? pkE : pkS };
+      const qp = Number(q.get("pax"));
+      if ([1, 2, 4].includes(qp)) {
+        state.pax = qp;
+        document.querySelectorAll(".pax-btn").forEach(b => b.classList.toggle("active", b.textContent === `${qp}人`));
       }
-
+      let initMsg = "";
+      // PK 方案 A：日期要真的存在（2/31 這種擋掉並提示），起訖反了自動交換
+      const pkC = q.get("pkCity"), pkS = q.get("pkStart"), pkE = q.get("pkEnd");
+      if (pkC || pkS || pkE) {
+        if (pkC && CITIES[pkC] && validDateStr(pkS) && validDateStr(pkE)) {
+          planA = { cityId: pkC, startStr: pkS <= pkE ? pkS : pkE, endStr: pkS <= pkE ? pkE : pkS };
+        } else initMsg = "分享連結裡比價的日期怪怪的（可能是不存在的日期），先不比價，請重新選一組。";
+      }
       const qs = q.get("start"), qe = q.get("end");
-      const hasRange = qs && qe && /^\d{4}-\d{2}-\d{2}$/.test(qs) && /^\d{4}-\d{2}-\d{2}$/.test(qe) && qs.startsWith("2027-") && qe.startsWith("2027-");
+      const hasRange = validDateStr(qs) && validDateStr(qe);
+      if ((qs || qe) && !hasRange) initMsg = "連結裡的日期怪怪的（可能是不存在的日期，像 2/31），先幫你選一組正常的，請重新挑日期。";
       if (hasRange) {
-        const sDt = parseDate(qs);
+        const s = qs <= qe ? qs : qe, e = qs <= qe ? qe : qs;
         state.year = 2027;
-        state.month = sDt.getMonth();
-        state.pendingStart = null;
-        state.startStr = qs;
-        state.endStr = qe >= qs ? qe : qs;
+        state.month = parseDate(s).getMonth();
+        state.startStr = s;
+        state.endStr = e;
+        state.pendingStart = q.get("pending") === "1" ? s : null;
+        if (state.pendingStart) { state.startStr = s; state.endStr = s; }
         renderAll();
       } else if (typeof window.__DEFAULT_MONTH__ === "number") {
         state.year = window.__DEFAULT_YEAR__ || 2027;
@@ -3668,22 +3802,28 @@
       } else {
         selectBestWeekInMonth();
       }
-      // 連假頁「存進我的清單」帶 save=1 進來：真的存進 localStorage，捲到清單並提示
-      if (hasRange && q.get("save") === "1") {
-        addCurrentFav();
-        syncFavButtons();
-        urlSyncFirst = false;
-        syncUrl();
-        setTimeout(() => {
-          document.getElementById("sec-fav").scrollIntoView({ behavior: "smooth" });
-          showMsg("存好了，就在這裡「我收藏的日期」。", 4500);
-        }, 350);
-      } else if (planA) {
-        // 旅伴開 PK 連結：直接捲到比價區
+      if (q.get("save") === "1") {
+        if (!hasRange || state.pendingStart) {
+          initMsg = "這組日期存不起來（日期怪怪的），請在月曆重新選好再收藏。";
+        } else {
+          const res = addCurrentFav();
+          syncFavButtons();
+          urlSyncFirst = false;
+          syncUrl();
+          if (res === true || res === "dup") {
+            setTimeout(() => {
+              document.getElementById("sec-fav").scrollIntoView({ behavior: "smooth" });
+              showMsg(res === "dup" ? "這組已經在你的清單裡了。" : "存好了，就在這裡「我收藏的日期」。", 4500);
+            }, 350);
+          }
+          // 存失敗時 addCurrentFav 已講原因，這裡不覆寫成成功
+        }
+      } else if (planA && !initMsg) {
         setTimeout(() => {
           const sec = document.getElementById("pkSection");
           if (sec) sec.scrollIntoView({ behavior: "smooth" });
           showMsg("旅伴分享的兩組比價在這裡。", 4000);
         }, 350);
       }
+      if (initMsg) setTimeout(() => showMsg(initMsg, 6000), 100);
     });

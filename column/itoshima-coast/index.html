@@ -141,11 +141,28 @@
       <p style="margin:0 0 20px;"><a class="link" href="/fukuoka-october/">福岡10月怎麼玩</a> · <a class="link" href="/fukuoka-may/">福岡5月怎麼玩</a> · <a class="link" href="/fukuoka-august/">福岡8月怎麼玩</a> · <a class="link" href="/fukuoka/">福岡全年怎麼挑</a></p>
       <p style="margin:0 0 20px;"><a href="/fukuoka-october/" class="cta-btn">打開福岡10月怎麼玩看看 →</a></p>
     </section>
+    <section class="sec" aria-label="分享這篇">
+      <button type="button" class="cta-btn" onclick="shareColumn()">分享給旅伴 →</button>
+      <span id="colShareMsg" style="font-size:0.9rem;margin-left:12px;" aria-live="polite"></span>
+      <div id="colShareFallback"></div>
+      <script>
+      async function shareColumn() {
+        var msg = document.title + "
+" + location.href;
+        var note = function (s) { document.getElementById("colShareMsg").textContent = s; };
+        if (navigator.share) { try { await navigator.share({ title: document.title, text: msg, url: location.href }); note("分享好了。"); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+        try { await navigator.clipboard.writeText(msg); note("複製好了，貼給旅伴看吧。"); return; } catch (e) {}
+        note("複製被擋住了，長按下面文字複製。在 LINE 裡點右上角「⋯」選「以預設瀏覽器開啟」再試。");
+        document.getElementById("colShareFallback").innerHTML = '<textarea readonly rows="3" style="width:100%;font-size:16px;padding:10px;box-sizing:border-box;margin-top:10px;">' + msg + "</textarea>";
+      }
+      </script>
+    </section>
+    
     <section class="sec" aria-label="出發前先比價">
       <h2>去福岡之前，先比價看看</h2>
       <div class="aff-list">
-        <a href="https://www.aviasales.com/search/TPE0310FUK07102?marker=817861.Zz430d1fef5dd044f3b6835f8-817861" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_flight',{city:'fukuoka',placement:'column'})">Aviasales 台北→福岡機票比價（10/3–10/7，2 人）→</a>
-        <a href="https://afftck.site/track/clicks/8682/c627c2bc9b0727d9fc83ec23d62e9e44256645c863b2a0f90f66ba0771401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.agoda.com%252Fzh-tw%252Fcity%252Ffukuoka-jp.html%253FcheckIn%253D2027-10-03%2526los%253D4%2526adults%253D2%2526rooms%253D1" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_agoda',{city:'fukuoka',placement:'column'})">Agoda 福岡訂房比價（10/3 入住） →</a>
+        <a href="https://www.aviasales.com/search/TPE1610FUK20102?marker=817861.Zz430d1fef5dd044f3b6835f8-817861" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_flight',{city:'fukuoka',placement:'column'})">Aviasales 台北→福岡機票比價（10/16–10/20，2 人）→</a>
+        <a href="https://afftck.site/track/clicks/8682/c627c2bc9b0727d9fc83ec23d62e9e44256645c863b2a0f90f66ba0771401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.agoda.com%252Fzh-tw%252Fcity%252Ffukuoka-jp.html%253FcheckIn%253D2027-10-16%2526los%253D4%2526adults%253D2%2526rooms%253D1" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_agoda',{city:'fukuoka',placement:'column'})">Agoda 福岡訂房比價（10/16 入住） →</a>
         <a href="https://tp.media/r?campaign_id=137&marker=817861&p=4110&trs=612675&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fsearch%2Fresult%2F%3Fquery%3D%25E7%25A6%258F%25E5%25B2%25A1%2520%25E9%2596%2580%25E7%25A5%25A8%2520%25E9%25AB%2594%25E9%25A9%2597" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'fukuoka',placement:'column_act'})">Klook 福岡門票體驗 →</a>
         <a href="https://tp.media/r?campaign_id=137&marker=817861&p=4110&trs=612675&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fsearch%2Fresult%2F%3Fquery%3D%25E7%25A6%258F%25E5%25B2%25A1%2520%25E4%25B8%2580%25E6%2597%25A5%25E9%2581%258A" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'fukuoka',placement:'column_tour'})">Klook 福岡一日遊 →</a>
         <a href="https://affclkr.online/track/clicks/2652/c627c2bc9b0727d9ff8bec23d62e9e44256645c863b2a0f90566b70771401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.kkday.com%252Fzh-tw%252Fdestination%252Fjp-fukuoka" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_kkday',{city:'fukuoka',placement:'column'})">KKday 福岡門票與體驗 →</a>

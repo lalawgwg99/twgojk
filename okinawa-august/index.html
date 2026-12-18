@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
 
   <link rel="preload" as="image" href="/assets/cities/okinawa-1200.webp" imagesrcset="/assets/cities/okinawa-640.webp 640w, /assets/cities/okinawa-1200.webp 1200w" imagesizes="100vw" fetchpriority="high" />
-  <link rel="stylesheet" href="/assets/app.68e92c04.css" />
+  <link rel="stylesheet" href="/assets/app.17e4d0b5.css" />
   <!-- Travelpayouts Drive 追蹤碼（Project 612675） -->
   <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
     (function () {
@@ -62,7 +62,7 @@
       <div class="cover-stats">
         <div><div class="cover-stat-n" id="coverStatPrice">2×</div><div class="cover-stat-l">住宿倍率</div></div>
         <div><div class="cover-stat-n" id="coverStatRain">36%</div><div class="cover-stat-l">下雨機率</div></div>
-        <div><div class="cover-stat-n" id="coverStatDays">5天</div><div class="cover-stat-l">建議天數</div></div>
+        <div><div class="cover-stat-n" id="coverStatDays">5天</div><div class="cover-stat-l">已選天數</div></div>
       </div>
       <p style="margin:12px 0 0;font-size:14px;line-height:1.7;color:var(--ink-48);">倍率怎麼看：1.0 是平常的價錢，1.1 就是貴約一成，2.0 就是貴一倍。</p>
       <div class="cover-guide">
@@ -109,8 +109,8 @@
             <span id="monthEn" class="cal-month-en">April</span>
           </div>
           <div class="nav-group">
-            <button type="button" class="nav-btn" aria-label="上個月" onclick="shiftMonth(-1)">←</button>
-            <button type="button" class="nav-btn" aria-label="下個月" onclick="shiftMonth(1)">→</button>
+            <button type="button" class="nav-btn" id="navPrev" aria-label="上個月" onclick="shiftMonth(-1)">←</button>
+            <button type="button" class="nav-btn" id="navNext" aria-label="下個月" onclick="shiftMonth(1)">→</button>
           </div>
         </div>
 
@@ -119,7 +119,7 @@
         <div class="legend">
           <div class="legend-items">
             <span class="lg"><span class="dot dot-g"></span>最划算</span>
-            <span class="lg"><span class="dot dot-y"></span>價格普通</span>
+            <span class="lg"><span class="dot dot-y"></span>貴一點／要留意</span>
             <span class="lg"><span class="dot dot-r"></span>人多又貴</span>
           </div>
           <button type="button" class="best-jump-btn" onclick="selectBestWeekInMonth()">選取本月最佳 5 日</button>
@@ -307,7 +307,7 @@
     <section class="compare-section" id="sec-compare" aria-label="同樣的日期，8 個城市比一比">
       <div class="compare-head">
         <h2 id="compareTitle" class="compare-title">同樣的日期，8 個城市比一比</h2>
-        <span class="compare-sub">點城市就換過去看</span>
+        <span class="compare-sub">依總價排序，便宜在前；點城市就換過去看</span>
       </div>
       <div class="compare-grid" id="compareGrid"></div>
     </section>
@@ -320,7 +320,7 @@
       </div>
       <p style="color:rgba(26,26,24,0.72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷：這個時間去，划不划算。</p>
       <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/japan-korea-off-season/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">2027 日本／韓國淡季總表：哪幾個月住宿倍率最低、又避開台灣連假</a><div style="font-size:0.88rem;color:rgba(26,26,24,0.62);margin-top:2px;">感覺型 · 讀完約 888 字</div></div>
-      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/golden-week-after/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">2027 黃金週後便宜窗口：5/6 後 8 城住宿倍率對照，東京從 2.9 倍掉回 1.3 倍</a><div style="font-size:0.88rem;color:rgba(26,26,24,0.62);margin-top:2px;">感覺型 · 讀完約 880 字</div></div>
+      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/golden-week-after/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">2027 黃金週後便宜窗口：5/6 後 8 城住宿倍率對照，東京從 2.8 倍掉回 1.3 倍</a><div style="font-size:0.88rem;color:rgba(26,26,24,0.62);margin-top:2px;">感覺型 · 讀完約 932 字</div></div>
       <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/hokkaido-november/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">北海道 11 月住宿 1.1 倍、白燈樹節剛亮，週末快閃划算嗎？</a><div style="font-size:0.88rem;color:rgba(26,26,24,0.62);margin-top:2px;">感覺型 · 讀完約 371 字</div></div>
     </section>
     <!-- COLUMN_TEASER_END -->
@@ -363,7 +363,7 @@
   <button type="button" id="stickyBar" class="sticky-bar" onclick="document.getElementById('sec-result').scrollIntoView({behavior:'smooth'})">看結果 ↓</button>
 
   <script>window.__DEFAULT_CITY__="okinawa";window.__DEFAULT_YEAR__=2027;window.__DEFAULT_MONTH__=7;</script>
-  <script src="/assets/app.eb4ab289.js" defer></script>
+  <script src="/assets/app.f51dda86.js" defer></script>
 
   
   <article class="wrap" style="padding:0 22px 56px;font-size:0.84rem;color:rgba(26,26,24,0.72);line-height:1.85;">

@@ -1067,3 +1067,23 @@
     @media (max-width: 640px) { .cover-kicker { font-size: 13px; letter-spacing: 0.14em; } }
     html { scroll-padding-bottom: 96px; }
     section, button, a { scroll-margin-bottom: 96px; }
+
+    /* 第二輪實測修復：320px 不溢出＋觸控至少 44px */
+    .cal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .day-cell { min-width: 0; }
+    .dow-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .footer a, .cta-disc a, .cover-nav a { display: inline-flex; align-items: center; min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
+    .city-grid-item span { display: flex; align-items: center; min-height: 44px; }
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .cmp-meta { font-size: 0.82rem; line-height: 1.6; }
+    @media (max-width: 360px) {
+      .cal-grid { gap: 3px; }
+      .day-cell { padding: 6px 1px; min-height: 54px; }
+      .day-tag { font-size: 0.62rem; letter-spacing: 0; }
+      .cover-stats { gap: 16px; flex-wrap: wrap; }
+      .cover-title { font-size: 42px; }
+    }
+
+    .cover-seal[data-level="green"] { background: #1D5233; }
+    .cover-seal[data-level="yellow"] { background: #7D5410; }
+    .cover-seal[data-level="red"] { background: #9E382A; }
