@@ -184,7 +184,7 @@ function siteTopNav(activeKey) {
 }
 
 // 全站子頁頁尾聯絡列（單一來源：聯絡信箱＋關於／隱私連結）
-const FOOTER_CONTACT = `<div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">聯絡信箱</a> · <a class="link" href="/about/">關於 FunGo365</a> · <a class="link" href="/privacy/">隱私政策</a></div>`;
+const FOOTER_CONTACT = `<div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">聯絡信箱</a> · <a class="link" href="/about/">關於 FunGo365</a> · <a class="link" href="/methodology/">倍率怎麼算</a> · <a class="link" href="/privacy/">隱私政策</a></div>`;
 
 function detectCityFromLinks(links) {
   for (const p of (links || [])) {
@@ -234,7 +234,7 @@ function affiliateTextStrip(cityId, placement, flight = null) {
       <div class="aff-list">
         ${linksHtml}
       </div>
-      <p class="aff-disc">先說清楚：上面有些是分潤連結。你點了${isKR ? "買票或訂房" : "買票或租車"}，我們可能拿到一點佣金，你的價錢不會變貴。金額是估算，<a href="/about/" style="color:inherit;text-underline-offset:3px;">估算依據</a>在這裡。</p>
+      <p class="aff-disc">先說清楚：上面有些是分潤連結。你點了${isKR ? "買票或訂房" : "買票或租車"}，我們可能拿到一點佣金，你的價錢不會變貴。金額是估算，<a href="/methodology/" style="color:inherit;text-underline-offset:3px;">估算依據</a>在這裡。</p>
     </section>`;
 }
 
@@ -843,7 +843,8 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     .hero { padding:12px 0 32px; border-bottom:1px solid var(--ink-14); }
     .eyebrow { font-family:'DM Mono',monospace; font-size:0.72rem; letter-spacing:0.18em; color:var(--ink-48); margin-bottom:8px; }
     h1 { font-family:'Noto Serif TC',serif; font-size:clamp(1.65rem,4vw,2.2rem); margin:0 0 12px; line-height:1.35; letter-spacing:0.04em; }
-    .hero-sub { color:var(--ink-72); font-size:0.94rem; margin:0 0 22px; max-width:680px; }
+    .hero-sub { color:var(--ink-72); font-size:0.94rem; margin:0 0 14px; max-width:680px; }
+    .hero-answer { font-size:1rem; line-height:1.75; margin:0 0 22px; max-width:720px; }
     .city-hero { margin:0 0 22px; }
     .city-hero img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:50% 42%; border-radius:6px; }
     .focus-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 32px; margin-bottom:22px; }
@@ -903,6 +904,7 @@ ${TOP_NAV_CSS}
       <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · ${city.en} · ${TARGET_YEAR} ANNUAL INDEX</div>
       <h1>${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 個月怎麼挑</h1>
       <p class="hero-sub">我們把${city.name}全年的房價、天氣和當地連假都整理好了。房價倍率就是跟平常比：平季（不旺不淡的平常時候）當 1.0，1.1 就是貴約一成。看完這頁，就知道幾月去最划算。</p>
+      <p class="hero-answer"><strong>先講結論：</strong>2027 年${city.name}最便宜是 ${best3[0].mNum} 月，住宿整月平均約平常價錢的 ${best3[0].basePrice.toFixed(1)} 倍（氣溫 ${best3[0].low}–${best3[0].high}°C、下雨機率 ${best3[0].rainPct}%）；最貴是 ${peak2[0].mNum} 月，約 ${peak2[0].basePrice.toFixed(1)} 倍。倍率是模型試算、不是即時報價，算法看<a class="link" href="/methodology/">倍率怎麼算</a>。</p>
       <figure class="city-hero"><img src="/assets/city-${cityId}.webp" alt="${city.name}城市插畫" width="1200" height="1591" loading="eager" fetchpriority="high" /></figure>
       <div class="focus-row">
         <div class="focus-num">${minPrice.toFixed(1)}x</div>
@@ -1206,6 +1208,10 @@ ${TOP_NAV_CSS}
     .col-main strong { display:block; font-size:1.05rem; line-height:1.5; margin-bottom:4px; }
     .col-main .col-sum { display:block; font-size:0.88rem; color:var(--ink-72); line-height:1.7; }
     .col-tag { font-size:0.76rem; color:var(--ink-48); margin-top:6px; display:block; }
+    .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
+    .faq-item:last-child { border-bottom:none; }
+    .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
+    .faq-a { margin:0; font-size:0.92rem; color:var(--ink-72); }
     .prevnext { display:flex; flex-wrap:wrap; gap:8px 32px; padding:20px 0; }
     .prevnext .link { white-space:normal; line-height:1.7; }
     .footer { padding:28px 0 44px; font-size:0.78rem; color:var(--ink-48); line-height:1.9; }
@@ -1248,7 +1254,48 @@ function columnChart(slug) {
   return "";
 }
 
+
+// 專欄 FAQ：每篇用該篇情境日期（COLUMN_CONTEXT）即時算真數字，
+// 可見問答與 FAQPage schema 同一份來源，不手寫數字、不會對不上。
+function columnFaq(a) {
+  const ctx = COLUMN_CONTEXT[a.slug];
+  if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
+  const city = CITIES[ctx[0]];
+  const [start, end] = [ctx[1], ctx[2]];
+  const r = evalRange(city, start, end, 2);
+  const mIdx = parseInt(start.slice(5, 7), 10) - 1;
+  const [low, high, rainPct, basePrice] = city.m[mIdx];
+  const localHits = r.allHits.filter(h => h.country !== "TW");
+  const twHits = r.allHits.filter(h => h.country === "TW");
+  const span = `${fmtMD(start)}–${fmtMD(end)}`;
+  // 替代日：同天數、前後移 1–14 天，挑住宿平均倍率最低的一段（還在 2027 年內）
+  const len = r.dayInfos.length;
+  let alt = null;
+  for (let shift = -14; shift <= 14; shift++) {
+    if (!shift) continue;
+    const s = new Date(start + "T00:00:00"); s.setDate(s.getDate() + shift);
+    const e = new Date(s); e.setDate(e.getDate() + len - 1);
+    if (s.getFullYear() !== TARGET_YEAR || e.getFullYear() !== TARGET_YEAR) continue;
+    const ar = evalRange(city, fmtDate(s), fmtDate(e), 2);
+    if (!alt || ar.avgPrice < alt.r.avgPrice) alt = { s: fmtDate(s), e: fmtDate(e), r: ar };
+  }
+  const altSay = alt && alt.r.avgPrice < r.avgPrice
+    ? `想更便宜，同樣 ${len} 天改 ${fmtMD(alt.s)}–${fmtMD(alt.e)}，住宿平均倍率降到 ${alt.r.avgPrice.toFixed(1)} 倍，${leaveText(alt.s, alt.e)}。`
+    : `前後兩週內同樣 ${len} 天的區間，沒有比這段更便宜的。`;
+  return [
+    [`2027 年 ${span} 去${city.name}，住宿貴不貴？`,
+     `這段 ${len} 天${r.nights}夜，住宿平均約平常價錢的 ${r.avgPrice.toFixed(1)} 倍，${priceWord(r.avgPrice)}。${city.name}${mIdx + 1}月整月平均是 ${basePrice.toFixed(1)} 倍，氣溫約 ${low}–${high}°C，下雨機率 ${rainPct}%。倍率是模型試算，不是即時報價，算法在「倍率怎麼算」那頁。`],
+    [`這段會撞上連假嗎？`,
+     localHits.length
+       ? `會，撞上當地${localHits.map(h => h.name).join("、")}，人會比較多，房價也已經把這段加進倍率裡了。${twHits.length ? `台灣這段也放假（${twHits.map(h => h.name).join("、")}），機票會再貴一點。` : "台灣這段沒放連假。"}`
+       : `不會撞上當地連假。${twHits.length ? `但台灣這段放假（${twHits.map(h => h.name).join("、")}），機票會貴一點；台灣放假不會讓海外飯店漲價，房價倍率不受影響。` : "台灣這段也沒放連假，機票和房價都沒有連假加成。"}`],
+    [`這段要請幾天假？有更便宜的替代日嗎？`,
+     `${span} ${leaveText(start, end)}。${altSay}`]
+  ];
+}
+
 let columnCount = 0;
+let columnListForLlms = [];
 try {
   const columnSrcDir = new URL("./content/column/", import.meta.url);
   const mdFiles = fs.readdirSync(columnSrcDir).filter(f => f.endsWith(".md")).sort();
@@ -1272,6 +1319,7 @@ try {
     return { ...a, slug, num: String(i + 1).padStart(2, "0"), summary, wordCount: a.bodyParas.join("").replace(/\s/g, "").length, coverCity: columnCoverCity(slug), publishDate: columnPublishDate(slug), url: `${SITE_URL}/column/${slug}/` };
   });
 
+  columnListForLlms = articles.map(a => ({ title: a.title, url: a.url }));
   // --- /column/<slug>/ single article pages ---
   articles.forEach((a, idx) => {
     const prev = articles[idx - 1] || null;
@@ -1279,8 +1327,8 @@ try {
     const articleJson = {
       "@context": "https://schema.org", "@type": "Article",
       "headline": a.title, "description": a.summary,
-      "author": { "@type": "Organization", "name": "FunGo365", "url": SITE_URL },
-      "publisher": { "@type": "Organization", "name": "FunGo365", "url": SITE_URL, "logo": { "@type": "ImageObject", "url": `${SITE_URL}/icon-512.png` } },
+      "author": { "@type": "Organization", "@id": `${SITE_URL}/#organization`, "name": "FunGo365", "url": SITE_URL },
+      "publisher": { "@type": "Organization", "@id": `${SITE_URL}/#organization`, "name": "FunGo365", "url": SITE_URL, "logo": { "@type": "ImageObject", "url": `${SITE_URL}/icon-512.png` } },
       "datePublished": a.publishDate, "dateModified": a.publishDate,
       "mainEntityOfPage": a.url, "inLanguage": "zh-Hant-TW", "image": `${SITE_URL}/assets/og-${a.coverCity}.jpg`
     };
@@ -1292,7 +1340,13 @@ try {
         { "@type": "ListItem", "position": 3, "name": a.title, "item": a.url }
       ]
     };
-    const schema = `<script type="application/ld+json">${JSON.stringify(articleJson)}</script>\n  <script type="application/ld+json">${JSON.stringify(crumbJson)}</script>`;
+    const faqPairs = columnFaq(a);
+    if (faqPairs.length !== 3) throw new Error(`COLUMN_FAQ_COUNT: ${a.slug} ${faqPairs.length}`);
+    const faqJson = {
+      "@context": "https://schema.org", "@type": "FAQPage",
+      "mainEntity": faqPairs.map(([q, ans]) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": ans } }))
+    };
+    const schema = `<script type="application/ld+json">${JSON.stringify(articleJson)}</script>\n  <script type="application/ld+json">${JSON.stringify(crumbJson)}</script>\n  <script type="application/ld+json">${JSON.stringify(faqJson)}</script>`;
     const pageTitle = `${a.title}｜FunGo365 旅人專欄`;
     const note = COLUMN_EDITOR_NOTES[a.slug] ? `<p style="font-size:0.82rem;color:var(--ink-48);margin:0 0 16px;">${escHtml(COLUMN_EDITOR_NOTES[a.slug])}</p>` : "";
     const html = columnHead(pageTitle, a.summary, a.url, schema, `${SITE_URL}/assets/og-${a.coverCity}.jpg`) + `
@@ -1323,6 +1377,11 @@ try {
       ${columnChart(a.slug)}
       ${renderDataCard(a.dataRows)}
       <p style="font-size:0.78rem;color:var(--ink-48);margin:16px 0 0;">這些數字是我們月曆自己算的，不是官方報價。花什麼時候開、店幾點開，還是以官方公告為準。</p>
+    </section>
+    <section class="sec" aria-label="常見問題">
+      <h2>大家最常問的</h2>
+      ${faqPairs.map(([q, ans]) => `<div class="faq-item"><p class="faq-q">${escHtml(q)}</p><p class="faq-a">${escHtml(ans)}</p></div>`).join("\n      ")}
+      <p style="font-size:0.88rem;color:var(--ink-72);margin:14px 0 0;">倍率怎麼來的，看<a class="link" href="/methodology/">倍率怎麼算</a>。</p>
     </section>
     <section class="sec" aria-label="相關月曆">
       <h2>想去的話，先看月曆</h2>
@@ -1378,7 +1437,14 @@ try {
       { "@type": "ListItem", "position": 2, "name": "旅人專欄", "item": colIndexUrl }
     ]
   };
-  const colSchema = `<script type="application/ld+json">${JSON.stringify(colCrumb)}</script>`;
+  const colListJson = {
+    "@context": "https://schema.org", "@type": "CollectionPage",
+    "name": "旅人專欄｜FunGo365", "url": colIndexUrl, "inLanguage": "zh-Hant-TW",
+    "isPartOf": { "@type": "WebSite", "@id": `${SITE_URL}/#website`, "name": "FunGo365", "url": SITE_URL },
+    "mainEntity": { "@type": "ItemList", "numberOfItems": articles.length,
+      "itemListElement": articles.map((a, i) => ({ "@type": "ListItem", "position": i + 1, "name": a.title, "url": a.url })) }
+  };
+  const colSchema = `<script type="application/ld+json">${JSON.stringify(colListJson)}</script>\n  <script type="application/ld+json">${JSON.stringify(colCrumb)}</script>`;
   const colHtml = columnHead("旅人專欄｜FunGo365", "FunGo365 日韓旅人專欄共 32 篇，涵蓋東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山 2027 年淡旺季、連假避雷與實算房價倍率，幫你判斷哪幾天去最划算。", colIndexUrl, colSchema) + `
 <body>
   <a class="skip-link" href="#main">跳到主要內容</a>
@@ -2008,7 +2074,8 @@ const STATIC_PAGES = [
         "倍率就是跟平常比，房價貴多少。平季是不旺不淡的平常時候，價錢當 1.0；1.1 貴約一成，2.0 就是兩倍。碰上當地連假、櫻花季、滑雪季，我們就把倍率往上調。它是拿來比「哪段時間去比較不痛」的，不是旅行社報價，也不是你現在打開訂房網站看到的即時價錢。",
         "機票加住宿的預算也一樣，是抓個大概，讓你先編預算、比方案。真的要訂之前，價錢以平台當下顯示的為準——看到比我們估的便宜，就下手，不用等。",
         "算法講清楚：每個城市先定一個平常價錢。機票平常價錢：東京 11,500、大阪 10,500、京都 10,500、福岡 9,500、北海道 14,500、沖繩 7,200、首爾 8,500、釜山 7,500（來回、每人）。住宿平常價錢（一間房一晚）：東京 2,400、大阪 2,100、京都 2,300、福岡 1,900、北海道 2,400、沖繩 2,000、首爾 1,800、釜山 1,600。",
-        "住宿總價＝一晚平常價錢 × 這段住的每一晚的平均倍率 × 住幾晚 × 幾間房。2 人住 1 房、4 人住 2 房；退房那天沒住，不算進去；只去一天當日來回，住宿就是 0 元。機票每人一張，撞上台灣連假會貴一點；台灣放假不會讓海外飯店漲價，所以房價倍率只看當地連假和季節。"
+        "住宿總價＝一晚平常價錢 × 這段住的每一晚的平均倍率 × 住幾晚 × 幾間房。2 人住 1 房、4 人住 2 房；退房那天沒住，不算進去；只去一天當日來回，住宿就是 0 元。機票每人一張，撞上台灣連假會貴一點；台灣放假不會讓海外飯店漲價，所以房價倍率只看當地連假和季節。",
+        "完整定義、每天倍率怎麼加、請假怎麼算，寫在<a class=\"link\" href=\"/methodology/\">倍率怎麼算</a>那頁，數字跟月曆用的是同一套。"
       ]],
       ["專欄怎麼寫", [
         "旅人專欄用旅人的眼睛寫日韓：吃到的、看到的、踩過的雷，每篇都附上月曆數字，幫你判斷那個時間去划不划算。",
@@ -2017,6 +2084,50 @@ const STATIC_PAGES = [
       ["聯絡我們", [
         "有問題、發現數據怪怪的、想許願新城市，寫信到 <a class=\"link\" href=\"mailto:mumu9988@muse.ai\">mumu9988@muse.ai</a>，我們看到會回。"
       ]]
+    ]
+  },
+  {
+    slug: "methodology",
+    title: "住宿倍率怎麼算｜FunGo365 方法與限制",
+    desc: "FunGo365 住宿倍率的定義：1.00 是平常價錢。每天倍率、區間平均、機票與住宿估算、房數模型（2 人 1 房、4 人 2 房）、退房日不計、請假算法、資料來源與限制，一頁講清。",
+    eyebrow: "FUNGO365 · METHODOLOGY",
+    h1: "住宿倍率怎麼算",
+    sections: [
+      ["先講結論", [
+        "住宿倍率就是跟平常比，房價貴多少。1.00 是平常價錢（不旺不淡的平季），1.10 貴約一成，1.40 貴四成，2.00 就是兩倍，0.90 是比平常便宜約一成。",
+        "它是模型試算，用來比「哪段時間去比較不痛」，不是即時報價，也不是旅行社或訂房網站現在的售價。真的要訂，以平台當下顯示的價錢為準。"
+      ]],
+      ["每天的倍率怎麼來", [
+        "每個城市、每個月先有一個整月平均倍率（例如某城 1 月 0.9、櫻花季的月份 1.8）。這是我們依季節旺淡、當地活動與歷年房價走勢整理的估計值，不是官方統計，也不是即時抓訂房網站的價錢。",
+        "再看你選的那一天：週五、週六入住加 0.2（週末本來就比較貴）；撞上當地連假或大型活動，再依強度往上加；一天的倍率最高算到 3.4。台灣放假不會讓海外飯店漲價，所以台灣連假不進房價倍率，只影響機票估算。",
+        "你選一段日期時，站上顯示的是「住的那幾晚」的平均倍率：退房那天沒住，不算進去。只去一天當日來回，住宿算 0 元。"
+      ]],
+      ["機票加住宿怎麼估", [
+        `每個城市先定平常價錢。機票（台北出發來回、每人）：${Object.values(CITIES).map(c => `${c.name} ${c.baseFlight.toLocaleString("en-US")}`).join("、")} 元。住宿（一間房一晚）：${Object.values(CITIES).map(c => `${c.name} ${c.baseNight.toLocaleString("en-US")}`).join("、")} 元。`,
+        "住宿估算＝一晚平常價錢 × 這段平均倍率 × 住幾晚 × 幾間房，四捨五入到百元。房數照人數算：2 人 1 房、4 人 2 房（1 人也是 1 房）。",
+        "機票估算＝平常價錢 ×（1＋（平均倍率−1）×0.45），撞上台灣連假再加 0.35，最高算到平常價錢的 2.2 倍，四捨五入到百元。白話講：當地越旺、台灣又放假，機票越貴，但不會跟房價一樣翻倍。"
+      ]],
+      ["請假怎麼算", [
+        "請假天數＝你選的日期裡，週一到週五、又不是台灣國定假日的天數。週六日和台灣假日（元旦、春節、228、清明、勞動節、端午、中秋、雙十、行憲紀念日等，照 2027 年台灣官方行事曆）不用請假。",
+        "這是一般上班族的算法。你的公司排班、補班或特休規則不同，請假天數會不一樣，以你公司的規定為準。"
+      ]],
+      ["資料來源", [
+        "台灣、日本、韓國 2027 年連假與國定假日，照三地官方行事曆核對；日本黃金週、韓國秋夕這類大型連假另外標出強度。",
+        "各城市每月氣溫與下雨機率是季節常態的整理值（大概這個月通常多冷、多常下雨），不是天氣預報，出發前請再看即時預報。",
+        "每月倍率與平常價錢是我們的模型估計，會隨季節與活動調整；調整時月曆、專欄與這頁用同一套數字，不會各說各話。"
+      ]],
+      ["限制，先說清楚", [
+        "倍率比的是「時間」，不是「飯店」。同一段日期，便宜旅館和五星飯店價差很大，倍率只告訴你這段時間整體貴不貴。",
+        "熱門活動（演唱會、展覽、球賽）可能讓某幾天突然變貴，模型不一定抓得到；訂房前看到價錢跟估算差很多，以平台價錢為準。",
+        "目前只做 2027 年、8 個城市（東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山），機票以台北出發估算。其他年份、城市與出發地不在範圍內。",
+        "站上有分潤連結（訂房、機票、門票、eSIM），你點了購買我們可能拿到佣金，你的價錢不會變貴；分潤不影響倍率和排序。"
+      ]]
+    ],
+    faq: [
+      ["住宿倍率 1.00 是什麼意思？", "1.00 是平常價錢，也就是不旺不淡的平季房價。1.10 是貴約一成，2.00 是兩倍，0.90 是便宜約一成。"],
+      ["倍率是即時房價嗎？", "不是。它是模型試算，用來比較哪段時間去比較便宜。真的訂房時，以訂房平台當下顯示的價錢為準。"],
+      ["為什麼退房那天不算倍率？", "因為退房那天沒有住。站上平均的是你實際住的那幾晚；只去一天當日來回，住宿估算就是 0 元。"],
+      ["2 個人和 4 個人，住宿怎麼算？", "照房間算：2 人 1 房、4 人 2 房。住宿估算＝一晚平常價錢 × 平均倍率 × 晚數 × 房數。"]
     ]
   },
   {
@@ -2049,8 +2160,13 @@ for (const p of STATIC_PAGES) {
   const pageSchema = `<script type="application/ld+json">${JSON.stringify({
     "@context": "https://schema.org", "@type": "WebPage",
     "name": p.title, "description": p.desc, "url": pageUrl, "inLanguage": "zh-Hant-TW",
-    "isPartOf": { "@type": "WebSite", "name": "FunGo365", "url": SITE_URL }
-  })}</script>
+    "isPartOf": { "@type": "WebSite", "@id": `${SITE_URL}/#website`, "name": "FunGo365", "url": SITE_URL },
+    "publisher": { "@type": "Organization", "@id": `${SITE_URL}/#organization`, "name": "FunGo365", "url": SITE_URL }
+  })}</script>${p.faq ? `
+  <script type="application/ld+json">${JSON.stringify({
+    "@context": "https://schema.org", "@type": "FAQPage",
+    "mainEntity": p.faq.map(([q, ans]) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": ans } }))
+  })}</script>` : ""}
   <script type="application/ld+json">${JSON.stringify({
     "@context": "https://schema.org", "@type": "BreadcrumbList",
     "itemListElement": [
@@ -2076,6 +2192,10 @@ for (const p of STATIC_PAGES) {
         <h2>${h}</h2>
         ${paras.map(t => `<p style="margin:0 0 16px;">${t}</p>`).join("\n        ")}
       </section>`).join("\n      ")}
+      ${p.faq ? `<section class="sec" aria-label="常見問題">
+        <h2>大家最常問的</h2>
+        ${p.faq.map(([q, ans]) => `<div class="faq-item"><p class="faq-q">${q}</p><p class="faq-a">${ans}</p></div>`).join("\n        ")}
+      </section>` : ""}
     </article>
     </main>
     <footer class="footer">
@@ -2116,4 +2236,34 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `;
 fs.writeFileSync(path.resolve("robots.txt"), robots, "utf8");
 
-console.log(`PSEO_BUILD_OK: generated ${hubCount} city hubs + ${count} city-month pages + /2027-holidays/ + ${columnCount} column articles + ${holPageCount} holiday x city pages + /about/ + /privacy/, sitemap.xml (${urls.length} URLs), robots.txt`);
+
+// llms.txt：給 AI 搜尋/摘要工具的站點說明，誠實寫範圍與限制，不誇大。
+const llmsTxt = `# FunGo365｜日韓旅期指數
+
+> 幫台灣旅客挑 2027 年去日本、韓國的好日子：8 個城市（東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山）× 12 個月月曆，標出台灣與當地連假、住宿倍率（1.00 = 平常價錢）、氣溫、下雨機率與機票加住宿估算。
+
+重要限制：住宿倍率與金額是模型試算，用來比較哪段時間去比較便宜，不是即時報價；實際訂房與機票價格以平台當下顯示為準。範圍只涵蓋 2027 年與上述 8 個城市，機票以台北出發估算。
+
+## 方法與定義
+- [住宿倍率怎麼算](${SITE_URL}/methodology/): 倍率定義（1.00 = 平常價錢）、每天倍率算法、房數模型（2 人 1 房、4 人 2 房）、退房日不計、請假算法、資料來源與限制
+- [關於 FunGo365](${SITE_URL}/about/): 這站做什麼、預算怎麼估
+- [隱私政策](${SITE_URL}/privacy/): 流量統計與分潤連結說明
+
+## 主要頁面
+- [首頁：挑日期](${SITE_URL}/): 選城市與日期，看倍率、連假、請假天數與估算總價，可比較兩組日期
+- [2027 台日韓連假總表](${SITE_URL}/2027-holidays/): 台灣、日本、韓國 2027 年連假對照
+- [旅人專欄](${SITE_URL}/column/): ${columnListForLlms.length} 篇日韓旅行專欄，每篇附月曆數字
+${Object.entries(CITIES).map(([id, c]) => `- [2027 ${c.name}幾月去最便宜](${SITE_URL}/${id}/): ${c.name}全年 12 個月倍率、氣溫、下雨機率與連假總表`).join("\n")}
+
+## 城市 × 月份頁
+每座城市 12 個月各一頁，網址格式 ${SITE_URL}/<城市英文>-<月份英文>/（例如 ${SITE_URL}/tokyo-january/、${SITE_URL}/fukuoka-may/），共 96 頁，內容為該月天氣、倍率、連假與適合去的日子。
+
+## 連假 × 城市頁
+7 個台灣連假（春節、228、清明、勞動節、端午、中秋、雙十）× 8 座城市共 56 頁，網址格式 ${SITE_URL}/holidays/<連假>-<城市>/，內容為該連假去該城市貴不貴、撞不撞當地假期、要請幾天假。
+
+## 專欄文章
+${columnListForLlms.map(a => `- [${a.title}](${a.url})`).join("\n")}
+`;
+fs.writeFileSync(path.resolve("llms.txt"), llmsTxt, "utf8");
+
+console.log(`PSEO_BUILD_OK: generated ${hubCount} city hubs + ${count} city-month pages + /2027-holidays/ + ${columnCount} column articles + ${holPageCount} holiday x city pages + /about/ + /methodology/ + /privacy/ + llms.txt, sitemap.xml (${urls.length} URLs), robots.txt`);
