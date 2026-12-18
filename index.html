@@ -27,6 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
 
+  <link rel="preload" as="image" href="/assets/cities/tokyo-1200.webp" imagesrcset="/assets/cities/tokyo-640.webp 640w, /assets/cities/tokyo-1200.webp 1200w" imagesizes="100vw" fetchpriority="high" />
   <link rel="stylesheet" href="/assets/app.03aaa832.css" />
   <!-- Travelpayouts Drive 追蹤碼（Project 612675） -->
   <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
@@ -43,7 +44,7 @@
 
   <!-- MAGAZINE COVER（V2 定案 2026-12-14）：答案當主角，城市圖滿版 -->
   <section class="cover" aria-label="最划算的出發時間">
-    <img id="coverImg" src="/assets/cities/tokyo-1200.webp" srcset="/assets/cities/tokyo-640.webp 640w, /assets/cities/tokyo-1200.webp 1200w" sizes="100vw" alt="東京城市實景" fetchpriority="high" />
+    <img id="coverImg" src="/assets/cities/tokyo-1200.webp" srcset="/assets/cities/tokyo-640.webp 640w, /assets/cities/tokyo-1200.webp 1200w" sizes="100vw" alt="東京城市實景" width="1200" height="675" fetchpriority="high" decoding="async" />
     <!-- HOME_VIDEO_START 首頁限定：東京清晨氛圍影片，poster 靜態圖先行、JS 延遲載入；build 產月份頁時整段移除 -->
     <video id="coverVideo" class="cover-video" data-src="/assets/cover-tokyo-dawn.mp4" poster="/assets/cities/tokyo-1200.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <!-- HOME_VIDEO_END -->
@@ -215,7 +216,7 @@
           <div class="share-grid">
             <button type="button" class="btn-share" onclick="trackEvent('download_png',{city:state.cityId});downloadCardPng()">下載圖卡</button>
             <button type="button" class="btn-share" onclick="trackEvent('download_ics',{city:state.cityId});downloadIcs()">加到行事曆</button>
-            <button type="button" class="btn-share" onclick="trackEvent('copy_share',{city:state.cityId});copyShare()">複製給旅伴</button>
+            <button type="button" class="btn-share" onclick="trackEvent('copy_share',{city:state.cityId});copyShare()">分享給旅伴</button>
           </div>
           <button type="button" id="pkPinBtn" class="btn-pk" onclick="trackEvent('pk_pin',{city:state.cityId});pinAsPlanA()">把這組定為方案 A，再選一組比價</button>
           <button type="button" id="favAddBtn" class="btn-pk fav-add-btn" onclick="trackEvent('fav_add',{city:state.cityId});addCurrentFav()">＋ 收藏這組日期</button>
@@ -243,7 +244,7 @@
           <div id="pkColB" class="pk-col"></div>
         </div>
         <div class="pk-actions">
-          <button type="button" class="btn-outline" style="padding:8px 14px;font-size:0.78rem;" onclick="copyPkShare()">複製連結，貼到 LINE 讓旅伴投票</button>
+          <button type="button" class="btn-outline" style="padding:8px 14px;font-size:0.78rem;" onclick="copyPkShare()">分享連結，讓旅伴投票</button>
           <button type="button" class="btn-share" style="width:auto;padding:8px 14px;" onclick="clearPlanA()">關掉比價</button>
         </div>
       </div>
@@ -368,7 +369,7 @@
   </div>
 
   <!-- DEFAULT_INIT -->
-  <script src="/assets/app.208b6e46.js" defer></script>
+  <script src="/assets/app.b5c16069.js" defer></script>
 
   <!-- SEO_CONTENT -->
   

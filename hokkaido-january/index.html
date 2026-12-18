@@ -9,12 +9,12 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#1A1A18" />
-  <title>2027 北海道 1 月旅遊避雷日曆｜會不會撞連假、房價幾倍、景點與 3 日行程｜FunGo365</title>
-  <meta name="description" content="2027 年 1 月去北海道會撞連假或買貴嗎？平均氣溫 -7–-1°C、下雨機率 32%、住宿約平常價錢的 1.6 倍（平季就是不旺不淡的平常時候，價錢當 1.0）。還有這個季節好玩的景點、3 天怎麼玩、機票加住宿大概抓多少。" />
+  <title>2027 北海道1月天氣｜-7–-1°C、住宿1.6倍、會不會撞連假｜FunGo365</title>
+  <meta name="description" content="2027年1月去北海道：平均-7–-1°C、下雨機率32%、住宿約平常價錢的1.6倍。會不會撞連假、穿什麼、景點和3天行程、機票加住宿大概多少，一頁看完。" />
   <link rel="canonical" href="https://fungo365.com/hokkaido-january/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="2027 北海道 1 月旅遊避雷日曆｜會不會撞連假、房價幾倍、景點與 3 日行程｜FunGo365" />
-  <meta property="og:description" content="2027 年 1 月去北海道會撞連假或買貴嗎？平均氣溫 -7–-1°C、下雨機率 32%、住宿約平常價錢的 1.6 倍（平季就是不旺不淡的平常時候，價錢當 1.0）。還有這個季節好玩的景點、3 天怎麼玩、機票加住宿大概抓多少。" />
+  <meta property="og:title" content="2027 北海道1月天氣｜-7–-1°C、住宿1.6倍、會不會撞連假｜FunGo365" />
+  <meta property="og:description" content="2027年1月去北海道：平均-7–-1°C、下雨機率32%、住宿約平常價錢的1.6倍。會不會撞連假、穿什麼、景點和3天行程、機票加住宿大概多少，一頁看完。" />
   <meta property="og:image" content="https://fungo365.com/assets/og-hokkaido.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://fungo365.com/assets/og-cover-v2.jpg" />
@@ -25,6 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
 
+  <link rel="preload" as="image" href="/assets/cities/hokkaido-1200.webp" imagesrcset="/assets/cities/hokkaido-640.webp 640w, /assets/cities/hokkaido-1200.webp 1200w" imagesizes="100vw" fetchpriority="high" />
   <link rel="stylesheet" href="/assets/app.03aaa832.css" />
   <!-- Travelpayouts Drive 追蹤碼（Project 612675） -->
   <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
@@ -41,7 +42,7 @@
 
   <!-- MAGAZINE COVER（V2 定案 2026-12-14）：答案當主角，城市圖滿版 -->
   <section class="cover" aria-label="最划算的出發時間">
-    <img id="coverImg" src="/assets/cities/hokkaido-1200.webp" srcset="/assets/cities/hokkaido-640.webp 640w, /assets/cities/hokkaido-1200.webp 1200w" sizes="100vw" alt="北海道城市實景" fetchpriority="high" />
+    <img id="coverImg" src="/assets/cities/hokkaido-1200.webp" srcset="/assets/cities/hokkaido-640.webp 640w, /assets/cities/hokkaido-1200.webp 1200w" sizes="100vw" alt="北海道城市實景" width="1200" height="675" fetchpriority="high" decoding="async" />
     <div class="cover-mast">
       <span class="cover-brand"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FunGo365　日韓旅期指數</span>
       <nav class="cover-nav" aria-label="主要導覽">
@@ -210,7 +211,7 @@
           <div class="share-grid">
             <button type="button" class="btn-share" onclick="trackEvent('download_png',{city:state.cityId});downloadCardPng()">下載圖卡</button>
             <button type="button" class="btn-share" onclick="trackEvent('download_ics',{city:state.cityId});downloadIcs()">加到行事曆</button>
-            <button type="button" class="btn-share" onclick="trackEvent('copy_share',{city:state.cityId});copyShare()">複製給旅伴</button>
+            <button type="button" class="btn-share" onclick="trackEvent('copy_share',{city:state.cityId});copyShare()">分享給旅伴</button>
           </div>
           <button type="button" id="pkPinBtn" class="btn-pk" onclick="trackEvent('pk_pin',{city:state.cityId});pinAsPlanA()">把這組定為方案 A，再選一組比價</button>
           <button type="button" id="favAddBtn" class="btn-pk fav-add-btn" onclick="trackEvent('fav_add',{city:state.cityId});addCurrentFav()">＋ 收藏這組日期</button>
@@ -238,7 +239,7 @@
           <div id="pkColB" class="pk-col"></div>
         </div>
         <div class="pk-actions">
-          <button type="button" class="btn-outline" style="padding:8px 14px;font-size:0.78rem;" onclick="copyPkShare()">複製連結，貼到 LINE 讓旅伴投票</button>
+          <button type="button" class="btn-outline" style="padding:8px 14px;font-size:0.78rem;" onclick="copyPkShare()">分享連結，讓旅伴投票</button>
           <button type="button" class="btn-share" style="width:auto;padding:8px 14px;" onclick="clearPlanA()">關掉比價</button>
         </div>
       </div>
@@ -347,7 +348,7 @@
   </div>
 
   <script>window.__DEFAULT_CITY__="hokkaido";window.__DEFAULT_YEAR__=2027;window.__DEFAULT_MONTH__=0;</script>
-  <script src="/assets/app.208b6e46.js" defer></script>
+  <script src="/assets/app.b5c16069.js" defer></script>
 
   
   <article class="wrap" style="padding:0 22px 56px;font-size:0.84rem;color:rgba(26,26,24,0.72);line-height:1.85;">
@@ -375,6 +376,7 @@
       <div style="padding-top:16px;border-top:1px dashed rgba(26,26,24,0.14);font-size:0.8rem;">
         <div style="margin-bottom:8px;"><strong>北海道其他月份：</strong><a href="/hokkaido/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道全年怎麼挑</a> · <a href="/hokkaido-january/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道1月</a> · <a href="/hokkaido-february/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道2月</a> · <a href="/hokkaido-march/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道3月</a> · <a href="/hokkaido-april/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道4月</a> · <a href="/hokkaido-may/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道5月</a> · <a href="/hokkaido-june/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道6月</a> · <a href="/hokkaido-july/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道7月</a> · <a href="/hokkaido-august/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道8月</a> · <a href="/hokkaido-september/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道9月</a> · <a href="/hokkaido-october/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道10月</a> · <a href="/hokkaido-november/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道11月</a> · <a href="/hokkaido-december/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">北海道12月</a></div>
         <div><strong>同一個月，其他城市：</strong><a href="/tokyo-january/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">東京1月</a> · <a href="/osaka-january/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">大阪1月</a> · <a href="/kyoto-january/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">京都1月</a> · <a href="/fukuoka-january/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">福岡1月</a> · <a href="/okinawa-january/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">沖繩1月</a> · <a href="/seoul-january/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">首爾1月</a> · <a href="/busan-january/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">釜山1月</a> · <a href="/2027-holidays/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">2027連假總表</a> · <a href="/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">回首頁</a></div>
+        <div style="margin-top:8px;"><strong>北海道旅人專欄：</strong><a href="/column/hokkaido-snow/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">雪季倒數：北海道 2 月雪祭 2.0 倍最貴，3 月春雪 1.3 倍才是聰明選擇</a> · <a href="/column/hokkaido-june/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">梅雨季提醒：北海道 6 月，全日本唯一無梅雨季的晴朗涼爽</a> · <a href="/column/dragon-boat-june/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">端午請 2 休 5：6/5–6/9，梅雨季裡的請假題怎麼解</a></div>
       </div>
     </div>
   </article>

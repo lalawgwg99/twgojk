@@ -231,6 +231,57 @@ function getHolidaysForMonth(country, year, monthIdx) {
 const urls = [`${SITE_URL}/`, `${SITE_URL}/2027-holidays/`, `${SITE_URL}/tools/overseas-card-calculator/`];
 let count = 0;
 
+// 專欄封面城市插畫對照（key = 文章 slug；查不到 fallback 東京，不讓 build 炸）
+const COLUMN_COVER_CITY = {
+  "golden-week-2027": "tokyo",
+  "fukuoka-winter": "fukuoka",
+  "sakura-countdown": "kyoto",
+  "kiyosumi-shirakawa": "tokyo",
+  "okinawa-december": "okinawa",
+  "korea-new-year": "seoul",
+  "osaka-february": "osaka",
+  "hokkaido-snow": "hokkaido",
+  "iksun-dong": "seoul",
+  "seoul-october": "seoul",
+  "golden-week-guide": "tokyo",
+  "qingming-9-days": "kyoto",
+  "busan-winter": "busan",
+  "hokkaido-june": "hokkaido",
+  "ohara-sanzenin": "kyoto",
+  "fukuoka-october": "fukuoka",
+  "dragon-boat-june": "hokkaido",
+  "tokyo-june": "tokyo",
+  "hokkaido-lavender": "hokkaido",
+  "osaka-castle": "osaka",
+  "kyoto-october": "kyoto",
+  "korea-mid-autumn": "seoul",
+  "okinawa-whale": "okinawa",
+  "kyoto-maple": "kyoto",
+  "itoshima-coast": "fukuoka",
+  "busan-october": "busan",
+  "fukuoka-228": "fukuoka",
+  "tokyo-december-lights": "tokyo",
+  "gamcheon-village": "busan",
+  "hokkaido-november": "hokkaido",
+  "golden-week-after": "tokyo",
+  "japan-korea-off-season": "fukuoka"
+};
+
+// 月份頁 → 同城市專欄內鏈（標題直接讀原稿，不另維護一份）
+const COLUMN_TITLES = {};
+try {
+  for (const f of fs.readdirSync(path.resolve("content/column"))) {
+    if (!f.endsWith(".md")) continue;
+    const slug = f.replace(/^\d+-/, "").replace(/\.md$/, "") === "golden-week" ? "golden-week-2027" : f.replace(/^\d+-/, "").replace(/\.md$/, "");
+    const first = fs.readFileSync(path.resolve("content/column", f), "utf8").split(/\r?\n/).find(l => l.startsWith("# ")) || "";
+    COLUMN_TITLES[slug] = first.replace(/^#\s*\d+｜/, "").trim();
+  }
+} catch {}
+const relatedColumnLinks = cityId => Object.entries(COLUMN_COVER_CITY)
+  .filter(([, c]) => c === cityId)
+  .map(([slug]) => slug).filter(slug => COLUMN_TITLES[slug]).slice(0, 3)
+  .map(slug => `<a href="/column/${slug}/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">${COLUMN_TITLES[slug]}</a>`).join(" · ");
+
 // ============================================================================
 // 1. GENERATE 96 RICH STATIC pSEO PAGES (8 CITIES x 12 MONTHS)
 // ============================================================================
@@ -246,8 +297,8 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     const guide = (MONTH_GUIDES[cityId] && MONTH_GUIDES[cityId][mIdx]) || SEASON_GUIDES[cityId][sk];
     const monthHolidays = getHolidaysForMonth(city.country, TARGET_YEAR, mIdx);
 
-    const pageTitle = `${TARGET_YEAR} ${city.name} ${mNum} 月旅遊避雷日曆｜會不會撞連假、房價幾倍、景點與 3 日行程｜FunGo365`;
-    const pageDesc = `${TARGET_YEAR} 年 ${mNum} 月去${city.name}會撞連假或買貴嗎？平均氣溫 ${low}–${high}°C、下雨機率 ${rainPct}%、住宿約平常價錢的 ${basePrice} 倍（平季就是不旺不淡的平常時候，價錢當 1.0）。還有這個季節好玩的景點、3 天怎麼玩、機票加住宿大概抓多少。`;
+    const pageTitle = `${TARGET_YEAR} ${city.name}${mNum}月天氣｜${low}–${high}°C、住宿${basePrice}倍、會不會撞連假｜FunGo365`;
+    const pageDesc = `${TARGET_YEAR}年${mNum}月去${city.name}：平均${low}–${high}°C、下雨機率${rainPct}%、住宿約平常價錢的${basePrice}倍。會不會撞連假、穿什麼、景點和3天行程、機票加住宿大概多少，一頁看完。`;
 
     const holidaySummary = monthHolidays.length
       ? monthHolidays.map(h => `${h.range} ${h.name}`).join("；")
@@ -317,6 +368,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       <div style="padding-top:16px;border-top:1px dashed rgba(26,26,24,0.14);font-size:0.8rem;">
         <div style="margin-bottom:8px;"><strong>${city.name}其他月份：</strong><a href="/${cityId}/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">${city.name}全年怎麼挑</a> · ${monthLinks}</div>
         <div><strong>同一個月，其他城市：</strong>${otherCityLinks} · <a href="/2027-holidays/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">2027連假總表</a> · <a href="/" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">回首頁</a></div>
+        ${relatedColumnLinks(cityId) ? `<div style="margin-top:8px;"><strong>${city.name}旅人專欄：</strong>${relatedColumnLinks(cityId)}</div>` : ""}
       </div>
     </div>
   </article>`;
@@ -338,6 +390,8 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       .replace(/src="\/assets\/cities\/tokyo-1200\.webp"/g, `src="${city.photo}"`)
       .replace(/srcset="\/assets\/cities\/tokyo-640\.webp 640w, \/assets\/cities\/tokyo-1200\.webp 1200w"/g, `srcset="${city.photo640} 640w, ${city.photo} 1200w"`)
       .replace(/alt="東京城市實景"/g, `alt="${city.name}城市實景"`)
+      .replace(/imagesrcset="\/assets\/cities\/tokyo-640\.webp 640w, \/assets\/cities\/tokyo-1200\.webp 1200w"/, `imagesrcset="${city.photo640} 640w, ${city.photo} 1200w"`)
+      .replace(/<link rel="preload" as="image" href="\/assets\/cities\/tokyo-1200\.webp"/, `<link rel="preload" as="image" href="${city.photo}"`)
       // 封面靜態文案換成該城市該月（爬蟲不跑 JS 也讀對；JS 載入後覆蓋同值）
       .replace(/(<div class="cover-seal" id="coverSeal">)[^<]*(<\/div>)/, `$1${cover.seal}$2`)
       .replace(/(<p class="cover-kicker" id="coverKicker">)[^<]*(<\/p>)/, `$1${cover.kicker}$2`)
@@ -640,7 +694,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
   const hottest = [...monthData].sort((a, b) => b.high - a.high)[0];
   const wettest = [...monthData].sort((a, b) => b.rainPct - a.rainPct)[0];
 
-  const hubTitle = `${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 月房價倍數、氣溫與避雷總表｜FunGo365`;
+  const hubTitle = `${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 月房價倍數、氣溫與連假總表｜FunGo365`;
   const hubDesc = `${TARGET_YEAR} ${countryLabel}${city.name}全年怎麼挑：最便宜的是 ${best3.map(x => `${x.mNum}月（${x.basePrice}x）`).join("、")}，最貴的是 ${peak2.map(x => `${x.mNum}月（${x.basePrice}x）`).join("、")}。12 個月房價是平常的幾倍、天氣怎樣、哪幾段會撞連假，一頁看完。`;
 
   const hubFaq = {
@@ -866,41 +920,6 @@ ${TOP_NAV_CSS}
 const COLUMN_PUBLISH_DATE = "2026-12-10";
 const COLUMN_SLUG_OVERRIDES = { "golden-week": "golden-week-2027" };
 const COLUMN_EDITOR_NOTES = {};
-// 專欄封面城市插畫對照（key = 文章 slug；查不到 fallback 東京，不讓 build 炸）
-const COLUMN_COVER_CITY = {
-  "golden-week-2027": "tokyo",
-  "fukuoka-winter": "fukuoka",
-  "sakura-countdown": "kyoto",
-  "kiyosumi-shirakawa": "tokyo",
-  "okinawa-december": "okinawa",
-  "korea-new-year": "seoul",
-  "osaka-february": "osaka",
-  "hokkaido-snow": "hokkaido",
-  "iksun-dong": "seoul",
-  "seoul-october": "seoul",
-  "golden-week-guide": "tokyo",
-  "qingming-9-days": "kyoto",
-  "busan-winter": "busan",
-  "hokkaido-june": "hokkaido",
-  "ohara-sanzenin": "kyoto",
-  "fukuoka-october": "fukuoka",
-  "dragon-boat-june": "hokkaido",
-  "tokyo-june": "tokyo",
-  "hokkaido-lavender": "hokkaido",
-  "osaka-castle": "osaka",
-  "kyoto-october": "kyoto",
-  "korea-mid-autumn": "seoul",
-  "okinawa-whale": "okinawa",
-  "kyoto-maple": "kyoto",
-  "itoshima-coast": "fukuoka",
-  "busan-october": "busan",
-  "fukuoka-228": "fukuoka",
-  "tokyo-december-lights": "tokyo",
-  "gamcheon-village": "busan",
-  "hokkaido-november": "hokkaido",
-  "golden-week-after": "tokyo",
-  "japan-korea-off-season": "fukuoka"
-};
 // 各篇發布日（未列者用 COLUMN_PUBLISH_DATE）
 const COLUMN_PUBLISH_DATES = {
   "qingming-9-days": "2026-12-12",

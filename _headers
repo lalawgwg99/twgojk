@@ -20,3 +20,12 @@
 
 /assets/cover-tokyo-dawn.mp4
   Cache-Control: public, max-age=2592000
+
+/assets/city-*.webp
+  Cache-Control: public, max-age=2592000
+
+/assets/og-*.jpg
+  Cache-Control: public, max-age=2592000
+
+/assets/2027-holidays-infographic.webp
+  Cache-Control: public, max-age=2592000

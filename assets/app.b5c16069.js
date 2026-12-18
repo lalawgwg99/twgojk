@@ -3040,11 +3040,7 @@
         `👉 ${diffTxt}`,
         `點開看兩組差多少：${window.location.href}`
       ].join("\n");
-      if (await copyTextWithFallback(msg)) {
-        showMsg("複製好了，貼到 LINE 群組讓旅伴投票吧。", 3000);
-      } else {
-        showMsg("複製失敗，請長按網址列複製連結。", 3000);
-      }
+      await shareOrCopy(msg, "複製好了，貼到 LINE 群組讓旅伴投票吧。");
     }
 
     // =========================================================================
@@ -3386,21 +3382,22 @@
       }
     }
 
+    async function shareOrCopy(msg, okMsg) {
+      if (navigator.share) {
+        try { await navigator.share({ title: "FunGo365｜日韓旅期指數", text: msg }); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      if (await copyTextWithFallback(msg)) showMsg(okMsg, 3000);
+      else showMsg("複製失敗，請直接複製網址。", 3000);
+    }
+
     async function copyShare() {
       const city = CITIES[state.cityId];
       const verdict = document.getElementById("verdictText").textContent;
       const budget = document.getElementById("budgetNum").textContent;
       const range = state.startStr === state.endStr ? fmtMD(state.startStr) : `${fmtMD(state.startStr)}–${fmtMD(state.endStr)}`;
       const msg = `【FunGo365】${city.name}（${range}）\n這段時間：${verdict}\n機票加住宿大概：${budget}\n看月曆：${window.location.href}`;
-      try {
-        if (await copyTextWithFallback(msg)) {
-          showMsg("複製好了，貼給旅伴看吧。", 2500);
-        } else {
-          throw new Error("copy failed");
-        }
-      } catch {
-        showMsg("複製失敗，請直接複製網址。", 2500);
-      }
+      await shareOrCopy(msg, "複製好了，貼給旅伴看吧。");
     }
 
     // 首屏氛圍影片（首頁限定、只在東京封面播）：poster 靜態圖先行，
