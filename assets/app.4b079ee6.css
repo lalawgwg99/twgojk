@@ -950,7 +950,7 @@
        MAGAZINE COVER V2（2026-12-14 榮德定案）：首屏主角＋去膠囊框＋字級拉開
        ========================================================================= */
     .wrap { max-width: 1200px; }
-    .cover { position: relative; height: 430px; overflow: hidden; background: #123B2A; }
+    .cover { position: relative; height: 430px; overflow: hidden; background: #1D5233; }
     .cover > img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cover-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
     .cover-video.is-on { opacity: 1; }
@@ -960,7 +960,7 @@
     .cover-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; }
     .cover-nav { display: none; gap: 34px; font-size: 16px; }
     .cover-nav a { color: rgba(245,242,235,.88); text-decoration: none; padding: 10px 0; }
-    .cover-nav a:hover { color: #fff; }
+    .cover-nav a:hover { color: #FDFCF9; }
     .cover-seal { position: absolute; top: 84px; right: 24px; z-index: 2; background: #9E382A; color: #F5F2EB; writing-mode: vertical-rl; font-family: 'Noto Serif TC', serif; font-size: 16px; letter-spacing: 0.34em; padding: 14px 8px; border-radius: 3px; }
     .cover-txt { position: absolute; left: 24px; right: 24px; bottom: 30px; z-index: 2; color: #FDFCF9; text-shadow: 0 1px 14px rgba(6,12,9,.55), 0 1px 3px rgba(6,12,9,.6); }
     .cover-kicker { margin: 0; font-size: 14px; letter-spacing: 0.22em; opacity: .96; white-space: nowrap; }
@@ -1096,7 +1096,7 @@
     .skip-link:focus { top: 12px; }
     /* 鍵盤焦點要看得見：3px 外框，封面深底與黑底已選格改亮色 */
     :focus-visible { outline: 3px solid #9E382A; outline-offset: 2px; border-radius: 2px; }
-    .cover :focus-visible, .day-cell.is-edge:focus-visible, .sticky-bar:focus-visible { outline-color: #FFD9A8; }
+    .cover :focus-visible, .day-cell.is-edge:focus-visible, .sticky-bar:focus-visible { outline-color: #EBCB8B; }
     /* sticky 分類列在上方，Tab 跳到的東西不能被它蓋住 */
     html { scroll-padding-top: 84px; }
     section[id] { scroll-margin-top: 76px; }
@@ -1159,14 +1159,14 @@
         --peak-bg: #3D2019; --peak-ink: #F2B3A4; --peak-dot: #E0705A;
         --shadow-card: 0 14px 34px -18px rgba(0, 0, 0, 0.6);
       }
-      .cover-guide-pk, .cover-guide-start, .cal-hint.is-pending, .pk-back-btn { color: #F2B3A4; }
-      .cover-guide-btn:hover { color: #F2B3A4; }
-      .cat-chip.active { box-shadow: inset 0 -2px 0 #E0705A; }
-      .city-btn.active::before { background: #E0705A; }
-      .day-cell.is-pending { box-shadow: 0 0 0 2px #E0705A; }
-      :focus-visible { outline-color: #F2B3A4; }
-      .sticky-bar { background: #EDE8DC; color: #171915; }
-      .skip-link { background: #EDE8DC; color: #171915; }
+      .cover-guide-pk, .cover-guide-start, .cal-hint.is-pending, .pk-back-btn { color: var(--peak-ink); }
+      .cover-guide-btn:hover { color: var(--peak-ink); }
+      .cat-chip.active { box-shadow: inset 0 -2px 0 var(--peak-dot); }
+      .city-btn.active::before { background: var(--peak-dot); }
+      .day-cell.is-pending { box-shadow: 0 0 0 2px var(--peak-dot); }
+      :focus-visible { outline-color: var(--peak-ink); }
+      .sticky-bar { background: var(--ink); color: var(--paper); }
+      .skip-link { background: var(--ink); color: var(--paper); }
     }
     article.wrap a { display: inline-flex; align-items: center; min-height: 44px; }
     .budget-num { white-space: normal; overflow-wrap: break-word; }
