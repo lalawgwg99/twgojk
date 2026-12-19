@@ -12,7 +12,7 @@
 ## 主要頁面
 - [首頁：挑日期](https://fungo365.com/): 選城市與日期，看倍率、連假、請假天數與估算總價，可比較兩組日期
 - [2027 台日韓連假總表](https://fungo365.com/2027-holidays/): 台灣、日本、韓國 2027 年連假對照
-- [旅人專欄](https://fungo365.com/column/): 32 篇日韓旅行專欄，每篇附月曆數字
+- [旅人專欄](https://fungo365.com/column/): 33 篇日韓旅行專欄，每篇附月曆數字
 - [2027 東京幾月去最便宜](https://fungo365.com/tokyo/): 東京全年 12 個月倍率、氣溫、下雨機率與連假總表
 - [2027 大阪幾月去最便宜](https://fungo365.com/osaka/): 大阪全年 12 個月倍率、氣溫、下雨機率與連假總表
 - [2027 京都幾月去最便宜](https://fungo365.com/kyoto/): 京都全年 12 個月倍率、氣溫、下雨機率與連假總表
@@ -61,3 +61,4 @@
 - [北海道 11 月住宿 1.1 倍、白燈樹節剛亮，週末快閃划算嗎？](https://fungo365.com/column/hokkaido-november/)
 - [2027 黃金週後便宜窗口：5/6 後 8 城住宿倍率對照，東京從 2.8 倍掉回 1.3 倍](https://fungo365.com/column/golden-week-after/)
 - [2027 日本／韓國淡季總表：哪幾個月住宿倍率最低、又避開台灣連假](https://fungo365.com/column/japan-korea-off-season/)
+- [2027 新加坡 F1 撞上台灣國慶連假：10/8–10/10 賽道邊飯店貴幾倍、怎麼躲](https://fungo365.com/column/singapore-f1-national-day/)

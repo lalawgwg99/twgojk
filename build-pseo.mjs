@@ -302,8 +302,12 @@ const COLUMN_COVER_CITY = {
   "gamcheon-village": "busan",
   "hokkaido-november": "hokkaido",
   "golden-week-after": "tokyo",
-  "japan-korea-off-season": "fukuoka"
+  "japan-korea-off-season": "fukuoka",
+  "singapore-f1-national-day": "singapore"
 };
+// 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
+const COVER_CITY_NAME = { singapore: "新加坡" };
+const coverCityName = id => (CITIES[id] && CITIES[id].name) || COVER_CITY_NAME[id] || "東京";
 
 // 月份頁 → 同城市專欄內鏈（標題直接讀原稿，不另維護一份）
 const COLUMN_TITLES = {};
@@ -1011,7 +1015,8 @@ const COLUMN_PUBLISH_DATES = {
   "gamcheon-village": "2026-12-15",
   "hokkaido-november": "2026-12-15",
   "golden-week-after": "2026-12-15",
-  "japan-korea-off-season": "2026-12-15"
+  "japan-korea-off-season": "2026-12-15",
+  "singapore-f1-national-day": "2026-12-19"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1031,7 +1036,8 @@ const COLUMN_CONTEXT = {
   "itoshima-coast": ["fukuoka","2027-10-16","2027-10-20"], "busan-october": ["busan","2027-10-15","2027-10-17"],
   "fukuoka-228": ["fukuoka","2027-02-27","2027-03-01"], "tokyo-december-lights": ["tokyo","2027-12-10","2027-12-14"],
   "gamcheon-village": ["busan","2027-05-15","2027-05-19"], "hokkaido-november": ["hokkaido","2027-11-12","2027-11-14"],
-  "golden-week-after": ["tokyo","2027-05-06","2027-05-10"], "japan-korea-off-season": ["busan","2027-01-17","2027-01-21"]
+  "golden-week-after": ["tokyo","2027-05-06","2027-05-10"], "japan-korea-off-season": ["busan","2027-01-17","2027-01-21"],
+  "singapore-f1-national-day": ["fukuoka","2027-10-16","2027-10-18"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1047,6 +1053,22 @@ function offSeasonStrip() {
   return `<section class="sec" aria-label="8 城淡季訂房機票"><h2>8 個城市淡季怎麼訂</h2>
     <p style="color:var(--ink-72);font-size:0.92rem;">每一城都挑它全年最便宜的那個月，日期和人數（2 人 1 房）都幫你帶好了，點下去直接比價。</p>${rows}
     <p class="aff-disc">上面是分潤連結，你的價錢不會變貴。</p></section>`;
+}
+// 新加坡分潤條：Klook（tpKlook 既有包裝）＋ Aviasales 台北→新加坡（既有 marker）。
+// Agoda 東南亞 offer 涵蓋未查證、KKday 目的地表無新加坡，兩者不硬湊。
+function singaporeAffiliateStrip() {
+  const klookAct = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${encodeURIComponent("新加坡 門票 體驗")}`);
+  const klookTour = tpKlook(`https://www.klook.com/zh-TW/search/result/?query=${encodeURIComponent("新加坡 一日遊")}`);
+  const flight = aviasalesSearchUrl("SIN", "2027-10-08", "2027-10-11", 2);
+  return `<section class="sec" aria-label="出發前先比價">
+      <h2>去新加坡之前，先比價看看</h2>
+      <div class="aff-list">
+        <a href="${flight}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_flight',{city:'singapore',placement:'column'})">Aviasales 台北→新加坡機票比價（10/8–10/11，2 人）→</a>
+        <a href="${klookAct}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'singapore',placement:'column_act'})">Klook 新加坡門票體驗 →</a>
+        <a href="${klookTour}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'singapore',placement:'column_tour'})">Klook 新加坡一日遊 →</a>
+      </div>
+      <p class="aff-disc">先說清楚：上面是分潤連結。你點了買票，我們可能拿到一點佣金，你的價錢不會變貴。新加坡不在我們月曆的八座城市裡，這篇的飯店漲幅是市場整理、不是本站試算，實際以訂房平台為準。</p>
+    </section>`;
 }
 const columnCoverCity = slug => COLUMN_COVER_CITY[slug] || "tokyo";
 const escHtml = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -1258,6 +1280,19 @@ function columnChart(slug) {
 // 專欄 FAQ：每篇用該篇情境日期（COLUMN_CONTEXT）即時算真數字，
 // 可見問答與 FAQPage schema 同一份來源，不手寫數字、不會對不上。
 function columnFaq(a) {
+  // 新加坡不在本站 8 城模型：FAQ 用查證事實＋日韓替代真數字，不套城市情境公式
+  if (a.slug === "singapore-f1-national-day") {
+    const fuk = evalRange(CITIES.fukuoka, "2027-10-16", "2027-10-18", 2);
+    const bus = evalRange(CITIES.busan, "2027-10-09", "2027-10-11", 2);
+    return [
+      ["2027 新加坡 F1 跟台灣國慶連假撞哪幾天？",
+       "F1 是 2027 年 10 月 8 日到 10 日（週五練習、週六排位、週日晚上正賽），台灣國慶連假是 10 月 9 日到 11 日，幾乎整段疊在一起，不用請假就去得了。想看完整賽事週，10 月 8 日週五請 1 天假就好；請 10 月 12 日到 15 日四天，可以連休 9 天。日期以 Formula 1 官方賽曆與人事行政總處辦公日曆表為準。"],
+      ["F1 那週新加坡飯店貴多少？",
+       "看住哪一區。新加坡不在我們月曆的八座城市裡，這不是本站倍率：過去賽事週的市場整理，濱海灣賽道周邊約平常週末的 3 到 4 倍，烏節路約 1.8 到 2.5 倍，聖淘沙約 1.3 到 1.8 倍，武吉士和外圍區漲得最少。這些是 2026 年賽事週的整理、不是 2027 年報價，實際以訂房平台當下價格為準。"],
+      ["不想付賽事週的價，有什麼替代方案？",
+       `提早訂可以免費取消的房、改住烏節路或武吉士搭地鐵進場，通常就省一大截。不是非看 F1 不可的話，同一週去日本也撞體育之日三連休，我們月曆算福岡約 1.9 倍，韓國釜山約 ${bus.avgPrice.toFixed(1)} 倍；往後挪一週，10 月 16 日到 18 日請 1 天假，福岡降到約 ${fuk.avgPrice.toFixed(1)} 倍。或用 10 月 23 日到 25 日光復節連假，不用請假。`]
+    ];
+  }
   const ctx = COLUMN_CONTEXT[a.slug];
   if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
   const city = CITIES[ctx[0]];
@@ -1328,7 +1363,8 @@ const COLUMN_ANSWER = {
   "gamcheon-village": "釜山 5 月住宿 1.2 倍、10 月 1.4 倍最穩；甘川洞別只拍彩色房子，鑽進巷弄慢慢爬才值得。",
   "hokkaido-november": "北海道 11 月住宿 1.1 倍換季淡季、白色燈樹節剛亮，週末快閃划算；2 月雪祭 2.0 倍全年最貴。",
   "golden-week-after": "黃金週 4/30–5/2 東京住宿約 2.8 倍，5/6–5/10 掉回約 1.3 倍；五天機票加住宿約 25,600 元，比黃金週三天還便宜。",
-  "japan-korea-off-season": "2027 日韓淡季最便宜在 1–2 月、6 月與 11 月北海道：福岡、大阪、釜山、沖繩都有 1.0 倍月份，避開台灣連假更省。"
+  "japan-korea-off-season": "2027 日韓淡季最便宜在 1–2 月、6 月與 11 月北海道：福岡、大阪、釜山、沖繩都有 1.0 倍月份，避開台灣連假更省。",
+  "singapore-f1-national-day": "2027 新加坡 F1 在 10/8–10/10，正撞台灣國慶連假 10/9–10/11 不用請假；濱海灣賽道邊飯店過去賽事週約平常週末 3–4 倍，住外圍、提早訂才划算。"
 };
 
 let columnCount = 0;
@@ -1398,8 +1434,8 @@ try {
       <h1>${escHtml(a.title)}</h1>
       <p class="meta">發布 ${a.publishDate} · 讀完約 ${a.wordCount} 字</p>
       <figure class="col-hero">
-        <img src="/assets/city-${a.coverCity}.webp" alt="${CITIES[a.coverCity].name}城市插畫" width="1200" height="1591" loading="eager" fetchpriority="high" />
-        <figcaption>${CITIES[a.coverCity].name}插畫（不是實拍照）</figcaption>
+        <img src="/assets/city-${a.coverCity}.webp" alt="${coverCityName(a.coverCity)}城市插畫" width="1200" height="1591" loading="eager" fetchpriority="high" />
+        <figcaption>${coverCityName(a.coverCity)}插畫（不是實拍照）</figcaption>
       </figure>
     </header>
     <article style="font-size:1rem;max-width:720px;">
@@ -1439,7 +1475,7 @@ try {
       </script>
     </section>
     ${a.slug === "japan-korea-off-season" ? offSeasonStrip() : ""}
-    ${(() => { const ctx = COLUMN_CONTEXT[a.slug]; return ctx ? affiliateTextStrip(ctx[0], "column", { start: ctx[1], end: ctx[2] }) : affiliateTextStrip(detectCityFromLinks(a.links), "column", null); })()}
+    ${a.slug === "singapore-f1-national-day" ? singaporeAffiliateStrip() : (() => { const ctx = COLUMN_CONTEXT[a.slug]; return ctx ? affiliateTextStrip(ctx[0], "column", { start: ctx[1], end: ctx[2] }) : affiliateTextStrip(detectCityFromLinks(a.links), "column", null); })()}
     <nav class="prevnext" aria-label="上下篇">
       ${prev ? `<a class="link" href="/column/${prev.slug}/">← 上一篇：${escHtml(prev.title)}</a>` : `<span style="color:var(--ink-48);font-size:0.88rem;">已是第一篇</span>`}
       ${next ? `<a class="link" href="/column/${next.slug}/">下一篇：${escHtml(next.title)} →</a>` : `<span style="color:var(--ink-48);font-size:0.88rem;">已是最新一篇</span>`}
@@ -1502,9 +1538,9 @@ try {
     <p id="colEmpty" hidden style="color:var(--ink-72);">找不到符合的文章，換個關鍵字或點「全部」。</p>
     <ul class="col-list" id="colList">
       ${[...articles].sort((x, y) => y.publishDate.localeCompare(x.publishDate) || y.num.localeCompare(x.num)).map(a => `
-      <li data-city="${a.coverCity}" data-text="${escHtml((a.title + a.summary + CITIES[a.coverCity].name).toLowerCase())}">
+      <li data-city="${a.coverCity}" data-text="${escHtml((a.title + a.summary + coverCityName(a.coverCity)).toLowerCase())}">
         <a class="col-row" href="/column/${a.slug}/">
-          <img class="col-thumb" src="/assets/city-${a.coverCity}.webp" alt="${CITIES[a.coverCity].name}城市插畫" width="112" height="63" loading="lazy" />
+          <img class="col-thumb" src="/assets/city-${a.coverCity}.webp" alt="${coverCityName(a.coverCity)}城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">${a.num}</span>
           <span class="col-main">
             <strong>${escHtml(a.title)}</strong>
