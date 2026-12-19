@@ -543,11 +543,11 @@ const holidaysHtml = `<!DOCTYPE html>
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#1A1A18" />
   <title>2027 台灣×日本×韓國 連假避雷總表與請假攻略（116年行事曆）｜FunGo365</title>
-  <meta name="description" content="2027（民國 116 年）台灣、日本、韓國的連假都整理好了。台灣放假時，哪幾段會撞上日本黃金週、韓國中秋？哪幾段去最划算？還有請假怎麼請、月曆連結。" />
+  <meta name="description" content="2027 台日韓連假對照：清明請 3 休 9（4/3–4/11）、端午請 2 休 5（6/5–6/9）、中秋請 2 休 5（9/11–9/15）；勞動連假 4/30–5/2 撞日本黃金週、中秋撞韓國中秋 9/14–9/16，哪段去最划算一次看清。" />
   <link rel="canonical" href="${holidaysPageUrl}" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="2027 台灣×日本×韓國 連假避雷總表與請假攻略（116年行事曆）｜FunGo365" />
-  <meta property="og:description" content="2027（民國 116 年）台灣、日本、韓國的連假都整理好了。台灣放假時，哪幾段會撞上日本黃金週、韓國中秋？哪幾段去最划算？還有請假怎麼請、月曆連結。" />
+  <meta property="og:description" content="2027 台日韓連假對照：清明請 3 休 9（4/3–4/11）、端午請 2 休 5（6/5–6/9）、中秋請 2 休 5（9/11–9/15）；勞動連假 4/30–5/2 撞日本黃金週、中秋撞韓國中秋 9/14–9/16，哪段去最划算一次看清。" />
   <meta property="og:url" content="${holidaysPageUrl}" />
   <meta property="og:image" content="${SITE_URL}/og-cover.png" />
   <meta property="og:image:width" content="1200" />
@@ -1294,6 +1294,43 @@ function columnFaq(a) {
   ];
 }
 
+// 專欄 description 答案句（2026-12-19 GEO 缺口 A）：每篇第一句先給判斷與真數字
+// （倍率／撞期日期／請假天數，逐篇對該篇正文與旅期數據卡核實），故事在後。
+const COLUMN_ANSWER = {
+  "golden-week-2027": "2027 台灣勞動連假 4/30–5/2 整段撞進日本黃金週 4/29–5/5：東京 4 月住宿 1.8 倍、京都 2.1 倍，改 5/6 後出發東京回落到 5 月 1.2 倍。",
+  "fukuoka-winter": "福岡 1、2 月住宿都是 1.0 倍全站最低，一晚 1,900 元、住 4 晚 7,600 元；對照東京 4 月 1.8 倍，同樣 4 晚要 17,280 元。",
+  "sakura-countdown": "福岡三月底最早滿開、3 月住宿 1.4 倍，東京 3 月下旬接棒 1.6 倍、京都 1.7 倍；追櫻由南往北排，花期賭錯也有備援。",
+  "kiyosumi-shirakawa": "東京 10 月住宿 1.3 倍、15–22°C，清澄白河與谷根千躲開淺草人潮；11 月銀杏季升到 1.6 倍。",
+  "okinawa-december": "沖繩 12 月住宿 1.1 倍、16–21°C，台北直飛約 90 分鐘，週末快閃不用請假；8 月 2.0 倍颱風季最貴最險。",
+  "korea-new-year": "台灣春節 2/4–2/10 幾乎整段疊上韓國春節 2/6–2/9，市場餐廳多公休；春節後首爾 2 月 1.1 倍、釜山 1.0 倍。",
+  "osaka-february": "大阪 2 月住宿 1.0 倍全年最低，一晚 2,100 元、住 4 晚 8,400 元；4 月 1.7 倍同樣 4 晚要 14,280 元。",
+  "hokkaido-snow": "北海道 2 月雪祭住宿 2.0 倍全年最高，一晚約 4,800 元；3 月春雪降到 1.3 倍，海鮮正肥又不擠。",
+  "iksun-dong": "首爾 9 月住宿 1.3 倍、10 月 1.5 倍最晴朗；益善洞早上 9 點前安靜好拍，下午人潮湧入是另一個地方。",
+  "seoul-october": "首爾 10 月住宿 1.5 倍、10–20°C 全年最晴朗乾爽，兩晚住宿約 5,400 元；想便宜改 9 月中秋後 1.3 倍。",
+  "golden-week-guide": "2027 日本黃金週 4/29–5/5 正撞台灣勞動連假 4/30–5/2，8 城房價漲幅與 5/6 後便宜窗口全對照，非去不可也有解法。",
+  "qingming-9-days": "清明請 3 休 9（4/3–4/11）正撞櫻花高峰，東京 4 月 1.8 倍、京都 2.1 倍；後段轉北海道 4 月 1.1 倍最省。",
+  "busan-winter": "釜山 1、2 月住宿 1.0 倍全站最低，一晚 1,600 元、住 4 晚 6,400 元；8 月旺季 1.6 倍同樣 4 晚要 10,240 元。",
+  "hokkaido-june": "北海道 6 月住宿 1.2 倍、降雨機率 20%，全日本唯一無梅雨季；對照東京、京都 6 月降雨機率 44%。",
+  "ohara-sanzenin": "京都 5 月青楓住宿 1.3 倍、10 月 1.4 倍，大原三千院避開市區人潮；11 月紅葉 2.2 倍全年最貴，別碰。",
+  "fukuoka-october": "福岡 10 月住宿 1.2 倍、16–23°C，全年最推薦的美食快閃期；1 月 1.0 倍更便宜，但天冷。",
+  "dragon-boat-june": "端午請 2 休 5（6/5–6/9）正撞日本梅雨，東京、京都 6 月降雨機率 44%；改北海道 6 月 1.2 倍、降雨 20% 無梅雨。",
+  "tokyo-june": "東京 6 月住宿 1.1 倍房價低點，順遊鎌倉紫陽花；代價是降雨機率 44%，對照 4 月櫻花季 1.8 倍。",
+  "hokkaido-lavender": "北海道 7、8 月薰衣草住宿 1.9 倍全年第二貴；6 月 1.2 倍無梅雨先卡位，要花海就認 7 月。",
+  "osaka-castle": "大阪 10 月住宿 1.3 倍最宜漫步，大阪城公園清晨與中之島水岸避開道頓堀人潮；2 月 1.0 倍全年最便宜。",
+  "kyoto-october": "京都 10 月住宿 1.4 倍、14–23°C 步調最舒適，還沒進賞楓溢價；11 月紅葉跳到 2.2 倍全年最貴。",
+  "korea-mid-autumn": "台灣中秋請 2 休 5（9/11–9/15）正撞韓國中秋 9/14–9/16，餐廳市場大量公休；改 9 月下旬首爾 1.3 倍最宜人。",
+  "okinawa-whale": "沖繩 1 月賞鯨季住宿 1.0 倍、15–20°C，海景渡假村全年最甜；2 月 1.1 倍，座頭鯨活動更頻繁。",
+  "kyoto-maple": "京都 11 月紅葉住宿 2.2 倍全年最貴；10 月 1.4 倍步調舒適，12 月初 1.5 倍賞晚楓、人潮減半。",
+  "itoshima-coast": "福岡 10 月與 5 月住宿都 1.2 倍，糸島海岸一日看白色鳥居與夫婦岩；8 月 1.3 倍，留意颱風。",
+  "busan-october": "釜山 10 月住宿 1.4 倍、14–22°C，國際電影節加上全年天氣最穩；9 月中秋後 1.2 倍更便宜。",
+  "fukuoka-228": "228 連假 2/27–3/1 不用請假去福岡，2 月住宿 1.0 倍全年低點，太宰府梅花季加博多屋台。",
+  "tokyo-december-lights": "東京 12 月點燈住宿 1.5 倍；晚一個月 1 月降到 1.1 倍，冬季折扣季、富士山能見度最佳。",
+  "gamcheon-village": "釜山 5 月住宿 1.2 倍、10 月 1.4 倍最穩；甘川洞別只拍彩色房子，鑽進巷弄慢慢爬才值得。",
+  "hokkaido-november": "北海道 11 月住宿 1.1 倍換季淡季、白色燈樹節剛亮，週末快閃划算；2 月雪祭 2.0 倍全年最貴。",
+  "golden-week-after": "黃金週 4/30–5/2 東京住宿約 2.8 倍，5/6–5/10 掉回約 1.3 倍；五天機票加住宿約 25,600 元，比黃金週三天還便宜。",
+  "japan-korea-off-season": "2027 日韓淡季最便宜在 1–2 月、6 月與 11 月北海道：福岡、大阪、釜山、沖繩都有 1.0 倍月份，避開台灣連假更省。"
+};
+
 let columnCount = 0;
 let columnListForLlms = [];
 try {
@@ -1302,20 +1339,18 @@ try {
   const articles = mdFiles.map((f, i) => {
     const a = parseColumnMd(fs.readFileSync(new URL(f, columnSrcDir), "utf8"));
     const slug = columnSlug(f);
-    // summary 同時當 meta description 與列表摘要：太短搜尋結果看不出內容，
-    // 累積正文前幾句到夠長，再補一句這篇城市月份的正確數字（白話、帶數字）
+    // summary 同時當 meta description 與列表摘要：答案句開頭（倍率／撞期／請假
+    // 真數字，逐篇對正文與旅期數據卡核實），故事開場保留在後。缺答案句就停，
+    // 不讓新專欄默默退回故事開場。
+    const answer = COLUMN_ANSWER[slug];
+    if (!answer) throw new Error(`COLUMN_ANSWER_MISSING: ${slug}`);
     const sentences = a.bodyParas.join("").split("。").map(x => x.trim()).filter(Boolean);
-    let summary = "";
-    for (const sent of sentences) { summary += sent + "。"; if (summary.length >= 55) break; }
-    if (!summary) summary = a.title + "。";
-    const ctx = COLUMN_CONTEXT[slug];
-    if (ctx) {
-      const c = CITIES[ctx[0]]; const mIdx = parseInt(ctx[1].slice(5, 7), 10) - 1;
-      const [low, high, rainPct, basePrice] = c.m[mIdx];
-      summary += `${c.name}${mIdx + 1}月住宿約平常價錢的${basePrice.toFixed(1)}倍，下雨機率${rainPct}%，氣溫${low}–${high}°C。`;
+    let summary = answer;
+    for (const sent of sentences) {
+      if (summary.length + sent.length + 1 > 118) break;
+      summary += sent + "。";
+      if (summary.length >= 95) break;
     }
-    if (summary.length < 70) summary += "附月曆數字，幫你判斷這個時間去划不划算。";
-    summary = summary.slice(0, 120);
     return { ...a, slug, num: String(i + 1).padStart(2, "0"), summary, wordCount: a.bodyParas.join("").replace(/\s/g, "").length, coverCity: columnCoverCity(slug), publishDate: columnPublishDate(slug), url: `${SITE_URL}/column/${slug}/` };
   });
 
