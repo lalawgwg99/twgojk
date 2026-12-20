@@ -312,7 +312,8 @@ const COLUMN_COVER_CITY = {
   "national-day-city-compare": "busan",
   "hokkaido-snow-festival-2027": "hokkaido",
   "kyoto-maple-2027-price": "kyoto",
-  "tokyo-itinerary": "tokyo"
+  "tokyo-itinerary": "tokyo",
+  "hakone-onsen": "tokyo"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -1043,7 +1044,8 @@ const COLUMN_PUBLISH_DATES = {
   "leave-leverage-2027": "2026-12-20",
   "national-day-city-compare": "2026-12-20",
   "hokkaido-snow-festival-2027": "2026-12-20",
-  "kyoto-maple-2027-price": "2026-12-20"
+  "kyoto-maple-2027-price": "2026-12-20",
+  "hakone-onsen": "2026-12-21"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1070,7 +1072,8 @@ const COLUMN_CONTEXT = {
   "national-day-city-compare": ["busan","2027-10-09","2027-10-11"],
   "hokkaido-snow-festival-2027": ["hokkaido","2027-02-04","2027-02-08"],
   "kyoto-maple-2027-price": ["kyoto","2027-11-29","2027-12-03"],
-  "tokyo-itinerary": ["tokyo","2027-01-15","2027-01-19"]
+  "tokyo-itinerary": ["tokyo","2027-01-15","2027-01-19"],
+  "hakone-onsen": ["tokyo","2027-01-04","2027-01-08"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1346,6 +1349,13 @@ function columnChart(slug) {
       rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
       "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；路線一樣，挑的週不一樣，總價差一倍。");
   }
+  if (slug === "hakone-onsen") {
+    const rows = [["1 月上旬 1/4–1/8 纜車全線開放", "2027-01-04", "2027-01-08"], ["1 月下旬 1/17–1/21 纜車一段停駛", "2027-01-17", "2027-01-21"], ["228 連假 2/27–3/3 纜車復駛", "2027-02-27", "2027-03-03"], ["楓葉期 11/22–11/26", "2027-11-22", "2027-11-26"]]
+      .map(([label, s, e]) => ({ label, r: evalRange(CITIES.tokyo, s, e, 2) }));
+    return barChart("去箱根泡湯，東京住宿是平常的幾倍",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "倍率 1.0 是平常價錢，箱根是東京近郊、跟著東京房價走。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；箱根旅館房價不在模型內。空中纜車 2027/1/12–2/26 桃源台段點檢停駛，改代行巴士。");
+  }
   if (slug === "leave-leverage-2027") {
     const rows = [
       ["春節請 2 休 11", 11 / 2, "休 11 天"],
@@ -1455,6 +1465,17 @@ function columnFaq(a) {
        `黃金週和國慶週。黃金週 4 月 30 日到 5 月 4 日住宿衝到 ${gw.avgPrice.toFixed(1)} 倍，兩人約 ${gw.total.toLocaleString("en-US")} 元，是 1 月的兩倍；國慶 10 月 9 日到 11 日撞日本體育之日三連休，三天兩人約 49,500 元，比 1 月五天還貴。想看櫻花認 4 月 1.8 倍，提早訂可免費取消的房。`]
     ];
   }
+  if (a.slug === "hakone-onsen") {
+    const jan = evalRange(CITIES.tokyo, "2027-01-04", "2027-01-08", 2);
+    return [
+      ["箱根住一晚還是當天來回好？",
+       "想把登山電車、空中纜車、海賊船繞一圈再泡湯，住一晚；只想泡湯，當天來回就好。繞圈加泡湯一天走完太趕，傍晚泡完湯還要趕車回東京，箱根最舒服的那段就沒了。只泡湯的話，箱根湯寮平日大人 1,700 日圓起、天山湯治鄉 1,450 日圓，都在湯本一帶。"],
+      ["箱根周遊券值得買嗎？多少錢？",
+       "繞黃金路線就值得，只去湯本泡湯就不要買。新宿出發 2 日版大人 7,100 日圓、3 日版 7,500 日圓（2025 年 10 月 1 日起新價，舊文寫的 6,100 已過期），含小田急線來回各一次和箱根山裡 8 種交通無限搭。浪漫號特急券另付單程 1,200 日圓，合計 9,500 日圓。"],
+      ["2027 年什麼時候去箱根最划算？纜車會停駛嗎？",
+       `1 月上旬。東京住宿 1 月只要平常價錢的 1.1 倍，1 月 4 日到 8 日五天兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，冬天富士山能見度也最好。注意空中纜車 2027 年 1 月 12 日到 2 月 26 日桃源台到大涌谷段定期點檢停駛，改搭代行巴士；想坐完整纜車，1 月 11 日前去。金額是模型估算，不是即時報價。`]
+    ];
+  }
   const ctx = COLUMN_CONTEXT[a.slug];
   if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
   const city = CITIES[ctx[0]];
@@ -1532,7 +1553,8 @@ const COLUMN_ANSWER = {
   "national-day-city-compare": "2027 國慶連假 10/9–10/11 撞日本體育之日三連休，日本六城住宿 1.9–2.0 倍，8 城最不貴是釜山 1.7 倍、兩人約 30,400 元；挪到光復節連假不用請假，福岡降到 1.3 倍。",
   "hokkaido-snow-festival-2027": "2027 札幌雪祭 2/4–2/11 三會場免費，整段落在台灣春節連假不用請假，北海道住宿 2.1 倍、兩人五天約 73,800 元；改 3 月中旬看春雪降到 1.4 倍，省約 26,200 元。",
   "kyoto-maple-2027-price": "京都 11 月住宿 2.2 倍全年最貴，紅葉高峰週 11/22–11/26 衝到 2.5 倍、兩人約 58,200 元；晚一週 11/29–12/3 降到 1.9 倍，省約 11,100 元，晚楓通常還在。",
-  "tokyo-itinerary": "東京 3 天走東邊淺草晴空塔加西邊原宿澀谷、5 天再加築地銀座和近郊，照區域排不回頭；同一條路線 1 月走住宿 1.1 倍、5 天兩人約 34,600 元，黃金週 2.5 倍約 70,600 元貴一倍。"
+  "tokyo-itinerary": "東京 3 天走東邊淺草晴空塔加西邊原宿澀谷、5 天再加築地銀座和近郊，照區域排不回頭；同一條路線 1 月走住宿 1.1 倍、5 天兩人約 34,600 元，黃金週 2.5 倍約 70,600 元貴一倍。",
+  "hakone-onsen": "箱根繞黃金路線加泡湯要住一晚、買 2 日周遊券 7,100 日圓，只泡湯當天來回別買券；2027 年 1 月上旬東京住宿 1.1 倍、兩人約 34,600 元，纜車全線開放，1/12 起桃源台段點檢停駛到 2/26。"
 };
 
 let columnCount = 0;
