@@ -309,7 +309,9 @@ const COLUMN_COVER_CITY = {
   "singapore-f1-national-day": "singapore",
   "spring-festival-city-compare": "okinawa",
   "leave-leverage-2027": "fukuoka",
-  "national-day-city-compare": "busan"
+  "national-day-city-compare": "busan",
+  "hokkaido-snow-festival-2027": "hokkaido",
+  "kyoto-maple-2027-price": "kyoto"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -1038,7 +1040,9 @@ const COLUMN_PUBLISH_DATES = {
   "singapore-f1-national-day": "2026-12-19",
   "spring-festival-city-compare": "2026-12-20",
   "leave-leverage-2027": "2026-12-20",
-  "national-day-city-compare": "2026-12-20"
+  "national-day-city-compare": "2026-12-20",
+  "hokkaido-snow-festival-2027": "2026-12-20",
+  "kyoto-maple-2027-price": "2026-12-20"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1062,7 +1066,9 @@ const COLUMN_CONTEXT = {
   "singapore-f1-national-day": ["fukuoka","2027-10-16","2027-10-18"],
   "spring-festival-city-compare": ["okinawa","2027-02-04","2027-02-10"],
   "leave-leverage-2027": ["fukuoka","2027-06-05","2027-06-09"],
-  "national-day-city-compare": ["busan","2027-10-09","2027-10-11"]
+  "national-day-city-compare": ["busan","2027-10-09","2027-10-11"],
+  "hokkaido-snow-festival-2027": ["hokkaido","2027-02-04","2027-02-08"],
+  "kyoto-maple-2027-price": ["kyoto","2027-11-29","2027-12-03"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1317,6 +1323,20 @@ function columnChart(slug) {
       spring ? "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 6 晚的機票加住宿模型估算，不是即時報價；韓國這段撞農曆新年，在地商家多公休。"
              : "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 2 晚的機票加住宿模型估算，不是即時報價；這段撞日本體育之日三連休。");
   }
+  if (slug === "hokkaido-snow-festival-2027") {
+    const rows = [["雪祭 2/4–2/8", "2027-02-04", "2027-02-08"], ["1 月下旬 1/21–1/25", "2027-01-21", "2027-01-25"], ["3 月中旬 3/11–3/15", "2027-03-11", "2027-03-15"]]
+      .map(([label, s, e]) => ({ label, r: evalRange(CITIES.hokkaido, s, e, 2) }));
+    return barChart("北海道住宿是平常的幾倍：雪祭週 vs 前後替代週",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : "" })),
+      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；雪祭週整段落在台灣春節連假裡。");
+  }
+  if (slug === "kyoto-maple-2027-price") {
+    const rows = [["高峰週 11/22–11/26", "2027-11-22", "2027-11-26"], ["11 月中段 11/15–11/19", "2027-11-15", "2027-11-19"], ["晚一週 11/29–12/3", "2027-11-29", "2027-12-03"], ["12 月上旬 12/1–12/5", "2027-12-01", "2027-12-05"]]
+      .map(([label, s, e]) => ({ label, r: evalRange(CITIES.kyoto, s, e, 2) }));
+    return barChart("京都紅葉季住宿是平常的幾倍：哪週最不貴",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : "" })),
+      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；京都 11 月整月 2.2 倍是全年最貴月份。");
+  }
   if (slug === "leave-leverage-2027") {
     const rows = [
       ["春節請 2 休 11", 11 / 2, "休 11 天"],
@@ -1388,6 +1408,30 @@ function columnFaq(a) {
        "因為台灣和日本同一週放假。台灣國慶連假 10 月 9 日到 11 日，日本體育之日三連休也是 10 月 9 日到 11 日，兩邊的人一起擠同一批飯店，東京、大阪、福岡、沖繩住宿都衝到 1.9 倍，京都和北海道 2.0 倍。韓國 10 月 9 日韓文節、11 日補假，首爾 1.8 倍、釜山 1.7 倍，輕一點但也不便宜。"],
       ["不想付國慶週的價，有什麼替代方案？",
        `換一週。10 月 16 日到 18 日請 1 天假，福岡從 ${fuk.avgPrice.toFixed(1)} 倍降到 ${fukAlt.avgPrice.toFixed(1)} 倍，兩人約 ${fukAlt.total.toLocaleString("en-US")} 元，省約 ${(fuk.total - fukAlt.total).toLocaleString("en-US")} 元。或用光復節連假 10 月 23 日到 25 日，一樣不用請假，福岡 1.3 倍、釜山 1.5 倍。`]
+    ];
+  }
+  if (a.slug === "hokkaido-snow-festival-2027") {
+    const fest = evalRange(CITIES.hokkaido, "2027-02-04", "2027-02-08", 2);
+    const mar = evalRange(CITIES.hokkaido, "2027-03-11", "2027-03-15", 2);
+    return [
+      ["2027 北海道雪祭是什麼時候？要門票嗎？",
+       "2027 年 2 月 4 日到 11 日共 8 天，大通、薄野、つどーむ三個會場，免費入場。日期是雪祭官方網站公布的，2027 年雪雕主題與會場地圖官方預計 2026 年 12 月中旬起更新，出發前以官網為準。"],
+      ["雪祭那週北海道住宿貴幾倍？",
+       `我們月曆算，2 月 4 日到 8 日五天四晚住宿約平常價錢的 ${fest.avgPrice.toFixed(1)} 倍，兩個人機票加住宿估算約 ${fest.total.toLocaleString("en-US")} 元。這段整段落在台灣春節連假裡，不用請假，但機票也是全年最貴的時候。北海道 2 月整月住宿平均 2.0 倍，是全年最貴月份。金額是模型估算，不是即時報價。`],
+      ["不堅持看雪雕，什麼時候去北海道最划算？",
+       `3 月中旬。3 月 11 日到 15 日住宿降到 ${mar.avgPrice.toFixed(1)} 倍，兩人約 ${mar.total.toLocaleString("en-US")} 元，比雪祭段省約 ${(fest.total - mar.total).toLocaleString("en-US")} 元，春雪和海鮮都還在。1 月下旬住宿 1.7 倍、兩人約 54,500 元，雪最厚但沒有雪雕。`]
+    ];
+  }
+  if (a.slug === "kyoto-maple-2027-price") {
+    const peak = evalRange(CITIES.kyoto, "2027-11-22", "2027-11-26", 2);
+    const late = evalRange(CITIES.kyoto, "2027-11-29", "2027-12-03", 2);
+    return [
+      ["京都紅葉 2027 什麼時候最紅？",
+       "市區名所高峰通常落在 11 月下旬，永觀堂、東福寺、清水寺、嵐山幾乎同一時間轉紅，晚楓可以延續到 12 月上旬。實際轉色受氣溫影響，2027 年的預測要到當年秋天才公布，出發前以日本氣象協會等當年預測為準。"],
+      ["京都 11 月住宿貴幾倍？",
+       `京都 11 月整月住宿平均是平常價錢的 2.2 倍，全年最貴月份，比櫻花季 4 月的 2.1 倍還高。紅葉高峰週 11 月 22 日到 26 日衝到 ${peak.avgPrice.toFixed(1)} 倍，兩個人機票加住宿估算約 ${peak.total.toLocaleString("en-US")} 元，這段還撞日本勤勞感謝連假。金額是模型估算，不是即時報價。`],
+      ["看京都紅葉哪一週最不貴？",
+       `晚一週出發。11 月 29 日到 12 月 3 日住宿降到 ${late.avgPrice.toFixed(1)} 倍，兩人約 ${late.total.toLocaleString("en-US")} 元，比高峰週省約 ${(peak.total - late.total).toLocaleString("en-US")} 元，清水寺、嵐山的晚楓通常還在。12 月上旬 12 月 1 日到 5 日更降到 1.6 倍、約 41,300 元。`]
     ];
   }
   const ctx = COLUMN_CONTEXT[a.slug];
@@ -1464,7 +1508,9 @@ const COLUMN_ANSWER = {
   "singapore-f1-national-day": "2027 新加坡 F1 在 10/8–10/10，正撞台灣國慶連假 10/9–10/11 不用請假；濱海灣賽道邊飯店過去賽事週約平常週末 3–4 倍，住外圍、提早訂才划算。",
   "spring-festival-city-compare": "2027 春節 2/4–2/10 連休 7 天不用請假，8 城兩人總價最便宜是沖繩約 35,200 元，住宿倍率最低福岡、大阪 1.1 倍；北海道雪祭 2.1 倍約 83,800 元最貴，韓國撞農曆新年多公休。",
   "leave-leverage-2027": "2027 請假槓桿最高是春節請 2 休 11（2/4–2/14），教師節請 1 休 4；最划算的出國組合是端午請 2 休 5 去福岡，住宿 1.1 倍、兩人約 35,000 元，全年無補班日。",
-  "national-day-city-compare": "2027 國慶連假 10/9–10/11 撞日本體育之日三連休，日本六城住宿 1.9–2.0 倍，8 城最不貴是釜山 1.7 倍、兩人約 30,400 元；挪到光復節連假不用請假，福岡降到 1.3 倍。"
+  "national-day-city-compare": "2027 國慶連假 10/9–10/11 撞日本體育之日三連休，日本六城住宿 1.9–2.0 倍，8 城最不貴是釜山 1.7 倍、兩人約 30,400 元；挪到光復節連假不用請假，福岡降到 1.3 倍。",
+  "hokkaido-snow-festival-2027": "2027 札幌雪祭 2/4–2/11 三會場免費，整段落在台灣春節連假不用請假，北海道住宿 2.1 倍、兩人五天約 73,800 元；改 3 月中旬看春雪降到 1.4 倍，省約 26,200 元。",
+  "kyoto-maple-2027-price": "京都 11 月住宿 2.2 倍全年最貴，紅葉高峰週 11/22–11/26 衝到 2.5 倍、兩人約 58,200 元；晚一週 11/29–12/3 降到 1.9 倍，省約 11,100 元，晚楓通常還在。"
 };
 
 let columnCount = 0;
