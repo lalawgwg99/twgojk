@@ -36,7 +36,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
 
   <link rel="preload" as="image" href="/assets/cities/kyoto-1200.webp" imagesrcset="/assets/cities/kyoto-640.webp 640w, /assets/cities/kyoto-1200.webp 1200w" imagesizes="100vw" fetchpriority="high" />
-  <link rel="stylesheet" href="/assets/app.4b079ee6.css" />
+  <link rel="stylesheet" href="/assets/app.5a1478a8.css" />
   <!-- Travelpayouts Drive 追蹤碼（Project 612675） -->
   <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
     (function () {
@@ -127,6 +127,17 @@
         </div>
 
         <div class="month-strip" id="monthStrip"></div>
+
+        <!-- 月曆判斷句：先給結論再給格子，數字由 app.js calVerdictFor 即時算
+             （跟「選取本月最佳 5 日」同一套算法）；build 會把靜態值同步成該頁城市月份 -->
+        <div class="cal-verdict" id="calVerdict">
+          <p class="cal-verdict-title"><span class="dot dot-g" id="calVerdictDot" aria-hidden="true"></span><span id="calVerdictTitle">這個月最划算：2/14–2/18，住宿 1.1×</span></p>
+          <p class="cal-verdict-sub" id="calVerdictSub">房價跟平常差不多。先看這段，再點下面日期改成你想去的那幾天。</p>
+          <div class="cal-scale" aria-hidden="true">
+            <div class="cal-scale-bar"><span class="cal-scale-seg seg-g"></span><span class="cal-scale-seg seg-y"></span><span class="cal-scale-seg seg-r"></span><span class="cal-scale-marker" id="calVerdictMarker" style="left:30%"></span></div>
+            <div class="cal-scale-labels"><span>划算</span><span>普通</span><span>人多又貴</span></div>
+          </div>
+        </div>
 
         <div class="legend">
           <div class="legend-items">
@@ -375,7 +386,7 @@
   <button type="button" id="stickyBar" class="sticky-bar" onclick="document.getElementById('sec-result').scrollIntoView({behavior:'smooth'})">看結果 ↓</button>
 
   <script>window.__DEFAULT_CITY__="kyoto";window.__DEFAULT_YEAR__=2027;window.__DEFAULT_MONTH__=1;</script>
-  <script src="/assets/app.e47ff1a4.js" defer></script>
+  <script src="/assets/app.d81ae447.js" defer></script>
 
   
   <article class="wrap" style="padding:0 22px 56px;font-size:0.84rem;color:var(--ink-72);line-height:1.85;">

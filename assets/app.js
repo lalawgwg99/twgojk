@@ -2955,6 +2955,7 @@
         if (nextBtn) { nextBtn.disabled = state.month === 11; nextBtn.setAttribute("aria-disabled", String(state.month === 11)); }
         hint.classList.toggle("is-pending", !!state.pendingStart);
       }
+      renderCalVerdict();
     }
 
     function handleDayClick(dateStr) {
@@ -2983,23 +2984,78 @@
       }
     }
 
-    function selectBestWeekInMonth() {
-      const city = CITIES[state.cityId];
-      const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+    // 本月最佳 5 日：唯一算法。「選取本月最佳 5 日」按鈕、月曆上方判斷句、
+    // build 產月份頁靜態值都用這支，不准另寫一套（數字才對得起來）。
+    function bestFiveInMonth(city, year, month) {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
       let bestStart = 1, bestScore = -999;
-
       for (let d = 1; d <= daysInMonth - 4; d++) {
         let score = 0;
         for (let k = 0; k < 5; k++) {
-          const info = evalSingleDay(city, new Date(state.year, state.month, d + k));
+          const info = evalSingleDay(city, new Date(year, month, d + k));
           score += (info.level === "green" ? 10 : (info.level === "yellow" ? 4 : -10)) - info.price * 2;
         }
         if (score > bestScore) { bestScore = score; bestStart = d; }
       }
+      return {
+        startStr: fmtDate(new Date(year, month, bestStart)),
+        endStr: fmtDate(new Date(year, month, bestStart + 4))
+      };
+    }
 
+    // 月曆上方判斷句：先給結論再給格子。倍率用 evalRange 同一套（住幾晚算幾晚，
+    // 跟按下「選取本月最佳 5 日」後結果卡顯示的倍率一致）。
+    // 黃燈／紅燈不硬講「最划算」：黃講「最划算的一段」＋原因，紅講「最不貴的一段」。
+    function calVerdictFor(city, year, month) {
+      const { startStr, endStr } = bestFiveInMonth(city, year, month);
+      const r = evalRange(city, startStr, endStr);
+      const range = `${fmtMD(startStr)}–${fmtMD(endStr)}`;
+      const mult = `${r.avgPrice.toFixed(1)}×`;
+      let title, sub;
+      if (r.level === "green") {
+        title = `這個月最划算：${range}，住宿 ${mult}`;
+        sub = `${priceWord(r.avgPrice)}。先看這段，再點下面日期改成你想去的那幾天。`;
+      } else if (r.level === "yellow") {
+        title = `這個月最划算的一段：${range}，住宿 ${mult}`;
+        const localHits = r.allHits.filter(h => h.country !== "TW");
+        const why = r.avgPrice > 1.15
+          ? "，已經是這個月裡相對便宜的一段"
+          : (localHits.length
+            ? `，只是會碰上${localHits.map(h => h.name).join("、")}，人會多一點`
+            : (r.mid.rainPct >= 42 ? "，只是這個月雨比較多" : "，只是天氣要多留意"));
+        sub = `${priceWord(r.avgPrice)}${why}。先看這段，再點下面日期改成你想去的那幾天。`;
+      } else {
+        title = `這個月最不貴的一段：${range}，住宿 ${mult}`;
+        sub = `${priceWord(r.avgPrice)}，整個${month + 1}月都偏貴。想省錢可以換個月份看看；日期照樣能點。`;
+      }
+      // 刻度指針位置：綠段 0–40%（≤1.15）、黃段 40–65%（1.15–1.7）、紅段 65–100%（>1.7），
+      // 跟 priceShort 同一組門檻，指針落在哪段就跟文案講的等級一致。
+      const a = r.avgPrice;
+      const markerPct = a <= 1.15
+        ? Math.max(3, Math.min(37, 4 + (a - 0.9) / 0.25 * 33))
+        : (a <= 1.7
+          ? 40 + (a - 1.15) / 0.55 * 25
+          : Math.min(97, 65 + (a - 1.7) / 0.7 * 32));
+      return { title, sub, level: r.level, avgPrice: r.avgPrice, startStr, endStr, markerPct: Math.round(markerPct) };
+    }
+
+    function renderCalVerdict() {
+      const titleEl = document.getElementById("calVerdictTitle");
+      if (!titleEl) return;
+      const v = calVerdictFor(CITIES[state.cityId], state.year, state.month);
+      titleEl.textContent = v.title;
+      document.getElementById("calVerdictSub").textContent = v.sub;
+      const dot = document.getElementById("calVerdictDot");
+      dot.className = `dot ${v.level === "green" ? "dot-g" : (v.level === "yellow" ? "dot-y" : "dot-r")}`;
+      document.getElementById("calVerdictMarker").style.left = `${v.markerPct}%`;
+    }
+
+    function selectBestWeekInMonth() {
+      const city = CITIES[state.cityId];
+      const best = bestFiveInMonth(city, state.year, state.month);
       state.pendingStart = null;
-      state.startStr = fmtDate(new Date(state.year, state.month, bestStart));
-      state.endStr = fmtDate(new Date(state.year, state.month, bestStart + 4));
+      state.startStr = best.startStr;
+      state.endStr = best.endStr;
       renderAll();
       announce(`已選 ${fmtMD(state.startStr)} 到 ${fmtMD(state.endStr)}，這是這個月比較划算的 5 天。`);
     }

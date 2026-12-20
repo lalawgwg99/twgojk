@@ -463,6 +463,51 @@
       cursor: pointer;
     }
 
+    /* 月曆判斷句：先給結論再給格子（少框，靠字級字重與留白分區） */
+    .cal-verdict { margin: 2px 0 18px; }
+    .cal-verdict-title {
+      margin: 0;
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.45;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .cal-verdict-title .dot { width: 11px; height: 11px; flex: none; position: relative; top: -1px; }
+    .cal-verdict-sub {
+      margin: 6px 0 0;
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: var(--ink-72);
+    }
+    .cal-scale { margin-top: 14px; }
+    .cal-scale-bar { position: relative; display: flex; height: 6px; }
+    .cal-scale-seg { height: 100%; }
+    .cal-scale-seg.seg-g { width: 40%; background: var(--opt-dot); }
+    .cal-scale-seg.seg-y { width: 25%; background: var(--std-dot); }
+    .cal-scale-seg.seg-r { width: 35%; background: var(--peak-dot); }
+    .cal-scale-marker {
+      position: absolute;
+      top: -4px;
+      width: 3px;
+      height: 14px;
+      background: var(--ink);
+      transform: translateX(-50%);
+    }
+    .cal-scale-labels {
+      display: flex;
+      margin-top: 7px;
+      font-size: 0.78rem;
+      color: var(--ink-72);
+    }
+    .cal-scale-labels span:first-child { width: 40%; }
+    .cal-scale-labels span:nth-child(2) { width: 25%; text-align: center; }
+    .cal-scale-labels span:last-child { width: 35%; text-align: right; }
+
     .dow-row {
       display: grid;
       grid-template-columns: repeat(7, 1fr);

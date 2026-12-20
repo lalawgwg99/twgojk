@@ -60,29 +60,32 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack, aviasalesSearchUrl, kkdayCityUrl, leaveDays, leaveText, priceWord, priceShort, levelLabel };",
+  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack, aviasalesSearchUrl, kkdayCityUrl, leaveDays, leaveText, priceWord, priceShort, levelLabel, bestFiveInMonth, calVerdictFor };",
   sandbox
 );
-const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack, aviasalesSearchUrl, kkdayCityUrl, leaveDays, leaveText, priceWord, priceShort, levelLabel } = sandbox.__EXPORTS__;
+const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack, aviasalesSearchUrl, kkdayCityUrl, leaveDays, leaveText, priceWord, priceShort, levelLabel, bestFiveInMonth, calVerdictFor } = sandbox.__EXPORTS__;
 
 // 月份頁封面靜態值：照 app.js 進頁流程（selectBestWeekInMonth 挑該月最佳 5 天
 // → renderDetail 封面同步）同一套算法產出，爬蟲不跑 JS 也讀到該城市正確文案，
 // JS 載入後覆蓋的值與靜態一致。改 app.js 封面文案時這裡要同步。
 function bestWeekInMonth(city, mIdx) {
-  const daysInMonth = new Date(TARGET_YEAR, mIdx + 1, 0).getDate();
-  let bestStart = 1, bestScore = -999;
-  for (let d = 1; d <= daysInMonth - 4; d++) {
-    let score = 0;
-    for (let k = 0; k < 5; k++) {
-      const info = evalSingleDay(city, new Date(TARGET_YEAR, mIdx, d + k));
-      score += (info.level === "green" ? 10 : (info.level === "yellow" ? 4 : -10)) - info.price * 2;
-    }
-    if (score > bestScore) { bestScore = score; bestStart = d; }
+  const best = bestFiveInMonth(city, TARGET_YEAR, mIdx);
+  return { start: best.startStr, end: best.endStr };
+}
+// 月曆判斷句靜態值：跟 app.js renderCalVerdict 同一支 calVerdictFor，
+// 爬蟲不跑 JS 也讀到該城市該月的正確判斷句，JS 載入後覆蓋同值。
+function applyCalVerdictStatic(html, city, mIdx) {
+  const v = calVerdictFor(city, TARGET_YEAR, mIdx);
+  const dotCls = v.level === "green" ? "dot-g" : (v.level === "yellow" ? "dot-y" : "dot-r");
+  const out = html
+    .replace(/(<span class="dot )dot-[gyr](" id="calVerdictDot")/, `$1${dotCls}$2`)
+    .replace(/(<span id="calVerdictTitle">)[^<]*(<\/span>)/, `$1${v.title}$2`)
+    .replace(/(<p class="cal-verdict-sub" id="calVerdictSub">)[^<]*(<\/p>)/, `$1${v.sub}$2`)
+    .replace(/(<span class="cal-scale-marker" id="calVerdictMarker" style="left:)[0-9]+%(">)/, `$1${v.markerPct}%$2`);
+  if (!out.includes(`id="calVerdictTitle">${v.title}</span>`) || !out.includes(`id="calVerdictSub">${v.sub}</p>`)) {
+    throw new Error(`cal verdict static replace failed: ${city.id} month ${mIdx + 1}`);
   }
-  return {
-    start: fmtDate(new Date(TARGET_YEAR, mIdx, bestStart)),
-    end: fmtDate(new Date(TARGET_YEAR, mIdx, bestStart + 4))
-  };
+  return out;
 }
 function coverStaticFor(city, mIdx) {
   const { start: startStr, end: endStr } = bestWeekInMonth(city, mIdx);
@@ -451,6 +454,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       .replace("<!-- SEO_HEAD -->", seoHead)
       .replace("<!-- SEO_CONTENT -->", seoContent)
       .replace("<!-- DEFAULT_INIT -->", defaultInit);
+    html = applyCalVerdictStatic(html, city, mIdx);
     // replace 沒 match 不會報錯：封面文案沒換掉就讓 build 失敗，不默默上線錯城市
     if (!html.includes(`id="coverTitle">${cover.title}</h1>`) || !html.includes(`id="coverKicker">${cover.kicker}</p>`) || !html.includes(`id="coverSeal">${cover.seal}</div>`) || !html.includes(`id="monthLabel" class="cal-month-label">${TARGET_YEAR} 年 ${mNum} 月</div>`) || !html.includes(`property="og:url" content="${pageUrl}"`)) {
       throw new Error(`cover static replace failed: ${dirSlug}`);
@@ -1659,6 +1663,7 @@ try {
       .replace(/(<div class="cover-stat-n" id="coverStatDays">)[^<]*(<\/div>)/, `$1${cover.days}$2`)
       .replace(/(<div id="monthLabel" class="cal-month-label">)[^<]*(<\/div>)/, `$1${TARGET_YEAR} 年 ${mIdx + 1} 月$2`)
       .replace(/(<span id="monthEn" class="cal-month-en">)[^<]*(<\/span>)/, `$1${monthEn}$2`);
+    home = applyCalVerdictStatic(home, CITIES.tokyo, mIdx);
     if (!home.includes(`id="monthLabel" class="cal-month-label">${TARGET_YEAR} 年 ${mIdx + 1} 月</div>`)) {
       throw new Error("homepage static month label sync failed");
     }
