@@ -311,7 +311,8 @@ const COLUMN_COVER_CITY = {
   "leave-leverage-2027": "fukuoka",
   "national-day-city-compare": "busan",
   "hokkaido-snow-festival-2027": "hokkaido",
-  "kyoto-maple-2027-price": "kyoto"
+  "kyoto-maple-2027-price": "kyoto",
+  "tokyo-itinerary": "tokyo"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -1068,7 +1069,8 @@ const COLUMN_CONTEXT = {
   "leave-leverage-2027": ["fukuoka","2027-06-05","2027-06-09"],
   "national-day-city-compare": ["busan","2027-10-09","2027-10-11"],
   "hokkaido-snow-festival-2027": ["hokkaido","2027-02-04","2027-02-08"],
-  "kyoto-maple-2027-price": ["kyoto","2027-11-29","2027-12-03"]
+  "kyoto-maple-2027-price": ["kyoto","2027-11-29","2027-12-03"],
+  "tokyo-itinerary": ["tokyo","2027-01-15","2027-01-19"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1337,6 +1339,13 @@ function columnChart(slug) {
       rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : "" })),
       "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；京都 11 月整月 2.2 倍是全年最貴月份。");
   }
+  if (slug === "tokyo-itinerary") {
+    const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["6 月 6/13–6/17", "2027-06-13", "2027-06-17"], ["10 月 10/16–10/20", "2027-10-16", "2027-10-20"], ["櫻花季 4/3–4/7", "2027-04-03", "2027-04-07"], ["黃金週 4/30–5/4", "2027-04-30", "2027-05-04"]]
+      .map(([label, s, e]) => ({ label, r: evalRange(CITIES.tokyo, s, e, 2) }));
+    return barChart("同一條東京 5 天路線，什麼時候走住宿是平常的幾倍",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；路線一樣，挑的週不一樣，總價差一倍。");
+  }
   if (slug === "leave-leverage-2027") {
     const rows = [
       ["春節請 2 休 11", 11 / 2, "休 11 天"],
@@ -1434,6 +1443,18 @@ function columnFaq(a) {
        `晚一週出發。11 月 29 日到 12 月 3 日住宿降到 ${late.avgPrice.toFixed(1)} 倍，兩人約 ${late.total.toLocaleString("en-US")} 元，比高峰週省約 ${(peak.total - late.total).toLocaleString("en-US")} 元，清水寺、嵐山的晚楓通常還在。12 月上旬 12 月 1 日到 5 日更降到 1.6 倍、約 41,300 元。`]
     ];
   }
+  if (a.slug === "tokyo-itinerary") {
+    const jan = evalRange(CITIES.tokyo, "2027-01-17", "2027-01-21", 2);
+    const gw = evalRange(CITIES.tokyo, "2027-04-30", "2027-05-04", 2);
+    return [
+      ["東京第一次去，3 天夠嗎？怎麼排？",
+       "夠走經典。Day 1 東邊：淺草寺、晴空塔、上野阿美橫町，淺草回上野銀座線 5 分鐘。Day 2 西邊：明治神宮、原宿、表參道、澀谷，靠山手線串聯。Day 3 築地場外市場吃早餐、銀座買伴手禮、往機場。住上野或淺草一帶，成田搭 Skyliner 到京成上野最快 41 分鐘。"],
+      ["東京 5 天路線什麼時候走最便宜？",
+       `1 月、2 月和 6 月住宿只要平常價錢的 1.1 倍。1 月 17 日到 21 日五天四晚，兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，要請 4 天假；含週末的 1 月 15 日到 19 日約 36,500 元，請 3 天假。6 月同樣便宜，但下雨機率 44%，要排雨天備案。金額是模型估算，不是即時報價。`],
+      ["東京哪些日子最不建議去？",
+       `黃金週和國慶週。黃金週 4 月 30 日到 5 月 4 日住宿衝到 ${gw.avgPrice.toFixed(1)} 倍，兩人約 ${gw.total.toLocaleString("en-US")} 元，是 1 月的兩倍；國慶 10 月 9 日到 11 日撞日本體育之日三連休，三天兩人約 49,500 元，比 1 月五天還貴。想看櫻花認 4 月 1.8 倍，提早訂可免費取消的房。`]
+    ];
+  }
   const ctx = COLUMN_CONTEXT[a.slug];
   if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
   const city = CITIES[ctx[0]];
@@ -1510,7 +1531,8 @@ const COLUMN_ANSWER = {
   "leave-leverage-2027": "2027 請假槓桿最高是春節請 2 休 11（2/4–2/14），教師節請 1 休 4；最划算的出國組合是端午請 2 休 5 去福岡，住宿 1.1 倍、兩人約 35,000 元，全年無補班日。",
   "national-day-city-compare": "2027 國慶連假 10/9–10/11 撞日本體育之日三連休，日本六城住宿 1.9–2.0 倍，8 城最不貴是釜山 1.7 倍、兩人約 30,400 元；挪到光復節連假不用請假，福岡降到 1.3 倍。",
   "hokkaido-snow-festival-2027": "2027 札幌雪祭 2/4–2/11 三會場免費，整段落在台灣春節連假不用請假，北海道住宿 2.1 倍、兩人五天約 73,800 元；改 3 月中旬看春雪降到 1.4 倍，省約 26,200 元。",
-  "kyoto-maple-2027-price": "京都 11 月住宿 2.2 倍全年最貴，紅葉高峰週 11/22–11/26 衝到 2.5 倍、兩人約 58,200 元；晚一週 11/29–12/3 降到 1.9 倍，省約 11,100 元，晚楓通常還在。"
+  "kyoto-maple-2027-price": "京都 11 月住宿 2.2 倍全年最貴，紅葉高峰週 11/22–11/26 衝到 2.5 倍、兩人約 58,200 元；晚一週 11/29–12/3 降到 1.9 倍，省約 11,100 元，晚楓通常還在。",
+  "tokyo-itinerary": "東京 3 天走東邊淺草晴空塔加西邊原宿澀谷、5 天再加築地銀座和近郊，照區域排不回頭；同一條路線 1 月走住宿 1.1 倍、5 天兩人約 34,600 元，黃金週 2.5 倍約 70,600 元貴一倍。"
 };
 
 let columnCount = 0;
