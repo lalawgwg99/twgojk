@@ -306,7 +306,10 @@ const COLUMN_COVER_CITY = {
   "hokkaido-november": "hokkaido",
   "golden-week-after": "tokyo",
   "japan-korea-off-season": "fukuoka",
-  "singapore-f1-national-day": "singapore"
+  "singapore-f1-national-day": "singapore",
+  "spring-festival-city-compare": "okinawa",
+  "leave-leverage-2027": "fukuoka",
+  "national-day-city-compare": "busan"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -1032,7 +1035,10 @@ const COLUMN_PUBLISH_DATES = {
   "hokkaido-november": "2026-12-15",
   "golden-week-after": "2026-12-15",
   "japan-korea-off-season": "2026-12-15",
-  "singapore-f1-national-day": "2026-12-19"
+  "singapore-f1-national-day": "2026-12-19",
+  "spring-festival-city-compare": "2026-12-20",
+  "leave-leverage-2027": "2026-12-20",
+  "national-day-city-compare": "2026-12-20"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1053,7 +1059,10 @@ const COLUMN_CONTEXT = {
   "fukuoka-228": ["fukuoka","2027-02-27","2027-03-01"], "tokyo-december-lights": ["tokyo","2027-12-10","2027-12-14"],
   "gamcheon-village": ["busan","2027-05-15","2027-05-19"], "hokkaido-november": ["hokkaido","2027-11-12","2027-11-14"],
   "golden-week-after": ["tokyo","2027-05-06","2027-05-10"], "japan-korea-off-season": ["busan","2027-01-17","2027-01-21"],
-  "singapore-f1-national-day": ["fukuoka","2027-10-16","2027-10-18"]
+  "singapore-f1-national-day": ["fukuoka","2027-10-16","2027-10-18"],
+  "spring-festival-city-compare": ["okinawa","2027-02-04","2027-02-10"],
+  "leave-leverage-2027": ["fukuoka","2027-06-05","2027-06-09"],
+  "national-day-city-compare": ["busan","2027-10-09","2027-10-11"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1295,6 +1304,34 @@ function columnChart(slug) {
       tone: hk.m[m][3] >= 1.9 ? "peak" : (hk.m[m][3] <= 1.3 ? "opt" : "")
     })), "7、8 月薰衣草和避暑人潮一起來，房價跳到快兩倍；6 月和 9 月便宜很多。");
   }
+  if (slug === "spring-festival-city-compare" || slug === "national-day-city-compare") {
+    const spring = slug === "spring-festival-city-compare";
+    const [s, e] = spring ? ["2027-02-04", "2027-02-10"] : ["2027-10-09", "2027-10-11"];
+    const rows = Object.values(CITIES).map(c => ({ name: c.name, r: evalRange(c, s, e, 2) }))
+      .sort((a, b) => a.r.total - b.r.total);
+    return barChart(spring ? "春節 2/4–2/10，8 城住宿是平常的幾倍（依兩人總價由低到高）" : "國慶 10/9–10/11，8 城住宿是平常的幾倍（依兩人總價由低到高）",
+      rows.map(({ name, r }) => ({
+        label: name, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`,
+        tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "")
+      })),
+      spring ? "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 6 晚的機票加住宿模型估算，不是即時報價；韓國這段撞農曆新年，在地商家多公休。"
+             : "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 2 晚的機票加住宿模型估算，不是即時報價；這段撞日本體育之日三連休。");
+  }
+  if (slug === "leave-leverage-2027") {
+    const rows = [
+      ["春節請 2 休 11", 11 / 2, "休 11 天"],
+      ["教師節請 1 休 4", 4 / 1, "休 4 天"],
+      ["清明請 3 休 9", 9 / 3, "休 9 天"],
+      ["端午請 2 休 5", 5 / 2, "休 5 天"],
+      ["中秋請 2 休 5", 5 / 2, "休 5 天"],
+      ["行憲請 4 休 10", 10 / 4, "休 10 天"],
+      ["國慶請 4 休 9", 9 / 4, "休 9 天"],
+      ["光復請 4 休 9", 9 / 4, "休 9 天"]
+    ];
+    return barChart("2027 請假槓桿排行：請 1 天假換幾天連休",
+      rows.map(([label, v, text]) => ({ label, value: v, text: `${v.toFixed(1)} 倍・${text}`, tone: v >= 3 ? "opt" : "" })),
+      "槓桿就是連休天數除以請假天數，日期依人事行政總處 116 年辦公日曆表。槓桿高不等於便宜，出國前先看月曆倍率。");
+  }
   return "";
 }
 
@@ -1313,6 +1350,44 @@ function columnFaq(a) {
        "看住哪一區。新加坡不在我們月曆的八座城市裡，這不是本站倍率：過去賽事週的市場整理，濱海灣賽道周邊約平常週末的 3 到 4 倍，烏節路約 1.8 到 2.5 倍，聖淘沙約 1.3 到 1.8 倍，武吉士和外圍區漲得最少。這些是 2026 年賽事週的整理、不是 2027 年報價，實際以訂房平台當下價格為準。"],
       ["不想付賽事週的價，有什麼替代方案？",
        `提早訂可以免費取消的房、改住烏節路或武吉士搭地鐵進場，通常就省一大截。不是非看 F1 不可的話，同一週去日本也撞體育之日三連休，我們月曆算福岡約 1.9 倍，韓國釜山約 ${bus.avgPrice.toFixed(1)} 倍；往後挪一週，10 月 16 日到 18 日請 1 天假，福岡降到約 ${fuk.avgPrice.toFixed(1)} 倍。或用 10 月 23 日到 25 日光復節連假，不用請假。`]
+    ];
+  }
+  if (a.slug === "spring-festival-city-compare") {
+    const oki = evalRange(CITIES.okinawa, "2027-02-04", "2027-02-10", 2);
+    const fuk = evalRange(CITIES.fukuoka, "2027-02-04", "2027-02-10", 2);
+    const hok = evalRange(CITIES.hokkaido, "2027-02-04", "2027-02-10", 2);
+    return [
+      ["2027 春節去日本韓國，哪座城市最不貴？",
+       `春節連假 2 月 4 日到 10 日共 7 天不用請假。八城算下來，兩個人機票加住宿估算最便宜是沖繩約 ${oki.total.toLocaleString("en-US")} 元（住宿 ${oki.avgPrice.toFixed(1)} 倍）；住宿倍率最低是福岡和大阪 1.1 倍，福岡兩人約 ${fuk.total.toLocaleString("en-US")} 元。最貴是北海道雪祭季 ${hok.avgPrice.toFixed(1)} 倍、約 ${hok.total.toLocaleString("en-US")} 元。金額是模型估算，不是即時報價。`],
+      ["春節去韓國好嗎？",
+       "要三思。台灣春節幾乎整段疊上韓國農曆新年 2 月 6 日到 9 日，首爾住宿升到 1.6 倍、釜山 1.5 倍，而且很多在地餐廳和市場直接公休。釜山兩人總價約 38,000 元看起來不貴，但能吃的、能逛的會少一截。想去韓國，挑一月下旬或 228 連假比較好。"],
+      ["春節出國要請假嗎？有更便宜的替代時間嗎？",
+       "不用請假，2 月 4 日到 10 日連休 7 天；再請 2 月 11、12 日兩天，可以連休 11 天。想更便宜，避開春節那週：2 月本來就是福岡、大阪、釜山的淡季，住宿 1.0 到 1.1 倍，貴的主要是春節機票。把日期挪到一月下旬或 228 連假，總價會再降一截。"]
+    ];
+  }
+  if (a.slug === "leave-leverage-2027") {
+    const fuk = evalRange(CITIES.fukuoka, "2027-06-05", "2027-06-09", 2);
+    const bus = evalRange(CITIES.busan, "2027-04-03", "2027-04-11", 2);
+    return [
+      ["2027 年請假槓桿最高的是哪一段？",
+       "春節。連假 2 月 4 日到 10 日共 7 天，再請 2 月 11、12 日兩天，連休 11 天，請 1 天換 5 天半。排第二是教師節，9 月 28 日週二放假，請 9 月 27 日一天連休 4 天。清明請 3 休 9 排第三。2027 年全年沒有補班日，日期依人事行政總處 116 年辦公日曆表。"],
+      ["特休不多，哪一段出國最划算？",
+       `端午請 2 休 5。6 月 9 日週三放假，請 6 月 7、8 日就能連休 5 天，這段去福岡住宿只要平常價錢的 ${fuk.avgPrice.toFixed(1)} 倍，兩個人機票加住宿估算約 ${fuk.total.toLocaleString("en-US")} 元。中秋同樣請 2 休 5，但福岡升到 1.3 倍，韓國還撞中秋公休。`],
+      ["清明請 3 休 9 去哪裡比較不貴？",
+       `清明 4 月 3 日到 11 日連休 9 天，但撞櫻花高峰，東京住宿 1.9 倍、京都 2.2 倍。想省改去釜山，住宿 ${bus.avgPrice.toFixed(1)} 倍、兩人約 ${bus.total.toLocaleString("en-US")} 元；或沖繩約 46,600 元。北海道住宿只要 1.2 倍，但機票貴，總價約 64,800 元。`]
+    ];
+  }
+  if (a.slug === "national-day-city-compare") {
+    const bus = evalRange(CITIES.busan, "2027-10-09", "2027-10-11", 2);
+    const fukAlt = evalRange(CITIES.fukuoka, "2027-10-16", "2027-10-18", 2);
+    const fuk = evalRange(CITIES.fukuoka, "2027-10-09", "2027-10-11", 2);
+    return [
+      ["2027 國慶連假去日本韓國，哪座城市最不貴？",
+       `國慶連假 10 月 9 日到 11 日不用請假，但整段撞日本體育之日三連休，日本六城住宿 1.9 到 2.0 倍。八城最不貴是釜山，住宿 ${bus.avgPrice.toFixed(1)} 倍、兩個人機票加住宿約 ${bus.total.toLocaleString("en-US")} 元；其次沖繩 1.9 倍、約 32,800 元。金額是模型估算，不是即時報價。`],
+      ["國慶週為什麼這麼貴？",
+       "因為台灣和日本同一週放假。台灣國慶連假 10 月 9 日到 11 日，日本體育之日三連休也是 10 月 9 日到 11 日，兩邊的人一起擠同一批飯店，東京、大阪、福岡、沖繩住宿都衝到 1.9 倍，京都和北海道 2.0 倍。韓國 10 月 9 日韓文節、11 日補假，首爾 1.8 倍、釜山 1.7 倍，輕一點但也不便宜。"],
+      ["不想付國慶週的價，有什麼替代方案？",
+       `換一週。10 月 16 日到 18 日請 1 天假，福岡從 ${fuk.avgPrice.toFixed(1)} 倍降到 ${fukAlt.avgPrice.toFixed(1)} 倍，兩人約 ${fukAlt.total.toLocaleString("en-US")} 元，省約 ${(fuk.total - fukAlt.total).toLocaleString("en-US")} 元。或用光復節連假 10 月 23 日到 25 日，一樣不用請假，福岡 1.3 倍、釜山 1.5 倍。`]
     ];
   }
   const ctx = COLUMN_CONTEXT[a.slug];
@@ -1386,7 +1461,10 @@ const COLUMN_ANSWER = {
   "hokkaido-november": "北海道 11 月住宿 1.1 倍換季淡季、白色燈樹節剛亮，週末快閃划算；2 月雪祭 2.0 倍全年最貴。",
   "golden-week-after": "黃金週 4/30–5/2 東京住宿約 2.8 倍，5/6–5/10 掉回約 1.3 倍；五天機票加住宿約 25,600 元，比黃金週三天還便宜。",
   "japan-korea-off-season": "2027 日韓淡季最便宜在 1–2 月、6 月與 11 月北海道：福岡、大阪、釜山、沖繩都有 1.0 倍月份，避開台灣連假更省。",
-  "singapore-f1-national-day": "2027 新加坡 F1 在 10/8–10/10，正撞台灣國慶連假 10/9–10/11 不用請假；濱海灣賽道邊飯店過去賽事週約平常週末 3–4 倍，住外圍、提早訂才划算。"
+  "singapore-f1-national-day": "2027 新加坡 F1 在 10/8–10/10，正撞台灣國慶連假 10/9–10/11 不用請假；濱海灣賽道邊飯店過去賽事週約平常週末 3–4 倍，住外圍、提早訂才划算。",
+  "spring-festival-city-compare": "2027 春節 2/4–2/10 連休 7 天不用請假，8 城兩人總價最便宜是沖繩約 35,200 元，住宿倍率最低福岡、大阪 1.1 倍；北海道雪祭 2.1 倍約 83,800 元最貴，韓國撞農曆新年多公休。",
+  "leave-leverage-2027": "2027 請假槓桿最高是春節請 2 休 11（2/4–2/14），教師節請 1 休 4；最划算的出國組合是端午請 2 休 5 去福岡，住宿 1.1 倍、兩人約 35,000 元，全年無補班日。",
+  "national-day-city-compare": "2027 國慶連假 10/9–10/11 撞日本體育之日三連休，日本六城住宿 1.9–2.0 倍，8 城最不貴是釜山 1.7 倍、兩人約 30,400 元；挪到光復節連假不用請假，福岡降到 1.3 倍。"
 };
 
 let columnCount = 0;
@@ -1538,7 +1616,7 @@ try {
       "itemListElement": articles.map((a, i) => ({ "@type": "ListItem", "position": i + 1, "name": a.title, "url": a.url })) }
   };
   const colSchema = `<script type="application/ld+json">${JSON.stringify(colListJson)}</script>\n  <script type="application/ld+json">${JSON.stringify(colCrumb)}</script>`;
-  const colHtml = columnHead("旅人專欄｜FunGo365", "FunGo365 日韓旅人專欄共 32 篇，涵蓋東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山 2027 年淡旺季、連假避雷與實算房價倍率，幫你判斷哪幾天去最划算。", colIndexUrl, colSchema) + `
+  const colHtml = columnHead("旅人專欄｜FunGo365", "FunGo365 日韓旅人專欄共 36 篇，涵蓋東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山 2027 年淡旺季、連假避雷與實算房價倍率，幫你判斷哪幾天去最划算。", colIndexUrl, colSchema) + `
 <body>
   <a class="skip-link" href="#main">跳到主要內容</a>
   <div class="wrap">
