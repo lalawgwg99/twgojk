@@ -316,7 +316,8 @@ const COLUMN_COVER_CITY = {
   "hakone-onsen": "tokyo",
   "yufuin-onsen": "fukuoka",
   "noboribetsu-onsen": "hokkaido",
-  "osaka-itinerary": "osaka"
+  "osaka-itinerary": "osaka",
+  "fukuoka-itinerary": "fukuoka"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -1051,7 +1052,8 @@ const COLUMN_PUBLISH_DATES = {
   "hakone-onsen": "2026-12-21",
   "yufuin-onsen": "2026-12-22",
   "noboribetsu-onsen": "2026-12-22",
-  "osaka-itinerary": "2026-12-22"
+  "osaka-itinerary": "2026-12-22",
+  "fukuoka-itinerary": "2026-12-22"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1082,7 +1084,8 @@ const COLUMN_CONTEXT = {
   "hakone-onsen": ["tokyo","2027-01-04","2027-01-08"],
   "yufuin-onsen": ["fukuoka","2027-01-17","2027-01-21"],
   "noboribetsu-onsen": ["hokkaido","2027-03-11","2027-03-15"],
-  "osaka-itinerary": ["osaka","2027-01-17","2027-01-21"]
+  "osaka-itinerary": ["osaka","2027-01-17","2027-01-21"],
+  "fukuoka-itinerary": ["fukuoka","2027-01-17","2027-01-21"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1386,6 +1389,13 @@ function columnChart(slug) {
       rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
       "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；路線一樣，挑的週不一樣，總價差一倍。");
   }
+  if (slug === "fukuoka-itinerary") {
+    const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["228 連假接著走 2/27–3/3", "2027-02-27", "2027-03-03"], ["10 月 10/15–10/19", "2027-10-15", "2027-10-19"], ["櫻花季 3/25–3/29", "2027-03-25", "2027-03-29"]]
+      .map(([label, s, e]) => ({ label, r: evalRange(CITIES.fukuoka, s, e, 2) }));
+    return barChart("同一條福岡路線，住宿是平常的幾倍",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.1 倍、兩人約 30,800 元。");
+  }
   if (slug === "leave-leverage-2027") {
     const rows = [
       ["春節請 2 休 11", 11 / 2, "休 11 天"],
@@ -1539,6 +1549,17 @@ function columnFaq(a) {
        `1 月。1 月 17 日到 21 日五天大阪住宿 1.1 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假；黃金週 4 月 30 日到 5 月 4 日衝到 2.5 倍、約 63,600 元，貴一倍。金額是模型估算，不是即時報價。`]
     ];
   }
+  if (a.slug === "fukuoka-itinerary") {
+    const jan = evalRange(CITIES.fukuoka, "2027-01-17", "2027-01-21", 2);
+    return [
+      ["福岡住博多還是天神好？",
+       "拖行李、早班機、想去太宰府柳川方便住博多；愛逛街、晚上想走路去中洲屋台住天神或中洲。機場地鐵到博多 5 分鐘、到天神 11 分鐘，大人都是 260 日圓，兩邊進城都順，差別只在晚上想走回哪裡。"],
+      ["福岡機場到市區怎麼搭？太宰府怎麼去？",
+       "國際線航廈先搭免費聯絡巴士約 10 分鐘到國內線，再搭地鐵。去太宰府：住天神從西鐵福岡（天神）站在二日市轉太宰府線，約 35 分鐘、480 日圓；住博多搭直達巴士「旅人」約 40 分鐘、800 日圓，刷卡或 IC 卡 780 日圓，不用轉車。"],
+      ["2027 年什麼時候走福岡路線最划算？",
+       `1 月。1 月 17 日到 21 日五天福岡住宿 1.0 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.1 倍、約 30,800 元。櫻花季 3 月 25 日到 29 日升到 1.5 倍、約 34,600 元。金額是模型估算，不是即時報價。`]
+    ];
+  }
   const ctx = COLUMN_CONTEXT[a.slug];
   if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
   const city = CITIES[ctx[0]];
@@ -1620,7 +1641,8 @@ const COLUMN_ANSWER = {
   "hakone-onsen": "箱根繞黃金路線加泡湯要住一晚、買 2 日周遊券 7,100 日圓，只泡湯當天來回別買券；2027 年 1 月上旬東京住宿 1.1 倍、兩人約 34,600 元，纜車全線開放，1/12 起桃源台段點檢停駛到 2/26。",
   "yufuin-onsen": "由布院看金鱗湖晨霧要住一晚、只逛街當天來回，由布院之森全車指定席要先訂；2027 年 1 月福岡住宿 1.0 倍、兩人五天約 26,600 元，晨霧機會最高，11 月楓葉衝到 1.8 倍。",
   "noboribetsu-onsen": "登別住一晚泡兩次湯、札幌當天來回太趕，JR 特急加巴士單程約 5,340 日圓；2027 年 3 月中旬北海道住宿 1.4 倍、兩人約 47,600 元，2 月雪祭春節 2.1 倍約 73,800 元避開。",
-  "osaka-itinerary": "大阪 3 天照區域排難波、大阪城天王寺、梅田，5 天加京都奈良各一天不用換飯店；住難波吃逛方便、住梅田去京都快，2027 年 1 月住宿 1.1 倍、兩人五天約 31,200 元，黃金週 2.5 倍貴一倍。"
+  "osaka-itinerary": "大阪 3 天照區域排難波、大阪城天王寺、梅田，5 天加京都奈良各一天不用換飯店；住難波吃逛方便、住梅田去京都快，2027 年 1 月住宿 1.1 倍、兩人五天約 31,200 元，黃金週 2.5 倍貴一倍。",
+  "fukuoka-itinerary": "福岡 3 天照區域排博多老城、天神加大濠公園、太宰府半日，5 天加柳川糸島各一天不用換飯店；住博多進出方便、住天神逛街吃屋台順，2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，櫻花季 1.5 倍。"
 };
 
 let columnCount = 0;
