@@ -317,7 +317,8 @@ const COLUMN_COVER_CITY = {
   "yufuin-onsen": "fukuoka",
   "noboribetsu-onsen": "hokkaido",
   "osaka-itinerary": "osaka",
-  "fukuoka-itinerary": "fukuoka"
+  "fukuoka-itinerary": "fukuoka",
+  "fukuoka-food": "fukuoka"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -1053,7 +1054,8 @@ const COLUMN_PUBLISH_DATES = {
   "yufuin-onsen": "2026-12-22",
   "noboribetsu-onsen": "2026-12-22",
   "osaka-itinerary": "2026-12-22",
-  "fukuoka-itinerary": "2026-12-22"
+  "fukuoka-itinerary": "2026-12-22",
+  "fukuoka-food": "2026-12-23"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1085,7 +1087,8 @@ const COLUMN_CONTEXT = {
   "yufuin-onsen": ["fukuoka","2027-01-17","2027-01-21"],
   "noboribetsu-onsen": ["hokkaido","2027-03-11","2027-03-15"],
   "osaka-itinerary": ["osaka","2027-01-17","2027-01-21"],
-  "fukuoka-itinerary": ["fukuoka","2027-01-17","2027-01-21"]
+  "fukuoka-itinerary": ["fukuoka","2027-01-17","2027-01-21"],
+  "fukuoka-food": ["fukuoka","2027-01-17","2027-01-21"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1396,6 +1399,13 @@ function columnChart(slug) {
       rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
       "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.1 倍、兩人約 30,800 元。");
   }
+  if (slug === "fukuoka-food") {
+    const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["228 連假接著走 2/27–3/3", "2027-02-27", "2027-03-03"], ["10 月 10/15–10/19", "2027-10-15", "2027-10-19"], ["櫻花季 3/25–3/29", "2027-03-25", "2027-03-29"]]
+      .map(([label, s, e]) => ({ label, r: evalRange(CITIES.fukuoka, s, e, 2) }));
+    return barChart("去福岡吃這幾週，住宿是平常的幾倍",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.1 倍、兩人約 30,800 元。吃的東西一樣，差的是房間那一截。");
+  }
   if (slug === "leave-leverage-2027") {
     const rows = [
       ["春節請 2 休 11", 11 / 2, "休 11 天"],
@@ -1560,6 +1570,17 @@ function columnFaq(a) {
        `1 月。1 月 17 日到 21 日五天福岡住宿 1.0 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.1 倍、約 30,800 元。櫻花季 3 月 25 日到 29 日升到 1.5 倍、約 34,600 元。金額是模型估算，不是即時報價。`]
     ];
   }
+  if (a.slug === "fukuoka-food") {
+    const jan = evalRange(CITIES.fukuoka, "2027-01-17", "2027-01-21", 2);
+    return [
+      ["一個人能吃牛腸鍋嗎？",
+       "前田屋可以，一人前 2,068 日圓、辛味 2,288 日圓，收尾強棒麵 308 日圓起；多數牛腸鍋店兩人份起點，一個人去先確認店家規定，不要到了門口才發現吃不了。"],
+      ["福岡屋台要訂位嗎？怎麼玩不踩雷？",
+       "多數現場排隊，不用訂位。福岡約 101 軒屋台在天神、中洲、長浜三區，多數傍晚 6 點半後開、午夜前後收；坐下前先看價目表，一晚跑兩三攤、每攤點一兩樣就走。出發前用福岡市官方 LINE「FUKUOKA GUIDE」查當晚哪攤有開。"],
+      ["2027 年什麼時候去福岡吃最划算？",
+       `1 月。1 月 17 日到 21 日五天福岡住宿 1.0 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，冬天吃鍋正對季；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.1 倍、約 30,800 元。櫻花季 3 月 25 日到 29 日升到 1.5 倍、約 34,600 元。金額是模型估算，不是即時報價。`]
+    ];
+  }
   const ctx = COLUMN_CONTEXT[a.slug];
   if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
   const city = CITIES[ctx[0]];
@@ -1642,7 +1663,8 @@ const COLUMN_ANSWER = {
   "yufuin-onsen": "由布院看金鱗湖晨霧要住一晚、只逛街當天來回，由布院之森全車指定席要先訂；2027 年 1 月福岡住宿 1.0 倍、兩人五天約 26,600 元，晨霧機會最高，11 月楓葉衝到 1.8 倍。",
   "noboribetsu-onsen": "登別住一晚泡兩次湯、札幌當天來回太趕，JR 特急加巴士單程約 5,340 日圓；2027 年 3 月中旬北海道住宿 1.4 倍、兩人約 47,600 元，2 月雪祭春節 2.1 倍約 73,800 元避開。",
   "osaka-itinerary": "大阪 3 天照區域排難波、大阪城天王寺、梅田，5 天加京都奈良各一天不用換飯店；住難波吃逛方便、住梅田去京都快，2027 年 1 月住宿 1.1 倍、兩人五天約 31,200 元，黃金週 2.5 倍貴一倍。",
-  "fukuoka-itinerary": "福岡 3 天照區域排博多老城、天神加大濠公園、太宰府半日，5 天加柳川糸島各一天不用換飯店；住博多進出方便、住天神逛街吃屋台順，2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，櫻花季 1.5 倍。"
+  "fukuoka-itinerary": "福岡 3 天照區域排博多老城、天神加大濠公園、太宰府半日，5 天加柳川糸島各一天不用換飯店；住博多進出方便、住天神逛街吃屋台順，2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，櫻花季 1.5 倍。",
+  "fukuoka-food": "福岡吃的排分工不排名店：拉麵當日常約 1,000 日圓、牛腸鍋當晚餐一人前 2,068 日圓、水炊き套餐 7,700 日圓起留給最重要的一餐，屋台約 101 軒只負責氣氛；2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，冬天吃鍋最對季。"
 };
 
 let columnCount = 0;
