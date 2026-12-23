@@ -319,7 +319,8 @@ const COLUMN_COVER_CITY = {
   "osaka-itinerary": "osaka",
   "fukuoka-itinerary": "fukuoka",
   "fukuoka-food": "fukuoka",
-  "okinawa-itinerary": "okinawa"
+  "okinawa-itinerary": "okinawa",
+  "sakura-8-cities-2027": "tokyo"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -440,6 +441,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       .replace(/<!-- HOME_SCHEMA_START -->[\s\S]*?<!-- HOME_SCHEMA_END -->\s*/, "")
       .replace(/<!-- HOME_CITY_GRID_START -->[\s\S]*?<!-- HOME_CITY_GRID_END -->\s*/, "")
       .replace(/<!-- HOME_VIDEO_START[\s\S]*?<!-- HOME_VIDEO_END -->\s*/, "")
+      .replace(/<!-- HOME_SPRING_START[\s\S]*?<!-- HOME_SPRING_END -->\s*/, "")
       .replace(/<title>[\s\S]*?<\/title>/, `<title>${pageTitle}</title>`)
       .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${pageDesc}" />`)
       .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${pageUrl}" />`)
@@ -1058,7 +1060,8 @@ const COLUMN_PUBLISH_DATES = {
   "osaka-itinerary": "2026-12-22",
   "fukuoka-itinerary": "2026-12-22",
   "fukuoka-food": "2026-12-23",
-  "okinawa-itinerary": "2026-12-23"
+  "okinawa-itinerary": "2026-12-23",
+  "sakura-8-cities-2027": "2026-12-23"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1092,7 +1095,8 @@ const COLUMN_CONTEXT = {
   "osaka-itinerary": ["osaka","2027-01-17","2027-01-21"],
   "fukuoka-itinerary": ["fukuoka","2027-01-17","2027-01-21"],
   "fukuoka-food": ["fukuoka","2027-01-17","2027-01-21"],
-  "okinawa-itinerary": ["okinawa","2027-01-17","2027-01-21"]
+  "okinawa-itinerary": ["okinawa","2027-01-17","2027-01-21"],
+  "sakura-8-cities-2027": ["tokyo","2027-03-25","2027-03-29"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1417,6 +1421,13 @@ function columnChart(slug) {
       rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
       "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.2 倍、兩人約 25,600 元。租車油錢不在模型內。");
   }
+  if (slug === "sakura-8-cities-2027") {
+    const rows = [["東京滿開週 3/25–3/29", "2027-03-25", "2027-03-29", CITIES.tokyo], ["京都滿開週 3/30–4/3", "2027-03-30", "2027-04-03", CITIES.kyoto], ["福岡滿開週 3/29–4/2", "2027-03-29", "2027-04-02", CITIES.fukuoka], ["釜山滿開週 3/30–4/3", "2027-03-30", "2027-04-03", CITIES.busan]]
+      .map(([label, s, e, c]) => ({ label, r: evalRange(c, s, e, 2) }));
+    return barChart("櫻花滿開那週，住宿是平常的幾倍",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；花期依日本氣象株式會社 2026/12/17 第 1 回預測，韓國官方預測 2 月下旬公布。");
+  }
   if (slug === "leave-leverage-2027") {
     const rows = [
       ["春節請 2 休 11", 11 / 2, "休 11 天"],
@@ -1603,6 +1614,17 @@ function columnFaq(a) {
        `1 月。1 月 17 日到 21 日五天沖繩住宿 1.0 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，賞鯨季海景飯店最甜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.2 倍、約 25,600 元。8 月盂蘭盆週衝到 2.3 倍、約 41,200 元，還要賭颱風。金額是模型估算，不是即時報價。`]
     ];
   }
+  if (a.slug === "sakura-8-cities-2027") {
+    const fuk = evalRange(CITIES.fukuoka, "2027-03-29", "2027-04-02", 2);
+    return [
+      ["2027 年日本櫻花什麼時候滿開？",
+       "日本氣象株式會社 2026 年 12 月 17 日第 1 回預測：東京 3 月 27 日滿開、比平年早 4 天，京都 4 月 1 日，大阪和福岡 3 月 31 日，札幌 4 月 23 日。下一回更新是 2027 年 1 月 5 日，越接近 3 月越準。韓國官方預測 2 月下旬才公布，歷年釜山 3 月底到 4 月初、首爾 4 月上旬到中旬滿開。"],
+      ["現在訂櫻花季還來得及嗎？怎麼訂最穩？",
+       "來得及。先鎖可以免費取消的房，預測更新或花期漂移都能改日期；機票看到合理價就下手，不要等花期確定，櫻花週的票只會越賣越少。不能改期的特價票不要跟櫻花日期綁死。"],
+      ["2027 櫻花季哪座城市最便宜？",
+       `福岡和釜山。福岡 3 月 29 日到 4 月 2 日住宿 1.4 倍、兩個人機票加住宿估算約 ${fuk.total.toLocaleString("en-US")} 元，要請 5 天假；釜山 3 月 30 日到 4 月 3 日一樣 1.4 倍、約 32,000 元。京都滿開週 1.9 倍、約 54,300 元最貴。金額是模型估算，不是即時報價。`]
+    ];
+  }
   const ctx = COLUMN_CONTEXT[a.slug];
   if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
   const city = CITIES[ctx[0]];
@@ -1675,8 +1697,8 @@ const COLUMN_ANSWER = {
   "golden-week-after": "黃金週 4/30–5/2 東京住宿約 2.8 倍，5/6–5/10 掉回約 1.3 倍；五天機票加住宿約 25,600 元，比黃金週三天還便宜。",
   "japan-korea-off-season": "2027 日韓淡季最便宜在 1–2 月、6 月與 11 月北海道：福岡、大阪、釜山、沖繩都有 1.0 倍月份，避開台灣連假更省。",
   "singapore-f1-national-day": "2027 新加坡 F1 在 10/8–10/10，正撞台灣國慶連假 10/9–10/11 不用請假；濱海灣賽道邊飯店過去賽事週約平常週末 3–4 倍，住外圍、提早訂才划算。",
-  "spring-festival-city-compare": "2027 春節 2/4–2/10 連休 7 天不用請假，8 城兩人總價最便宜是沖繩約 35,200 元，住宿倍率最低福岡、大阪 1.1 倍；北海道雪祭 2.1 倍約 83,800 元最貴，韓國撞農曆新年多公休。",
-  "leave-leverage-2027": "2027 請假槓桿最高是春節請 2 休 11（2/4–2/14），教師節請 1 休 4；最划算的出國組合是端午請 2 休 5 去福岡，住宿 1.1 倍、兩人約 35,000 元，全年無補班日。",
+  "spring-festival-city-compare": "2027 春節去日本韓國哪裡便宜？2/4–2/10 連休 7 天不用請假，8 城兩人總價最便宜沖繩約 35,200 元，福岡、大阪住宿 1.1 倍；北海道雪祭 2.1 倍約 83,800 元最貴，韓國撞農曆新年多公休。",
+  "leave-leverage-2027": "2027 請假攻略：春節請 2 休 11、清明請 1 休 5、教師節請 1 休 4；最划算的出國組合是端午請 2 休 5 去福岡，住宿 1.1 倍、兩人約 35,000 元，全年無補班日。",
   "national-day-city-compare": "2027 國慶連假 10/9–10/11 撞日本體育之日三連休，日本六城住宿 1.9–2.0 倍，8 城最不貴是釜山 1.7 倍、兩人約 30,400 元；挪到光復節連假不用請假，福岡降到 1.3 倍。",
   "hokkaido-snow-festival-2027": "2027 札幌雪祭 2/4–2/11 三會場免費，整段落在台灣春節連假不用請假，北海道住宿 2.1 倍、兩人五天約 73,800 元；改 3 月中旬看春雪降到 1.4 倍，省約 26,200 元。",
   "kyoto-maple-2027-price": "京都 11 月住宿 2.2 倍全年最貴，紅葉高峰週 11/22–11/26 衝到 2.5 倍、兩人約 58,200 元；晚一週 11/29–12/3 降到 1.9 倍，省約 11,100 元，晚楓通常還在。",
@@ -1687,7 +1709,8 @@ const COLUMN_ANSWER = {
   "osaka-itinerary": "大阪 3 天照區域排難波、大阪城天王寺、梅田，5 天加京都奈良各一天不用換飯店；住難波吃逛方便、住梅田去京都快，2027 年 1 月住宿 1.1 倍、兩人五天約 31,200 元，黃金週 2.5 倍貴一倍。",
   "fukuoka-itinerary": "福岡 3 天照區域排博多老城、天神加大濠公園、太宰府半日，5 天加柳川糸島各一天不用換飯店；住博多進出方便、住天神逛街吃屋台順，2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，櫻花季 1.5 倍。",
   "fukuoka-food": "福岡吃的排分工不排名店：拉麵當日常約 1,000 日圓、牛腸鍋當晚餐一人前 2,068 日圓、水炊き套餐 7,700 日圓起留給最重要的一餐，屋台約 101 軒只負責氣氛；2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，冬天吃鍋最對季。",
-  "okinawa-itinerary": "沖繩 3 天照區域排國際通、首里、南部瀨長島住那霸不租車，5 天租車加中部美國村、北部美麗海古宇利；2027 年 1 月住宿 1.0 倍、兩人五天約 22,400 元，8 月盂蘭盆 2.3 倍避開。"
+  "okinawa-itinerary": "沖繩 3 天照區域排國際通、首里、南部瀨長島住那霸不租車，5 天租車加中部美國村、北部美麗海古宇利；2027 年 1 月住宿 1.0 倍、兩人五天約 22,400 元，8 月盂蘭盆 2.3 倍避開。",
+  "sakura-8-cities-2027": "2027 櫻花東京 3/27 滿開、京都 4/1、福岡大阪 3/31（日本氣象 12/17 第 1 回預測），現在訂還來得及、先鎖免費取消房；滿開週最便宜福岡釜山住宿 1.4 倍兩人約 32,000–33,000 元，京都 1.9 倍約 54,300 元最貴。"
 };
 
 let columnCount = 0;
