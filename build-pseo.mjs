@@ -223,7 +223,7 @@ function affiliateTextStrip(cityId, placement, flight = null) {
 
   const linksHtml = [
     flight ? `<a href="${aviasalesSearchUrl(city.iata, flight.start, flight.end, 2)}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_flight',{city:'${city.id}',placement:'${placement}'})">Aviasales 台北→${city.name}機票比價（${md(flight.start)}–${md(flight.end)}，2 人）→</a>` : "",
-    `<a href="${agodaTrack(agodaDest)}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_agoda',{city:'${city.id}',placement:'${placement}'})">Agoda ${city.name}訂房比價${flight ? `（${md(flight.start)} 入住）` : ""} →</a>`,
+    `<a href="${agodaTrack(agodaDest)}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_agoda',{city:'${city.id}',placement:'${placement}'})">Agoda ${city.name}訂房比價${flight ? `（${md(flight.start)} 入住、${Math.max(1, Math.round((new Date(flight.end) - new Date(flight.start)) / 86400000))} 晚、2 人 1 房）` : ""} →</a>`,
     `<a href="${klookAct}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'${city.id}',placement:'${placement}_act'})">Klook ${city.name}門票體驗 →</a>`,
     `<a href="${klookTour}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_klook',{city:'${city.id}',placement:'${placement}_tour'})">Klook ${city.name}一日遊 →</a>`,
     `<a href="${kkdayUrl}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_kkday',{city:'${city.id}',placement:'${placement}'})">KKday ${city.name}門票與體驗 →</a>`,
@@ -355,8 +355,8 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     const guide = (MONTH_GUIDES[cityId] && MONTH_GUIDES[cityId][mIdx]) || SEASON_GUIDES[cityId][sk];
     const monthHolidays = getHolidaysForMonth(city.country, TARGET_YEAR, mIdx);
 
-    const pageTitle = `${TARGET_YEAR} ${city.name}${mNum}月天氣｜${low}–${high}°C、住宿${basePrice.toFixed(1)}倍、會不會撞連假｜FunGo365`;
-    const pageDesc = `${TARGET_YEAR}年${mNum}月去${city.name}：平均${low}–${high}°C、下雨機率${rainPct}%、住宿約平常價錢的${basePrice.toFixed(1)}倍。會不會撞連假、穿什麼、景點和3天行程、機票加住宿大概多少，一頁看完。`;
+    const pageTitle = `${TARGET_YEAR} ${city.name}${mNum}月天氣｜${low}–${high}°C、住宿整月平均${basePrice.toFixed(1)}倍、會不會撞連假｜FunGo365`;
+    const pageDesc = `${TARGET_YEAR}年${mNum}月去${city.name}：平均${low}–${high}°C、下雨機率${rainPct}%、住宿整月平均約平常價錢的${basePrice.toFixed(1)}倍。會不會撞連假、穿什麼、景點和3天行程、機票加住宿大概多少，這裡講清。`;
 
     const holidaySummary = monthHolidays.length
       ? monthHolidays.map(h => `${h.range} ${h.name}`).join("；")
@@ -464,6 +464,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       .replace(/(<span id="bannerEn" class="banner-en">)[^<]*(<\/span>)/, `$1${city.en}$2`)
       .replace(/(<div id="monthLabel" class="cal-month-label">)[^<]*(<\/div>)/, `$1${TARGET_YEAR} 年 ${mNum} 月$2`)
       .replace(/(<span id="monthEn" class="cal-month-en">)[^<]*(<\/span>)/, `$1${["January","February","March","April","May","June","July","August","September","October","November","December"][mIdx]}$2`)
+      .replace('<div id="tocooWrap" style="margin-top:8px;">', city.country === "KR" ? '<div id="tocooWrap" style="margin-top:8px;display:none;">' : '<div id="tocooWrap" style="margin-top:8px;">')
       .replace("<!-- SEO_HEAD -->", seoHead)
       .replace("<!-- SEO_CONTENT -->", seoContent)
       .replace("<!-- DEFAULT_INIT -->", defaultInit);
@@ -491,7 +492,7 @@ const holidaysPageUrl = `${SITE_URL}/2027-holidays/`;
 const twRows = [
   ["元旦跨年", "1/1（五）– 1/3（日）", "3 日", "碰上日本新年，很多小店休息", "red", "/?city=tokyo&start=2027-01-01&end=2027-01-03"],
   ["農曆春節", "2/4（四）– 2/10（三）", "7 日（請2休11）", "碰上韓國春節 2/6–2/9，很多店休息；去日本還好，就是機票貴", "red", "/?city=tokyo&start=2027-02-04&end=2027-02-10"],
-  ["228 和平紀念日", "2/27（六）– 3/1（一）", "3 日", "沒碰上日韓大連假，去九州、關西看梅花很划算", "green", "/?city=fukuoka&start=2027-02-27&end=2027-03-01"],
+  ["228 和平紀念日", "2/27（六）– 3/1（一）", "3 日", "日本沒大連假、去九州關西看梅花划算；韓國 3/1 三一節連休，去韓國房價會貴一點", "green", "/?city=fukuoka&start=2027-02-27&end=2027-03-01"],
   ["兒童與清明節", "4/3（六）– 4/6（二）", "4 日（請3休9）", "正好櫻花開最滿的時候，看櫻花首爾比京都便宜", "yellow", "/?city=seoul&start=2027-04-03&end=2027-04-07"],
   ["勞動節連假", "4/30（五）– 5/2（日）", "3 日", "正好撞上日本黃金週（4/29–5/5），這時候別飛日本", "red", "/?city=tokyo&start=2027-04-30&end=2027-05-02"],
   ["端午節（週三）", "6/9（三）", "1 日（請2休5）", "沒碰上日韓連假；北海道 6 月沒有梅雨，很適合去", "green", "/?city=hokkaido&start=2027-06-05&end=2027-06-09"],
@@ -783,7 +784,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
   const wettest = [...monthData].sort((a, b) => b.rainPct - a.rainPct)[0];
 
   const hubTitle = `${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 月房價倍數、氣溫與連假總表｜FunGo365`;
-  const hubDesc = `${TARGET_YEAR} ${countryLabel}${city.name}全年怎麼挑：最便宜的是 ${best3.map(x => `${x.mNum}月（${x.basePrice.toFixed(1)}x）`).join("、")}，最貴的是 ${peak2.map(x => `${x.mNum}月（${x.basePrice.toFixed(1)}x）`).join("、")}。12 個月房價是平常的幾倍、天氣怎樣、哪幾段會撞連假，一頁看完。`;
+  const hubDesc = `${TARGET_YEAR} ${countryLabel}${city.name}全年怎麼挑：最便宜的是 ${best3.map(x => `${x.mNum}月（${x.basePrice.toFixed(1)}x）`).join("、")}，最貴的是 ${peak2.map(x => `${x.mNum}月（${x.basePrice.toFixed(1)}x）`).join("、")}。12 個月房價是平常的幾倍、天氣怎樣、哪幾段會撞連假，這裡講清。`;
 
   const hubFaq = {
     "@context": "https://schema.org",
