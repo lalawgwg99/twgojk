@@ -318,7 +318,8 @@ const COLUMN_COVER_CITY = {
   "noboribetsu-onsen": "hokkaido",
   "osaka-itinerary": "osaka",
   "fukuoka-itinerary": "fukuoka",
-  "fukuoka-food": "fukuoka"
+  "fukuoka-food": "fukuoka",
+  "okinawa-itinerary": "okinawa"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -1055,7 +1056,8 @@ const COLUMN_PUBLISH_DATES = {
   "noboribetsu-onsen": "2026-12-22",
   "osaka-itinerary": "2026-12-22",
   "fukuoka-itinerary": "2026-12-22",
-  "fukuoka-food": "2026-12-23"
+  "fukuoka-food": "2026-12-23",
+  "okinawa-itinerary": "2026-12-23"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1088,7 +1090,8 @@ const COLUMN_CONTEXT = {
   "noboribetsu-onsen": ["hokkaido","2027-03-11","2027-03-15"],
   "osaka-itinerary": ["osaka","2027-01-17","2027-01-21"],
   "fukuoka-itinerary": ["fukuoka","2027-01-17","2027-01-21"],
-  "fukuoka-food": ["fukuoka","2027-01-17","2027-01-21"]
+  "fukuoka-food": ["fukuoka","2027-01-17","2027-01-21"],
+  "okinawa-itinerary": ["okinawa","2027-01-17","2027-01-21"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1406,6 +1409,13 @@ function columnChart(slug) {
       rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
       "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.1 倍、兩人約 30,800 元。吃的東西一樣，差的是房間那一截。");
   }
+  if (slug === "okinawa-itinerary") {
+    const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["228 連假接著走 2/27–3/3", "2027-02-27", "2027-03-03"], ["10 月 10/15–10/19", "2027-10-15", "2027-10-19"], ["8 月盂蘭盆 8/10–8/14", "2027-08-10", "2027-08-14"]]
+      .map(([label, s, e]) => ({ label, r: evalRange(CITIES.okinawa, s, e, 2) }));
+    return barChart("同一條沖繩路線，住宿是平常的幾倍",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.2 倍、兩人約 25,600 元。租車油錢不在模型內。");
+  }
   if (slug === "leave-leverage-2027") {
     const rows = [
       ["春節請 2 休 11", 11 / 2, "休 11 天"],
@@ -1581,6 +1591,17 @@ function columnFaq(a) {
        `1 月。1 月 17 日到 21 日五天福岡住宿 1.0 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，冬天吃鍋正對季；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.1 倍、約 30,800 元。櫻花季 3 月 25 日到 29 日升到 1.5 倍、約 34,600 元。金額是模型估算，不是即時報價。`]
     ];
   }
+  if (a.slug === "okinawa-itinerary") {
+    const jan = evalRange(CITIES.okinawa, "2027-01-17", "2027-01-21", 2);
+    return [
+      ["沖繩 3 天要租車嗎？5 天呢？",
+       "3 天住那霸不用租車：單軌電車機場到縣廳前約 13 分鐘、290 日圓，到牧志 320 日圓，國際通、首里、南部半日靠單軌加巴士計程車就夠。5 天要去中部美國村、北部美麗海再租車，租後面兩天就好；那霸開車到美麗海約 2 小時，不開車搭高速巴士約 2 個半小時。"],
+      ["首里城正殿怎麼預約？門票多少？",
+       "2026 年 11 月 23 日正殿重開，收費區大人 1,000 日圓，進正殿內部要先在官方線上預約時段、不另收費，參觀月份兩個月前的 1 日下午 1 點開賣；沒預約也能逛收費區其他地方。單軌到首里站約 27 分鐘、360 日圓，出站走約 15 分鐘，官方建議預約抵達首里站後 40 到 50 分鐘的時段。"],
+      ["2027 年什麼時候走沖繩路線最划算？",
+       `1 月。1 月 17 日到 21 日五天沖繩住宿 1.0 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，賞鯨季海景飯店最甜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.2 倍、約 25,600 元。8 月盂蘭盆週衝到 2.3 倍、約 41,200 元，還要賭颱風。金額是模型估算，不是即時報價。`]
+    ];
+  }
   const ctx = COLUMN_CONTEXT[a.slug];
   if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
   const city = CITIES[ctx[0]];
@@ -1664,7 +1685,8 @@ const COLUMN_ANSWER = {
   "noboribetsu-onsen": "登別住一晚泡兩次湯、札幌當天來回太趕，JR 特急加巴士單程約 5,340 日圓；2027 年 3 月中旬北海道住宿 1.4 倍、兩人約 47,600 元，2 月雪祭春節 2.1 倍約 73,800 元避開。",
   "osaka-itinerary": "大阪 3 天照區域排難波、大阪城天王寺、梅田，5 天加京都奈良各一天不用換飯店；住難波吃逛方便、住梅田去京都快，2027 年 1 月住宿 1.1 倍、兩人五天約 31,200 元，黃金週 2.5 倍貴一倍。",
   "fukuoka-itinerary": "福岡 3 天照區域排博多老城、天神加大濠公園、太宰府半日，5 天加柳川糸島各一天不用換飯店；住博多進出方便、住天神逛街吃屋台順，2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，櫻花季 1.5 倍。",
-  "fukuoka-food": "福岡吃的排分工不排名店：拉麵當日常約 1,000 日圓、牛腸鍋當晚餐一人前 2,068 日圓、水炊き套餐 7,700 日圓起留給最重要的一餐，屋台約 101 軒只負責氣氛；2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，冬天吃鍋最對季。"
+  "fukuoka-food": "福岡吃的排分工不排名店：拉麵當日常約 1,000 日圓、牛腸鍋當晚餐一人前 2,068 日圓、水炊き套餐 7,700 日圓起留給最重要的一餐，屋台約 101 軒只負責氣氛；2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，冬天吃鍋最對季。",
+  "okinawa-itinerary": "沖繩 3 天照區域排國際通、首里、南部瀨長島住那霸不租車，5 天租車加中部美國村、北部美麗海古宇利；2027 年 1 月住宿 1.0 倍、兩人五天約 22,400 元，8 月盂蘭盆 2.3 倍避開。"
 };
 
 let columnCount = 0;
