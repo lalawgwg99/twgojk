@@ -320,7 +320,8 @@ const COLUMN_COVER_CITY = {
   "fukuoka-itinerary": "fukuoka",
   "fukuoka-food": "fukuoka",
   "okinawa-itinerary": "okinawa",
-  "sakura-8-cities-2027": "tokyo"
+  "sakura-8-cities-2027": "tokyo",
+  "japan-tax-refund": "tokyo"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -1061,7 +1062,8 @@ const COLUMN_PUBLISH_DATES = {
   "fukuoka-itinerary": "2026-12-22",
   "fukuoka-food": "2026-12-23",
   "okinawa-itinerary": "2026-12-23",
-  "sakura-8-cities-2027": "2026-12-23"
+  "sakura-8-cities-2027": "2026-12-23",
+  "japan-tax-refund": "2026-12-24"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1096,7 +1098,8 @@ const COLUMN_CONTEXT = {
   "fukuoka-itinerary": ["fukuoka","2027-01-17","2027-01-21"],
   "fukuoka-food": ["fukuoka","2027-01-17","2027-01-21"],
   "okinawa-itinerary": ["okinawa","2027-01-17","2027-01-21"],
-  "sakura-8-cities-2027": ["tokyo","2027-03-25","2027-03-29"]
+  "sakura-8-cities-2027": ["tokyo","2027-03-25","2027-03-29"],
+  "japan-tax-refund": ["tokyo","2027-01-04","2027-01-08"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1428,6 +1431,13 @@ function columnChart(slug) {
       rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
       "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；花期依日本氣象株式會社 2026/12/17 第 1 回預測，韓國官方預測 2 月下旬公布。");
   }
+  if (slug === "japan-tax-refund") {
+    const rows = [["1 月初賣 1/4–1/8", "2027-01-04", "2027-01-08"], ["228 連假接著走 2/27–3/3", "2027-02-27", "2027-03-03"], ["櫻花季 3/25–3/29", "2027-03-25", "2027-03-29"], ["黃金週 4/30–5/4", "2027-04-30", "2027-05-04"]]
+      .map(([label, s, e]) => ({ label, r: evalRange(CITIES.tokyo, s, e, 2) }));
+    return barChart("去東京買東西這幾週，住宿是平常的幾倍",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假。買的東西一樣，差的是房間那一截，退稅退的是消費稅、不是賺錢。");
+  }
   if (slug === "leave-leverage-2027") {
     const rows = [
       ["春節請 2 休 11", 11 / 2, "休 11 天"],
@@ -1625,6 +1635,17 @@ function columnFaq(a) {
        `福岡和釜山。福岡 3 月 29 日到 4 月 2 日住宿 1.4 倍、兩個人機票加住宿估算約 ${fuk.total.toLocaleString("en-US")} 元，要請 5 天假；釜山 3 月 30 日到 4 月 3 日一樣 1.4 倍、約 32,000 元。京都滿開週 1.9 倍、約 54,300 元最貴。金額是模型估算，不是即時報價。`]
     ];
   }
+  if (a.slug === "japan-tax-refund") {
+    const jan = evalRange(CITIES.tokyo, "2027-01-04", "2027-01-08", 2);
+    return [
+      ["日本退稅新制怎麼退？要準備什麼？",
+       "2026 年 11 月 1 日起先付後退：同一家店、同一天買滿未稅 5,000 日圓，結帳出示護照正本、先付含稅價並登記退款方式；出境時託運行李之前，先到機場免稅終端機刷護照，綠燈完成、紅燈去海關櫃台出示物品；海關確認後由店家或退稅業者退款，海關不退錢。購買日起 90 天內要出境，先託運就不能補辦。"],
+      ["藥妝零食拆來吃，退稅會怎樣？",
+       "整張收據全部不能退。海關以一張收據為單位判定，少帶一件、或食品化妝品等消耗品已在日本拆封使用，該筆全部失去資格，不是只扣那一件。想先吃的零食另外結帳，不要跟免稅單混在一起；衣服鞋包用過沒關係，帶得出去就好。"],
+      ["2027 年什麼時候去東京買東西最划算？",
+       `1 月初賣季。1 月 4 日到 8 日五天東京住宿 ${jan.avgPrice.toFixed(1)} 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 5 天假，折扣季加退稅買大件最有感；228 連假 2 月 27 日到 3 月 1 日三天不用請假，適合藥妝快閃補貨。金額是模型估算，不是即時報價。`]
+    ];
+  }
   const ctx = COLUMN_CONTEXT[a.slug];
   if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
   const city = CITIES[ctx[0]];
@@ -1710,7 +1731,8 @@ const COLUMN_ANSWER = {
   "fukuoka-itinerary": "福岡 3 天照區域排博多老城、天神加大濠公園、太宰府半日，5 天加柳川糸島各一天不用換飯店；住博多進出方便、住天神逛街吃屋台順，2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，櫻花季 1.5 倍。",
   "fukuoka-food": "福岡吃的排分工不排名店：拉麵當日常約 1,000 日圓、牛腸鍋當晚餐一人前 2,068 日圓、水炊き套餐 7,700 日圓起留給最重要的一餐，屋台約 101 軒只負責氣氛；2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，冬天吃鍋最對季。",
   "okinawa-itinerary": "沖繩 3 天照區域排國際通、首里、南部瀨長島住那霸不租車，5 天租車加中部美國村、北部美麗海古宇利；2027 年 1 月住宿 1.0 倍、兩人五天約 22,400 元，8 月盂蘭盆 2.3 倍避開。",
-  "sakura-8-cities-2027": "2027 櫻花東京 3/27 滿開、京都 4/1、福岡大阪 3/31（日本氣象 12/17 第 1 回預測），現在訂還來得及、先鎖免費取消房；滿開週最便宜福岡釜山住宿 1.4 倍兩人約 32,000–33,000 元，京都 1.9 倍約 54,300 元最貴。"
+  "sakura-8-cities-2027": "2027 櫻花東京 3/27 滿開、京都 4/1、福岡大阪 3/31（日本氣象 12/17 第 1 回預測），現在訂還來得及、先鎖免費取消房；滿開週最便宜福岡釜山住宿 1.4 倍兩人約 32,000–33,000 元，京都 1.9 倍約 54,300 元最貴。",
+  "japan-tax-refund": "日本退稅 2026/11/1 起先付後退：店內付含稅價、機場託運前刷免稅機台、海關確認後店家退款，未稅滿 5,000 日圓、90 天內出境；少帶一件整張單不能退。1 月去東京買住宿 1.1 倍兩人約 34,600 元。"
 };
 
 let columnCount = 0;
