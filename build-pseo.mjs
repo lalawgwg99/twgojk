@@ -321,7 +321,8 @@ const COLUMN_COVER_CITY = {
   "fukuoka-food": "fukuoka",
   "okinawa-itinerary": "okinawa",
   "sakura-8-cities-2027": "tokyo",
-  "japan-tax-refund": "tokyo"
+  "japan-tax-refund": "tokyo",
+  "busan-itinerary": "busan"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -1063,7 +1064,8 @@ const COLUMN_PUBLISH_DATES = {
   "fukuoka-food": "2026-12-23",
   "okinawa-itinerary": "2026-12-23",
   "sakura-8-cities-2027": "2026-12-23",
-  "japan-tax-refund": "2026-12-24"
+  "japan-tax-refund": "2026-12-24",
+  "busan-itinerary": "2026-12-24"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1099,7 +1101,8 @@ const COLUMN_CONTEXT = {
   "fukuoka-food": ["fukuoka","2027-01-17","2027-01-21"],
   "okinawa-itinerary": ["okinawa","2027-01-17","2027-01-21"],
   "sakura-8-cities-2027": ["tokyo","2027-03-25","2027-03-29"],
-  "japan-tax-refund": ["tokyo","2027-01-04","2027-01-08"]
+  "japan-tax-refund": ["tokyo","2027-01-04","2027-01-08"],
+  "busan-itinerary": ["busan","2027-01-17","2027-01-21"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1438,6 +1441,13 @@ function columnChart(slug) {
       rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
       "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假。買的東西一樣，差的是房間那一截，退稅退的是消費稅、不是賺錢。");
   }
+  if (slug === "busan-itinerary") {
+    const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["228 連假接著走 2/27–3/3", "2027-02-27", "2027-03-03"], ["5 月 5/15–5/19", "2027-05-15", "2027-05-19"], ["10 月 10/15–10/19", "2027-10-15", "2027-10-19"], ["8 月 8/10–8/14", "2027-08-10", "2027-08-14"]]
+      .map(([label, s, e]) => ({ label, r: evalRange(CITIES.busan, s, e, 2) }));
+    return barChart("同一條釜山路線，住宿是平常的幾倍",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.1 倍、兩人約 24,500 元。膠囊列車門票不在模型內。");
+  }
   if (slug === "leave-leverage-2027") {
     const rows = [
       ["春節請 2 休 11", 11 / 2, "休 11 天"],
@@ -1646,6 +1656,17 @@ function columnFaq(a) {
        `1 月初賣季。1 月 4 日到 8 日五天東京住宿 ${jan.avgPrice.toFixed(1)} 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 5 天假，折扣季加退稅買大件最有感；228 連假 2 月 27 日到 3 月 1 日三天不用請假，適合藥妝快閃補貨。金額是模型估算，不是即時報價。`]
     ];
   }
+  if (a.slug === "busan-itinerary") {
+    const jan = evalRange(CITIES.busan, "2027-01-17", "2027-01-21", 2);
+    return [
+      ["釜山住西面、海雲台還是南浦洞？",
+       "第一次來住西面：地鐵 1、2 號線交會，金海機場輕軌轉地鐵約 25 分鐘、交通卡 1,600 韓元就到，去甘川洞跟海雲台都順。只想看海住海雲台，機場過去約 56 分鐘、1,800 韓元，去西邊那天早出發；愛市場老城住南浦洞，機場約 42 分鐘、1,800 韓元。"],
+      ["膠囊列車怎麼訂？甘川洞幾點去？",
+       "膠囊列車尾浦到青沙浦單程約 30 分鐘，兩人一台 50,000 韓元，官方每週二早上 7 點（韓國時間）開放四週後那一週的票，訂的是入場時段。甘川洞 2027 年 1 月 1 日起居民密集區只開放遊客 9 點到 18 點，冬天到 17 點，早上 9 點多到最穩，搭地鐵 1 號線到土城站 6 號出口換社區巴士上山。"],
+      ["2027 年什麼時候走釜山路線最划算？",
+       `1 月。1 月 17 日到 21 日五天釜山住宿 1.0 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，海風冷但全站最便宜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.1 倍、約 24,500 元。8 月 10 日到 14 日升到 1.7 倍、約 30,700 元，沙灘最擠。金額是模型估算，不是即時報價。`]
+    ];
+  }
   const ctx = COLUMN_CONTEXT[a.slug];
   if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
   const city = CITIES[ctx[0]];
@@ -1732,7 +1753,8 @@ const COLUMN_ANSWER = {
   "fukuoka-food": "福岡吃的排分工不排名店：拉麵當日常約 1,000 日圓、牛腸鍋當晚餐一人前 2,068 日圓、水炊き套餐 7,700 日圓起留給最重要的一餐，屋台約 101 軒只負責氣氛；2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，冬天吃鍋最對季。",
   "okinawa-itinerary": "沖繩 3 天照區域排國際通、首里、南部瀨長島住那霸不租車，5 天租車加中部美國村、北部美麗海古宇利；2027 年 1 月住宿 1.0 倍、兩人五天約 22,400 元，8 月盂蘭盆 2.3 倍避開。",
   "sakura-8-cities-2027": "2027 櫻花東京 3/27 滿開、京都 4/1、福岡大阪 3/31（日本氣象 12/17 第 1 回預測），現在訂還來得及、先鎖免費取消房；滿開週最便宜福岡釜山住宿 1.4 倍兩人約 32,000–33,000 元，京都 1.9 倍約 54,300 元最貴。",
-  "japan-tax-refund": "日本退稅 2026/11/1 起先付後退：店內付含稅價、機場託運前刷免稅機台、海關確認後店家退款，未稅滿 5,000 日圓、90 天內出境；少帶一件整張單不能退。1 月去東京買住宿 1.1 倍兩人約 34,600 元。"
+  "japan-tax-refund": "日本退稅 2026/11/1 起先付後退：店內付含稅價、機場託運前刷免稅機台、海關確認後店家退款，未稅滿 5,000 日圓、90 天內出境；少帶一件整張單不能退。1 月去東京買住宿 1.1 倍兩人約 34,600 元。",
+  "busan-itinerary": "釜山 3 天照區域排西邊甘川洞札嘎其、東邊海雲台膠囊列車、西面田浦，5 天加機張龍宮寺與影島；住西面機場進城約 25 分最省力，2027 年 1 月住宿 1.0 倍、兩人五天約 21,400 元，8 月 1.7 倍避開。"
 };
 
 let columnCount = 0;
