@@ -3844,7 +3844,7 @@
       const budget = document.getElementById("budgetNum").textContent;
       const range = state.startStr === state.endStr ? fmtMD(state.startStr) : `${fmtMD(state.startStr)}–${fmtMD(state.endStr)}`;
       const r = evalRange(city, state.startStr, state.endStr, state.pax);
-      const msg = `【FunGo365】${city.name}（${range}，${daysNightsText(r)}，${leaveText(state.startStr, state.endStr)}，${state.pax} 人）\n這段時間：${verdict}\n機票加住宿大概：${budget}（住宿 ${r.rooms} 間房）\n看月曆：${shareUrl()}`;
+      const msg = `【FunGo365】${city.name}（${range}，${daysNightsText(r)}，${leaveText(state.startStr, state.endStr)}，${state.pax} 人）\n${verdict}\n機票加住宿大概：${budget}（住宿 ${r.rooms} 間房）\n看月曆：${shareUrl()}`;
       await shareOrCopy(msg, "複製好了，貼給旅伴看吧。", null, btn);
     }
 
