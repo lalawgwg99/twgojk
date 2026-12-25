@@ -76,15 +76,15 @@
   <div class="wrap">
     <div class="cover-meta">
       <!-- HOME_SPRING_START 首頁限定：春節訂票窗口入口，build 產月份頁時整段移除 -->
-      <p class="spring-entry"><a href="/column/spring-festival-city-compare/">春節 2/4–2/10 去日韓哪城最不貴？沖繩兩人約 35,200 元、福岡大阪住宿 1.1 倍 →</a></p>
+      <p class="spring-entry"><a href="/column/spring-festival-city-compare/">春節 2/4–2/10 去日韓哪城最不貴？沖繩兩人約 35,200 元、福岡大阪住宿只貴一成 →</a></p>
       <!-- HOME_SPRING_END -->
-      <p class="cover-lede" id="coverLede">沒撞上當地連假，房價跟平常差不多。5天4夜，要請 4 天假，2–10°C，下雨機率 14%。</p>
+      <p class="cover-lede" id="coverLede">沒撞上當地連假，房價比平常貴一成，一晚約 2,640 元（2 人 1 房）。5天4夜，要請 4 天假，2–10°C，下雨機率 14%。</p>
       <div class="cover-stats">
-        <div><div class="cover-stat-n" id="coverStatPrice">1.1×</div><div class="cover-stat-l">住宿倍率</div></div>
+        <div><div class="cover-stat-n" id="coverStatPrice">2,640</div><div class="cover-stat-l">一晚住宿元（2人1房）</div></div>
         <div><div class="cover-stat-n" id="coverStatRain">14%</div><div class="cover-stat-l">下雨機率</div></div>
         <div><div class="cover-stat-n" id="coverStatDays">5天</div><div class="cover-stat-l">已選天數</div></div>
       </div>
-      <p style="margin:12px 0 0;font-size:14px;line-height:1.7;color:var(--ink-48);">倍率怎麼看：1.0 是平常的價錢，1.1 就是貴約一成，2.0 就是貴一倍。</p>
+      <p style="margin:12px 0 0;font-size:14px;line-height:1.7;color:var(--ink-48);">房價這樣看：平常價就是不旺不淡時的價錢，貴一成、貴一半、貴一倍，都是跟平常價比。</p>
       <div class="cover-guide">
         <button type="button" class="cover-guide-btn cover-guide-start" onclick="document.getElementById('sec-calendar').scrollIntoView({behavior:'smooth'})">先選城市和日期 ↓</button>
         <button type="button" class="cover-guide-btn" id="coverFavBtn" onclick="coverFav()">＋ 收藏這組日期</button>
@@ -139,8 +139,8 @@
         <!-- 月曆判斷句：先給結論再給格子，數字由 app.js calVerdictFor 即時算
              （跟「選取本月最佳 5 日」同一套算法）；build 會把靜態值同步成該頁城市月份 -->
         <div class="cal-verdict" id="calVerdict">
-          <p class="cal-verdict-title"><span class="dot dot-g" id="calVerdictDot" aria-hidden="true"></span><span id="calVerdictTitle">這個月最划算：1/17–1/21，住宿 1.1×</span></p>
-          <p class="cal-verdict-sub" id="calVerdictSub">房價跟平常差不多。先看這段，再點下面日期改成你想去的那幾天。</p>
+          <p class="cal-verdict-title"><span class="dot dot-g" id="calVerdictDot" aria-hidden="true"></span><span id="calVerdictTitle">這個月最划算：1/17–1/21，住宿貴一成</span></p>
+          <p class="cal-verdict-sub" id="calVerdictSub">房價比平常貴一成，一晚約 2,640 元（2 人 1 房）。先看這段，再點下面日期改成你想去的那幾天。</p>
           <div class="cal-scale" aria-hidden="true">
             <div class="cal-scale-bar"><span class="cal-scale-seg seg-g"></span><span class="cal-scale-seg seg-y"></span><span class="cal-scale-seg seg-r"></span><span class="cal-scale-marker" id="calVerdictMarker" style="left:30%"></span></div>
             <div class="cal-scale-labels"><span>划算</span><span>普通</span><span>人多又貴</span></div>
@@ -264,7 +264,7 @@
     <!-- MY TRIP LIST (LOCALSTORAGE FAVORITES, NO BACKEND) -->
     <section id="sec-fav" class="fav-section" aria-label="我收藏的日期">
       <h2 class="fav-title" id="favTitle" tabindex="-1">我收藏的日期</h2>
-      <p class="fav-sub">存在這台裝置的瀏覽器裡，不用登入。每次打開都會重新算一次，房價倍率變了，顏色也會跟著變。</p>
+      <p class="fav-sub">存在這台裝置的瀏覽器裡，不用登入。每次打開都會重新算一次，房價貴多少變了，顏色也會跟著變。</p>
       <div id="favList"></div>
     </section>
 
@@ -350,9 +350,9 @@
         <a href="/column/" style="color:inherit;font-size:0.92rem;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px;">看全部 51 篇 →</a>
       </div>
       <p style="color:var(--ink-72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷：這個時間去，划不划算。</p>
-      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/seoul-itinerary/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">首爾3天5天路線照區域排：3天老城、西邊、中區各一天，5天加聖水與水原華城，1月住宿1.1倍兩人約25,700元</a><div style="font-size:0.88rem;color:var(--ink-48);margin-top:2px;">景觀型 · 讀完約 2232 字</div></div>
-      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/seoul-climate-card/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">首爾氣候同行卡怎麼買才划算：3日券10,000韓元、回程去機場那趟含在裡面，但抵達那天不能用，1月住宿1.1倍兩人約25,700元</a><div style="font-size:0.88rem;color:var(--ink-48);margin-top:2px;">交通票券型 · 讀完約 1890 字</div></div>
-      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/busan-itinerary/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">釜山3天5天路線照區域排：3天西邊甘川洞、東邊海雲台各一天，住西面最省力，1月住宿1.0倍兩人約21,400元</a><div style="font-size:0.88rem;color:var(--ink-48);margin-top:2px;">美食型 · 讀完約 2044 字</div></div>
+      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/seoul-itinerary/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">首爾3天5天路線照區域排：3天老城、西邊、中區各一天，5天加聖水與水原華城，1月住宿貴一成兩人約25,700元</a><div style="font-size:0.88rem;color:var(--ink-48);margin-top:2px;">景觀型 · 讀完約 2220 字</div></div>
+      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/seoul-climate-card/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">首爾氣候同行卡怎麼買才划算：3日券10,000韓元、回程去機場那趟含在裡面，但抵達那天不能用，1月住宿貴一成兩人約25,700元</a><div style="font-size:0.88rem;color:var(--ink-48);margin-top:2px;">交通票券型 · 讀完約 1881 字</div></div>
+      <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/busan-itinerary/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">釜山3天5天路線照區域排：3天西邊甘川洞、東邊海雲台各一天，住西面最省力，1月住宿平常價兩人約21,400元</a><div style="font-size:0.88rem;color:var(--ink-48);margin-top:2px;">美食型 · 讀完約 2030 字</div></div>
     </section>
     <!-- COLUMN_TEASER_END -->
 
@@ -402,7 +402,7 @@
         <a href="/tools/overseas-card-calculator/">海外刷卡淨回饋試算</a>
       </div>
       <div style="margin-top:8px;font-size:0.84rem;">
-        聯絡我們：<a href="mailto:mumu9988@muse.ai">聯絡信箱</a> · <a href="/about/">關於 FunGo365</a> · <a href="/methodology/">倍率怎麼算</a> · <a href="/privacy/">隱私政策</a>
+        聯絡我們：<a href="mailto:mumu9988@muse.ai">聯絡信箱</a> · <a href="/about/">關於 FunGo365</a> · <a href="/methodology/">房價怎麼算</a> · <a href="/privacy/">隱私政策</a>
       </div>
     </footer>
   </div>
@@ -410,7 +410,7 @@
   <button type="button" id="stickyBar" class="sticky-bar" onclick="document.getElementById('sec-result').scrollIntoView({behavior:'smooth'})">看結果 ↓</button>
 
   <!-- DEFAULT_INIT -->
-  <script src="/assets/app.d131dfd8.js" defer></script>
+  <script src="/assets/app.0fe2c54c.js" defer></script>
 
   <!-- SEO_CONTENT -->
   

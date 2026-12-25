@@ -60,10 +60,10 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack, aviasalesSearchUrl, kkdayCityUrl, leaveDays, leaveText, priceWord, priceShort, levelLabel, bestFiveInMonth, calVerdictFor };",
+  jsSrc + "\nthis.__EXPORTS__ = { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack, aviasalesSearchUrl, kkdayCityUrl, leaveDays, leaveText, priceWord, priceShort, multPlain, nightlyText, levelLabel, bestFiveInMonth, calVerdictFor };",
   sandbox
 );
-const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack, aviasalesSearchUrl, kkdayCityUrl, leaveDays, leaveText, priceWord, priceShort, levelLabel, bestFiveInMonth, calVerdictFor } = sandbox.__EXPORTS__;
+const { CITIES, SEASON_GUIDES, MONTH_GUIDES, HOLIDAYS, LEAVE_HACKS, getSeasonKey, evalRange, evalSingleDay, fmtDate, fmtMD, LINKS, tpKlook, agodaTrack, aviasalesSearchUrl, kkdayCityUrl, leaveDays, leaveText, priceWord, priceShort, multPlain, nightlyText, levelLabel, bestFiveInMonth, calVerdictFor } = sandbox.__EXPORTS__;
 
 // 月份頁封面靜態值：照 app.js 進頁流程（selectBestWeekInMonth 挑該月最佳 5 天
 // → renderDetail 封面同步）同一套算法產出，爬蟲不跑 JS 也讀到該城市正確文案，
@@ -102,7 +102,7 @@ function coverStaticFor(city, mIdx) {
       : `${city.name}，<br />${mNames[mIdx]}月裡，這幾天比較划算`;
   }
   const seal = levelLabel(r);
-  const priceSay = priceWord(r.avgPrice);
+  const priceSay = priceWord(r.avgPrice, city);
   const localHits = r.allHits.filter(h => h.country !== "TW");
   const twHits = r.allHits.filter(h => h.country === "TW");
   const lede = localHits.length
@@ -113,7 +113,7 @@ function coverStaticFor(city, mIdx) {
   return {
     seal, title, lede,
     kicker: `2027 · ${city.en.toUpperCase()} · ${fmtMD(startStr)} – ${fmtMD(endStr)}`,
-    price: `${r.avgPrice.toFixed(1)}×`,
+    price: `${(Math.round(city.baseNight * r.avgPrice / 10) * 10).toLocaleString("en-US")}`,
     rain: `${r.mid.rainPct}%`,
     days: `${r.dayInfos.length}天`
   };
@@ -187,7 +187,7 @@ function siteTopNav(activeKey) {
 }
 
 // 全站子頁頁尾聯絡列（單一來源：聯絡信箱＋關於／隱私連結）
-const FOOTER_CONTACT = `<div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">聯絡信箱</a> · <a class="link" href="/about/">關於 FunGo365</a> · <a class="link" href="/methodology/">倍率怎麼算</a> · <a class="link" href="/privacy/">隱私政策</a></div>`;
+const FOOTER_CONTACT = `<div>聯絡我們：<a class="link" href="mailto:mumu9988@muse.ai">聯絡信箱</a> · <a class="link" href="/about/">關於 FunGo365</a> · <a class="link" href="/methodology/">房價怎麼算</a> · <a class="link" href="/privacy/">隱私政策</a></div>`;
 
 function detectCityFromLinks(links) {
   for (const p of (links || [])) {
@@ -360,8 +360,8 @@ for (const [cityId, city] of Object.entries(CITIES)) {
     const guide = (MONTH_GUIDES[cityId] && MONTH_GUIDES[cityId][mIdx]) || SEASON_GUIDES[cityId][sk];
     const monthHolidays = getHolidaysForMonth(city.country, TARGET_YEAR, mIdx);
 
-    const pageTitle = `${TARGET_YEAR} ${city.name}${mNum}月天氣｜${low}–${high}°C、住宿整月平均${basePrice.toFixed(1)}倍、會不會撞連假｜FunGo365`;
-    const pageDesc = `${TARGET_YEAR}年${mNum}月去${city.name}：平均${low}–${high}°C、下雨機率${rainPct}%、住宿整月平均約平常價錢的${basePrice.toFixed(1)}倍。會不會撞連假、穿什麼、景點和3天行程、機票加住宿大概多少，這裡講清。`;
+    const pageTitle = `${TARGET_YEAR} ${city.name}${mNum}月天氣｜${low}–${high}°C、住宿整月平均${multPlain(basePrice)}、會不會撞連假｜FunGo365`;
+    const pageDesc = `${TARGET_YEAR}年${mNum}月去${city.name}：平均${low}–${high}°C、下雨機率${rainPct}%、住宿整月平均${multPlain(basePrice)}，一晚約 ${(Math.round(city.baseNight * basePrice / 10) * 10).toLocaleString("en-US")} 元（2 人 1 房）。會不會撞連假、穿什麼、景點和3天行程、機票加住宿大概多少，這裡講清。`;
 
     const holidaySummary = monthHolidays.length
       ? monthHolidays.map(h => `${h.range} ${h.name}`).join("；")
@@ -415,7 +415,7 @@ for (const [cityId, city] of Object.entries(CITIES)) {
   <article class="wrap" style="padding:0 22px 56px;font-size:0.84rem;color:var(--ink-72);line-height:1.85;">
     <div style="border-top:1px solid rgba(26,26,24,0.12);padding-top:32px;max-width:860px;margin:0 auto;">
       <h2 class="font-serif" style="font-size:1.15rem;color:var(--ink);margin:0 0 12px;">${TARGET_YEAR} 年 ${mNum} 月去${city.name}，先看這幾件事</h2>
-      <p style="margin:0 0 14px;">打算 <strong>${TARGET_YEAR} 年 ${mNum} 月</strong>去${countryLabel}${city.name}玩？先講重點：平均氣溫 <strong>${low}–${high}°C</strong>，衣服這樣帶：${wear}。下雨機率約 <strong>${rainPct}%</strong>，住宿大概是平常價錢的 <strong>${basePrice.toFixed(1)} 倍</strong>（平季就是不旺不淡的平常時候，價錢當 1.0；1.1 就是貴約一成）。這個月限定的：<strong>${bonus}</strong>。</p>
+      <p style="margin:0 0 14px;">打算 <strong>${TARGET_YEAR} 年 ${mNum} 月</strong>去${countryLabel}${city.name}玩？先講重點：平均氣溫 <strong>${low}–${high}°C</strong>，衣服這樣帶：${wear}。下雨機率約 <strong>${rainPct}%</strong>，住宿<strong>${multPlain(basePrice)}</strong>，一晚約 ${(Math.round(city.baseNight * basePrice / 10) * 10).toLocaleString("en-US")} 元（2 人 1 房；平常價就是不旺不淡時候的價錢）。這個月限定的：<strong>${bonus}</strong>。</p>
       <h3 class="font-serif" style="font-size:0.96rem;color:var(--ink);margin:18px 0 6px;">一、${TARGET_YEAR} 年 ${mNum} 月，會不會撞上連假？（撞期就是台灣放假、當地也放假，人擠人又貴）</h3>
       <p style="margin:0 0 14px;">${holidaySummary}</p>
       <h3 class="font-serif" style="font-size:0.96rem;color:var(--ink);margin:18px 0 6px;">二、${city.name} ${mNum} 月好玩的</h3>
@@ -741,7 +741,7 @@ ${TOP_NAV_CSS}
 
     <section class="card">
       <h2>四、每個連假去哪個城市好？（56 頁）</h2>
-      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 8px;">台灣每個連假，配上 8 個城市，一頁一頁算給你看：會不會撞上當地連假、房價是平常的幾倍、機票加住宿大概多少、改哪幾天去更便宜。點城市就看得到。</p>
+      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 8px;">台灣每個連假，配上 8 個城市，一頁一頁算給你看：會不會撞上當地連假、房價比平常貴多少、機票加住宿大概多少、改哪幾天去更便宜。點城市就看得到。</p>
       ${holCityLinks}
     </section>
 
@@ -789,8 +789,8 @@ for (const [cityId, city] of Object.entries(CITIES)) {
   const hottest = [...monthData].sort((a, b) => b.high - a.high)[0];
   const wettest = [...monthData].sort((a, b) => b.rainPct - a.rainPct)[0];
 
-  const hubTitle = `${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 月房價倍數、氣溫與連假總表｜FunGo365`;
-  const hubDesc = `${TARGET_YEAR} ${countryLabel}${city.name}全年怎麼挑：最便宜的是 ${best3.map(x => `${x.mNum}月（${x.basePrice.toFixed(1)}x）`).join("、")}，最貴的是 ${peak2.map(x => `${x.mNum}月（${x.basePrice.toFixed(1)}x）`).join("、")}。12 個月房價是平常的幾倍、天氣怎樣、哪幾段會撞連假，這裡講清。`;
+  const hubTitle = `${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 月房價貴多少、氣溫與連假總表｜FunGo365`;
+  const hubDesc = `${TARGET_YEAR} ${countryLabel}${city.name}全年怎麼挑：最便宜的是 ${best3.map(x => `${x.mNum}月（住宿${multPlain(x.basePrice)}）`).join("、")}，最貴的是 ${peak2.map(x => `${x.mNum}月（住宿${multPlain(x.basePrice)}）`).join("、")}。12 個月房價比平常貴多少、天氣怎樣、哪幾段會撞連假，這裡講清。`;
 
   const hubFaq = {
     "@context": "https://schema.org",
@@ -799,12 +799,12 @@ for (const [cityId, city] of Object.entries(CITIES)) {
       {
         "@type": "Question",
         "name": `${TARGET_YEAR} 年去${city.name}幾月最便宜、最划算？`,
-        "acceptedAnswer": { "@type": "Answer", "text": `照我們算的房價倍率，${city.name}最便宜的 3 個月是 ${best3.map(x => `${x.mNum}月（住宿約平常價錢的 ${x.basePrice.toFixed(1)} 倍，下雨機率 ${x.rainPct}%）`).join("、")}，最便宜只要平常價錢的 ${minPrice.toFixed(1)} 倍。` }
+        "acceptedAnswer": { "@type": "Answer", "text": `照我們算的，${city.name}最便宜的 3 個月是 ${best3.map(x => `${x.mNum}月（住宿${multPlain(x.basePrice)}，下雨機率 ${x.rainPct}%）`).join("、")}，最便宜是${multPlain(minPrice)}。` }
       },
       {
         "@type": "Question",
         "name": `${TARGET_YEAR} 年去${city.name}哪幾個月房價最貴、最容易人擠人？`,
-        "acceptedAnswer": { "@type": "Answer", "text": `${city.name}全年住宿最貴的是 ${peak2.map(x => `${x.mNum}月（約平常價錢的 ${x.basePrice.toFixed(1)} 倍，${x.bonus}）`).join("和")}，最高到 ${maxPrice.toFixed(1)} 倍；要是再撞上當地大連假，還會更貴。` }
+        "acceptedAnswer": { "@type": "Answer", "text": `${city.name}全年住宿最貴的是 ${peak2.map(x => `${x.mNum}月（住宿${multPlain(x.basePrice)}，${x.bonus}）`).join("和")}，最貴${multPlain(maxPrice)}；要是再撞上當地大連假，還會更貴。` }
       },
       {
         "@type": "Question",
@@ -943,12 +943,12 @@ ${TOP_NAV_CSS}
     <header class="hero">
       <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · ${city.en} · ${TARGET_YEAR} ANNUAL INDEX</div>
       <h1>${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 個月怎麼挑</h1>
-      <p class="hero-sub">我們把${city.name}全年的房價、天氣和當地連假都整理好了。房價倍率就是跟平常比：平季（不旺不淡的平常時候）當 1.0，1.1 就是貴約一成。看完這頁，就知道幾月去最划算。</p>
-      <p class="hero-answer"><strong>先講結論：</strong>2027 年${city.name}最便宜是 ${best3[0].mNum} 月，住宿整月平均約平常價錢的 ${best3[0].basePrice.toFixed(1)} 倍（氣溫 ${best3[0].low}–${best3[0].high}°C、下雨機率 ${best3[0].rainPct}%）；最貴是 ${peak2[0].mNum} 月，約 ${peak2[0].basePrice.toFixed(1)} 倍。倍率是模型試算、不是即時報價，算法看<a class="link" href="/methodology/">倍率怎麼算</a>。</p>
+      <p class="hero-sub">我們把${city.name}全年的房價、天氣和當地連假都整理好了。房價這樣看：平常價就是不旺不淡時候的價錢，貴一成、貴一半、貴一倍，都是跟平常價比。看完這頁，就知道幾月去最划算。</p>
+      <p class="hero-answer"><strong>先講結論：</strong>2027 年${city.name}最便宜是 ${best3[0].mNum} 月，住宿整月平均${multPlain(best3[0].basePrice)}，一晚約 ${(Math.round(city.baseNight * best3[0].basePrice / 10) * 10).toLocaleString("en-US")} 元（2 人 1 房，氣溫 ${best3[0].low}–${best3[0].high}°C、下雨機率 ${best3[0].rainPct}%）；最貴是 ${peak2[0].mNum} 月，住宿${multPlain(peak2[0].basePrice)}。房價是模型試算、不是即時報價，算法看<a class="link" href="/methodology/">房價怎麼算</a>。</p>
       <figure class="city-hero"><img src="/assets/city-${cityId}.webp" alt="${city.name}城市插畫" width="1200" height="1591" loading="eager" fetchpriority="high" /></figure>
       <div class="focus-row">
-        <div class="focus-num">${minPrice.toFixed(1)}x</div>
-        <div class="focus-meta">${best3[0].mNum} 月最便宜｜最貴是 ${peak2[0].mNum} 月，到 ${maxPrice.toFixed(1)}x</div>
+        <div class="focus-num">${(Math.round(city.baseNight * minPrice / 10) * 10).toLocaleString("en-US")}元</div>
+        <div class="focus-meta">${best3[0].mNum} 月最便宜，一晚約 ${(Math.round(city.baseNight * minPrice / 10) * 10).toLocaleString("en-US")} 元（2 人 1 房）｜最貴是 ${peak2[0].mNum} 月，住宿${multPlain(maxPrice)}</div>
       </div>
       <a href="/?city=${cityId}" class="cta-btn">打開月曆，挑去${city.name}的日期 →</a>
     </header>
@@ -961,7 +961,7 @@ ${TOP_NAV_CSS}
           <div>
             <strong>0${i + 1} · ${city.name} ${x.mNum} 月</strong>
             <span class="pill p-${x.level}" style="margin-left:8px;">${x.levelLabel}</span>
-            <div style="font-size:0.85rem;color:var(--ink-72);margin-top:4px;">住宿約平常的 ${x.basePrice.toFixed(1)} 倍 · 氣溫 ${x.low}–${x.high}°C · 下雨機率 ${x.rainPct}%｜${x.bonus}${x.mNum === 2 ? (city.country === "KR" ? "｜注意：2/6–2/9 韓國春節很多店休息，避開那幾天" : "｜注意：2/4–2/10 台灣春節機票最貴，避開那週") : ""}</div>
+            <div style="font-size:0.85rem;color:var(--ink-72);margin-top:4px;">住宿${multPlain(x.basePrice)}，一晚約 ${(Math.round(city.baseNight * x.basePrice / 10) * 10).toLocaleString("en-US")} 元 · 氣溫 ${x.low}–${x.high}°C · 下雨機率 ${x.rainPct}%｜${x.bonus}${x.mNum === 2 ? (city.country === "KR" ? "｜注意：2/6–2/9 韓國春節很多店休息，避開那幾天" : "｜注意：2/4–2/10 台灣春節機票最貴，避開那週") : ""}</div>
           </div>
           <a class="link" href="/${cityId}-${x.slug}/" style="min-height:44px;display:inline-flex;align-items:center;">看 ${x.mNum} 月怎麼玩 →</a>
         </li>`).join("")}
@@ -972,14 +972,14 @@ ${TOP_NAV_CSS}
       <h2>${city.name} 1 到 12 月，房價和天氣一次看</h2>
       <table>
         <thead>
-          <tr><th>月份</th><th>貴不貴</th><th>房價（平常的幾倍）</th><th>氣溫</th><th>下雨機率</th><th>這個月有什麼</th><th>月曆</th></tr>
+          <tr><th>月份</th><th>貴不貴</th><th>房價（比平常貴多少）</th><th>氣溫</th><th>下雨機率</th><th>這個月有什麼</th><th>月曆</th></tr>
         </thead>
         <tbody>
           ${monthData.map(x => `
           <tr>
             <td><strong>${x.mNum} 月</strong></td>
             <td><span class="pill p-${x.level}">${x.levelLabel}</span></td>
-            <td style="font-family:'DM Mono',monospace;">${x.basePrice.toFixed(1)}x</td>
+            <td>${multPlain(x.basePrice)}<br /><span style="color:var(--ink-72);font-size:0.85rem;">一晚約 ${(Math.round(city.baseNight * x.basePrice / 10) * 10).toLocaleString("en-US")} 元</span></td>
             <td style="font-family:'DM Mono',monospace;">${x.low}–${x.high}°C</td>
             <td style="font-family:'DM Mono',monospace;">${x.rainPct}%</td>
             <td>${x.bonus}</td>
@@ -1117,7 +1117,7 @@ function offSeasonStrip() {
     const u = new URL(LINKS[c.id]); u.searchParams.set("checkIn", w.start);
     u.searchParams.set("los", "4"); u.searchParams.set("adults", "2"); u.searchParams.set("rooms", "1");
     const md = s => `${parseInt(s.slice(5,7),10)}/${parseInt(s.slice(8),10)}`;
-    return `<div style="padding:10px 0;border-top:1px solid var(--ink-14);"><div><strong>${c.name}</strong> 最便宜是 ${bestIdx+1} 月（${c.m[bestIdx][3].toFixed(1)} 倍）：</div><div class="aff-list" style="margin:2px 0 0;">
+    return `<div style="padding:10px 0;border-top:1px solid var(--ink-14);"><div><strong>${c.name}</strong> 最便宜是 ${bestIdx+1} 月（${multPlain(c.m[bestIdx][3])}）：</div><div class="aff-list" style="margin:2px 0 0;">
       <a class="link" href="${agodaTrack(u.toString())}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_agoda',{city:'${c.id}',placement:'off-season'})">Agoda 訂房（${md(w.start)} 入住，2 人 1 房）→</a>
       <a class="link" href="${aviasalesSearchUrl(c.iata, w.start, w.end, 2)}" target="_blank" rel="noopener noreferrer sponsored" onclick="gtag('event','click_flight',{city:'${c.id}',placement:'off-season'})">Aviasales 機票（${md(w.start)}–${md(w.end)}，2 人）→</a></div></div>`;
   }).join("");
@@ -1187,21 +1187,21 @@ function columnParaToHtml(p) {
   return `<p style="margin:0 0 16px;">${t}</p>`;
 }
 function renderDataCard(rows) {
-  const isRateRow = r => / 12 月倍率$/.test(r.k) && (r.v.match(/\d+月\s*[\d.]+/g) || []).length === 12;
+  const isRateRow = r => / 12 月房價貴多少$/.test(r.k) && (r.v.match(/\d+月\s*[\d.]+/g) || []).length === 12;
   let html = "", i = 0;
   while (i < rows.length) {
     if (isRateRow(rows[i])) {
       const group = [];
       while (i < rows.length && isRateRow(rows[i])) { group.push(rows[i]); i++; }
       const trs = group.map(r => {
-        const city = r.k.replace(/ 12 月倍率$/, "");
+        const city = r.k.replace(/ 12 月房價貴多少$/, "");
         const vals = [...r.v.matchAll(/(\d+)月\s*([\d.]+)/g)].map(m => parseFloat(m[2]));
         const min = Math.min(...vals);
-        const tds = vals.map(v => `<td class="${v === min ? "low" : v >= 1.9 ? "high" : ""}">${v.toFixed(1)}</td>`).join("");
+        const tds = vals.map(v => `<td class="${v === min ? "low" : v >= 1.9 ? "high" : ""}">${multPlain(v)}</td>`).join("");
         return `<tr><th class="city" scope="row">${escHtml(city)}</th>${tds}</tr>`;
       }).join("\n        ");
-      html += `<h3 style="font-family:'Noto Serif TC',serif;font-size:1.05rem;margin:8px 0 8px;">全年 12 個月，住宿是平常價錢的幾倍</h3>
-      <p class="rate-legend"><span class="dot" style="background:var(--opt-ink);"></span>這城市全年最便宜的月<span class="dot" style="background:var(--peak-ink);"></span>1.9 以上，旺季很貴</p>
+      html += `<h3 style="font-family:'Noto Serif TC',serif;font-size:1.05rem;margin:8px 0 8px;">全年 12 個月，住宿比平常貴多少</h3>
+      <p class="rate-legend"><span class="dot" style="background:var(--opt-ink);"></span>這城市全年最便宜的月<span class="dot" style="background:var(--peak-ink);"></span>貴九成以上，旺季很貴</p>
       <p style="font-size:0.82rem;color:var(--ink-48);margin:0 0 6px;">表格可以左右滑，看 1 到 12 月。</p>
       <div class="rate-table-wrap"><table class="rate-table">
         <thead><tr><th class="city" scope="col">城市</th>${Array.from({length:12},(_,m)=>`<th scope="col">${m+1}月</th>`).join("")}</tr></thead>
@@ -1209,7 +1209,7 @@ function renderDataCard(rows) {
         ${trs}
         </tbody></table></div>\n      `;
     } else {
-      const plain = s => s.replace(/ 12 月倍率$/, " 全年 12 個月倍率")
+      const plain = s => s.replace(/ 12 月房價貴多少$/, " 全年 12 個月房價貴多少")
         .replaceAll("機票基準", "機票平常價錢").replaceAll("住宿基準", "住宿平常價錢")
         .replaceAll("旅宿", "住宿").replaceAll("溢價", "比平常貴的價錢")
         .replaceAll("均溫", "平均氣溫").replace(/降雨 (\d+%)/g, "下雨機率 $1")
@@ -1329,24 +1329,24 @@ function columnChart(slug) {
       const after = evalRange(c, "2027-05-06", "2027-05-10");
       return { name: c.name, gw: gw.avgPrice, after: after.avgPrice };
     });
-    return barChart("黃金週 vs 黃金週後，住宿是平常的幾倍",
+    return barChart("黃金週 vs 黃金週後，住宿比平常貴多少",
       rows.flatMap(r => [
-        { label: `${r.name}・黃金週核心段`, value: r.gw, text: `${r.gw.toFixed(1)} 倍`, tone: "peak" },
-        { label: `${r.name}・5/6 之後`, value: r.after, text: `${r.after.toFixed(1)} 倍`, tone: "opt" }
+        { label: `${r.name}・黃金週核心段`, value: r.gw, text: `${multPlain(r.gw)}`, tone: "peak" },
+        { label: `${r.name}・5/6 之後`, value: r.after, text: `${multPlain(r.after)}`, tone: "opt" }
       ]),
-      "倍率就是跟平常比：1.0 是平常價錢，2.0 是兩倍。黃金週核心段取 4/30–5/2（住的那兩晚平均），之後取 5/6–5/10（住的四晚平均），跟內文同一個區間，我們月曆自己算的。");
+      "平常價就是不旺不淡時候的價錢，貴一倍就是平常價的兩倍。黃金週核心段取 4/30–5/2（住的那兩晚平均），之後取 5/6–5/10（住的四晚平均），跟內文同一個區間，我們月曆自己算的。");
   }
   if (slug === "kyoto-maple") {
     const kyoto = CITIES.kyoto;
-    return barChart("京都三個月的住宿倍率", [9, 10, 11].map(m => ({
-      label: `${m + 1} 月`, value: kyoto.m[m][3], text: `${kyoto.m[m][3].toFixed(1)} 倍`,
+    return barChart("京都三個月的住宿貴多少", [9, 10, 11].map(m => ({
+      label: `${m + 1} 月`, value: kyoto.m[m][3], text: `${multPlain(kyoto.m[m][3])}`,
       tone: kyoto.m[m][3] >= 1.9 ? "peak" : (kyoto.m[m][3] <= 1.5 ? "opt" : "")
-    })), "11 月楓葉最紅，也最貴；10 月和 12 月初便宜很多。倍率 1.0 是平常價錢。");
+    })), "11 月楓葉最紅，也最貴；10 月和 12 月初便宜很多。房價貴多少 1.0 是平常價錢。");
   }
   if (slug === "hokkaido-lavender") {
     const hk = CITIES.hokkaido;
-    return barChart("北海道夏天前後的住宿倍率", [5, 6, 7, 8].map(m => ({
-      label: `${m + 1} 月`, value: hk.m[m][3], text: `${hk.m[m][3].toFixed(1)} 倍`,
+    return barChart("北海道夏天前後的住宿貴多少", [5, 6, 7, 8].map(m => ({
+      label: `${m + 1} 月`, value: hk.m[m][3], text: `${multPlain(hk.m[m][3])}`,
       tone: hk.m[m][3] >= 1.9 ? "peak" : (hk.m[m][3] <= 1.3 ? "opt" : "")
     })), "7、8 月薰衣草和避暑人潮一起來，房價跳到快兩倍；6 月和 9 月便宜很多。");
   }
@@ -1355,118 +1355,118 @@ function columnChart(slug) {
     const [s, e] = spring ? ["2027-02-04", "2027-02-10"] : ["2027-10-09", "2027-10-11"];
     const rows = Object.values(CITIES).map(c => ({ name: c.name, r: evalRange(c, s, e, 2) }))
       .sort((a, b) => a.r.total - b.r.total);
-    return barChart(spring ? "春節 2/4–2/10，8 城住宿是平常的幾倍（依兩人總價由低到高）" : "國慶 10/9–10/11，8 城住宿是平常的幾倍（依兩人總價由低到高）",
+    return barChart(spring ? "春節 2/4–2/10，8 城住宿比平常貴多少（依兩人總價由低到高）" : "國慶 10/9–10/11，8 城住宿比平常貴多少（依兩人總價由低到高）",
       rows.map(({ name, r }) => ({
-        label: name, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`,
+        label: name, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`,
         tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "")
       })),
-      spring ? "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 6 晚的機票加住宿模型估算，不是即時報價；韓國這段撞農曆新年，在地商家多公休。"
-             : "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 2 晚的機票加住宿模型估算，不是即時報價；這段撞日本體育之日三連休。");
+      spring ? "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 6 晚的機票加住宿模型估算，不是即時報價；韓國這段撞農曆新年，在地商家多公休。"
+             : "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 2 晚的機票加住宿模型估算，不是即時報價；這段撞日本體育之日三連休。");
   }
   if (slug === "hokkaido-snow-festival-2027") {
     const rows = [["雪祭 2/4–2/8", "2027-02-04", "2027-02-08"], ["1 月下旬 1/21–1/25", "2027-01-21", "2027-01-25"], ["3 月中旬 3/11–3/15", "2027-03-11", "2027-03-15"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.hokkaido, s, e, 2) }));
-    return barChart("北海道住宿是平常的幾倍：雪祭週 vs 前後替代週",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : "" })),
-      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；雪祭週整段落在台灣春節連假裡。");
+    return barChart("北海道住宿比平常貴多少：雪祭週 vs 前後替代週",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : "" })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；雪祭週整段落在台灣春節連假裡。");
   }
   if (slug === "kyoto-maple-2027-price") {
     const rows = [["高峰週 11/22–11/26", "2027-11-22", "2027-11-26"], ["11 月中段 11/15–11/19", "2027-11-15", "2027-11-19"], ["晚一週 11/29–12/3", "2027-11-29", "2027-12-03"], ["12 月上旬 12/1–12/5", "2027-12-01", "2027-12-05"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.kyoto, s, e, 2) }));
-    return barChart("京都紅葉季住宿是平常的幾倍：哪週最不貴",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : "" })),
-      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；京都 11 月整月 2.2 倍是全年最貴月份。");
+    return barChart("京都紅葉季住宿比平常貴多少：哪週最不貴",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : "" })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；京都 11 月整月貴一倍多是全年最貴月份。");
   }
   if (slug === "tokyo-itinerary") {
     const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["6 月 6/13–6/17", "2027-06-13", "2027-06-17"], ["10 月 10/16–10/20", "2027-10-16", "2027-10-20"], ["櫻花季 4/3–4/7", "2027-04-03", "2027-04-07"], ["黃金週 4/30–5/4", "2027-04-30", "2027-05-04"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.tokyo, s, e, 2) }));
-    return barChart("同一條東京 5 天路線，什麼時候走住宿是平常的幾倍",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
-      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；路線一樣，挑的週不一樣，總價差一倍。");
+    return barChart("同一條東京 5 天路線，什麼時候走住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；路線一樣，挑的週不一樣，總價差一倍。");
   }
   if (slug === "hakone-onsen") {
     const rows = [["1 月上旬 1/4–1/8 纜車全線開放", "2027-01-04", "2027-01-08"], ["1 月下旬 1/17–1/21 纜車一段停駛", "2027-01-17", "2027-01-21"], ["228 連假 2/27–3/3 纜車復駛", "2027-02-27", "2027-03-03"], ["楓葉期 11/22–11/26", "2027-11-22", "2027-11-26"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.tokyo, s, e, 2) }));
-    return barChart("去箱根泡湯，東京住宿是平常的幾倍",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
-      "倍率 1.0 是平常價錢，箱根是東京近郊、跟著東京房價走。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；箱根旅館房價不在模型內。空中纜車 2027/1/12–2/26 桃源台段點檢停駛，改代行巴士。");
+    return barChart("去箱根泡湯，東京住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "房價貴多少 1.0 是平常價錢，箱根是東京近郊、跟著東京房價走。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；箱根旅館房價不在模型內。空中纜車 2027/1/12–2/26 桃源台段點檢停駛，改代行巴士。");
   }
   if (slug === "yufuin-onsen") {
     const rows = [["1 月晨霧季 1/17–1/21", "2027-01-17", "2027-01-21"], ["228 連假 2/27–3/3", "2027-02-27", "2027-03-03"], ["10 月 10/15–10/19", "2027-10-15", "2027-10-19"], ["楓葉期 11/22–11/26", "2027-11-22", "2027-11-26"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.fukuoka, s, e, 2) }));
-    return barChart("去由布院泡湯，福岡住宿是平常的幾倍",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
-      "倍率 1.0 是平常價錢，由布院是福岡近郊、跟著福岡房價走。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；由布院旅館房價不在模型內。金鱗湖晨霧在秋末到冬天冷的清晨最有機會。");
+    return barChart("去由布院泡湯，福岡住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "房價貴多少 1.0 是平常價錢，由布院是福岡近郊、跟著福岡房價走。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；由布院旅館房價不在模型內。金鱗湖晨霧在秋末到冬天冷的清晨最有機會。");
   }
   if (slug === "noboribetsu-onsen") {
     const rows = [["雪祭春節 2/4–2/8", "2027-02-04", "2027-02-08"], ["1 月雪景 1/17–1/21", "2027-01-17", "2027-01-21"], ["3 月春雪 3/11–3/15", "2027-03-11", "2027-03-15"], ["11 月淡季 11/12–11/16", "2027-11-12", "2027-11-16"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.hokkaido, s, e, 2) }));
-    return barChart("去登別泡湯，北海道住宿是平常的幾倍",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
-      "倍率 1.0 是平常價錢，登別跟著北海道房價走。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；登別旅館房價不在模型內。2 月雪祭加春節最貴，想看雪又怕貴選 3 月中旬。");
+    return barChart("去登別泡湯，北海道住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "房價貴多少 1.0 是平常價錢，登別跟著北海道房價走。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；登別旅館房價不在模型內。2 月雪祭加春節最貴，想看雪又怕貴選 3 月中旬。");
   }
   if (slug === "osaka-itinerary") {
     const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["228 連假 2/27–3/3", "2027-02-27", "2027-03-03"], ["10 月 10/15–10/19", "2027-10-15", "2027-10-19"], ["黃金週 4/30–5/4", "2027-04-30", "2027-05-04"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.osaka, s, e, 2) }));
-    return barChart("同一條大阪路線，住宿是平常的幾倍",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
-      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；路線一樣，挑的週不一樣，總價差一倍。");
+    return barChart("同一條大阪路線，住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；路線一樣，挑的週不一樣，總價差一倍。");
   }
   if (slug === "fukuoka-itinerary") {
     const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["228 連假接著走 2/27–3/3", "2027-02-27", "2027-03-03"], ["10 月 10/15–10/19", "2027-10-15", "2027-10-19"], ["櫻花季 3/25–3/29", "2027-03-25", "2027-03-29"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.fukuoka, s, e, 2) }));
-    return barChart("同一條福岡路線，住宿是平常的幾倍",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
-      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.1 倍、兩人約 30,800 元。");
+    return barChart("同一條福岡路線，住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿貴一成、兩人約 30,800 元。");
   }
   if (slug === "fukuoka-food") {
     const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["228 連假接著走 2/27–3/3", "2027-02-27", "2027-03-03"], ["10 月 10/15–10/19", "2027-10-15", "2027-10-19"], ["櫻花季 3/25–3/29", "2027-03-25", "2027-03-29"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.fukuoka, s, e, 2) }));
-    return barChart("去福岡吃這幾週，住宿是平常的幾倍",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
-      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.1 倍、兩人約 30,800 元。吃的東西一樣，差的是房間那一截。");
+    return barChart("去福岡吃這幾週，住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿貴一成、兩人約 30,800 元。吃的東西一樣，差的是房間那一截。");
   }
   if (slug === "okinawa-itinerary") {
     const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["228 連假接著走 2/27–3/3", "2027-02-27", "2027-03-03"], ["10 月 10/15–10/19", "2027-10-15", "2027-10-19"], ["8 月盂蘭盆 8/10–8/14", "2027-08-10", "2027-08-14"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.okinawa, s, e, 2) }));
-    return barChart("同一條沖繩路線，住宿是平常的幾倍",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
-      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.2 倍、兩人約 25,600 元。租車油錢不在模型內。");
+    return barChart("同一條沖繩路線，住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿貴二成、兩人約 25,600 元。租車油錢不在模型內。");
   }
   if (slug === "sakura-8-cities-2027") {
     const rows = [["東京滿開週 3/25–3/29", "2027-03-25", "2027-03-29", CITIES.tokyo], ["京都滿開週 3/30–4/3", "2027-03-30", "2027-04-03", CITIES.kyoto], ["福岡滿開週 3/29–4/2", "2027-03-29", "2027-04-02", CITIES.fukuoka], ["釜山滿開週 3/30–4/3", "2027-03-30", "2027-04-03", CITIES.busan]]
       .map(([label, s, e, c]) => ({ label, r: evalRange(c, s, e, 2) }));
-    return barChart("櫻花滿開那週，住宿是平常的幾倍",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
-      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；花期依日本氣象株式會社 2026/12/17 第 1 回預測，韓國官方預測 2 月下旬公布。");
+    return barChart("櫻花滿開那週，住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；花期依日本氣象株式會社 2026/12/17 第 1 回預測，韓國官方預測 2 月下旬公布。");
   }
   if (slug === "japan-tax-refund") {
     const rows = [["1 月初賣 1/4–1/8", "2027-01-04", "2027-01-08"], ["228 連假接著走 2/27–3/3", "2027-02-27", "2027-03-03"], ["櫻花季 3/25–3/29", "2027-03-25", "2027-03-29"], ["黃金週 4/30–5/4", "2027-04-30", "2027-05-04"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.tokyo, s, e, 2) }));
-    return barChart("去東京買東西這幾週，住宿是平常的幾倍",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
-      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假。買的東西一樣，差的是房間那一截，退稅退的是消費稅、不是賺錢。");
+    return barChart("去東京買東西這幾週，住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假。買的東西一樣，差的是房間那一截，退稅退的是消費稅、不是賺錢。");
   }
   if (slug === "busan-itinerary") {
     const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["228 連假接著走 2/27–3/3", "2027-02-27", "2027-03-03"], ["5 月 5/15–5/19", "2027-05-15", "2027-05-19"], ["10 月 10/15–10/19", "2027-10-15", "2027-10-19"], ["8 月 8/10–8/14", "2027-08-10", "2027-08-14"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.busan, s, e, 2) }));
-    return barChart("同一條釜山路線，住宿是平常的幾倍",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
-      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.1 倍、兩人約 24,500 元。膠囊列車門票不在模型內。");
+    return barChart("同一條釜山路線，住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿貴一成、兩人約 24,500 元。膠囊列車門票不在模型內。");
   }
   if (slug === "seoul-climate-card") {
     const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["228 連假接著走 2/27–3/3", "2027-02-27", "2027-03-03"], ["櫻花段 4/3–4/7", "2027-04-03", "2027-04-07"], ["10 月 10/15–10/19", "2027-10-15", "2027-10-19"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.seoul, s, e, 2) }));
-    return barChart("去首爾這幾週，住宿是平常的幾倍",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
-      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.2 倍、兩人約 28,700 元。氣候同行卡票錢不在模型內。");
+    return barChart("去首爾這幾週，住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿貴二成、兩人約 28,700 元。氣候同行卡票錢不在模型內。");
   }
   if (slug === "seoul-itinerary") {
     const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["228 連假接著走 2/27–3/3", "2027-02-27", "2027-03-03"], ["春節撞期 2/6–2/10", "2027-02-06", "2027-02-10"], ["5 月 5/15–5/19", "2027-05-15", "2027-05-19"], ["10 月 10/15–10/19", "2027-10-15", "2027-10-19"]]
       .map(([label, s, e]) => ({ label, r: evalRange(CITIES.seoul, s, e, 2) }));
-    return barChart("同一條首爾路線，住宿是平常的幾倍",
-      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
-      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.2 倍、兩人約 28,700 元。春節撞韓國春節，貴又多店休。門票交通不在模型內。");
+    return barChart("同一條首爾路線，住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿貴二成、兩人約 28,700 元。春節撞韓國春節，貴又多店休。門票交通不在模型內。");
   }
   if (slug === "leave-leverage-2027") {
     const rows = [
@@ -1481,7 +1481,7 @@ function columnChart(slug) {
     ];
     return barChart("2027 請假槓桿排行：請 1 天假換幾天連休",
       rows.map(([label, v, text]) => ({ label, value: v, text: `${v.toFixed(1)} 倍・${text}`, tone: v >= 3 ? "opt" : "" })),
-      "槓桿就是連休天數除以請假天數，日期依人事行政總處 116 年辦公日曆表。槓桿高不等於便宜，出國前先看月曆倍率。");
+      "槓桿就是連休天數除以請假天數，日期依人事行政總處 116 年辦公日曆表。槓桿高不等於便宜，出國前先看月曆房價。");
   }
   return "";
 }
@@ -1498,9 +1498,9 @@ function columnFaq(a) {
       ["2027 新加坡 F1 跟台灣國慶連假撞哪幾天？",
        "F1 是 2027 年 10 月 8 日到 10 日（週五練習、週六排位、週日晚上正賽），台灣國慶連假是 10 月 9 日到 11 日，幾乎整段疊在一起，不用請假就去得了。想看完整賽事週，10 月 8 日週五請 1 天假就好；請 10 月 12 日到 15 日四天，可以連休 9 天。日期以 Formula 1 官方賽曆與人事行政總處辦公日曆表為準。"],
       ["F1 那週新加坡飯店貴多少？",
-       "看住哪一區。新加坡不在我們月曆的八座城市裡，這不是本站倍率：過去賽事週的市場整理，濱海灣賽道周邊約平常週末的 3 到 4 倍，烏節路約 1.8 到 2.5 倍，聖淘沙約 1.3 到 1.8 倍，武吉士和外圍區漲得最少。這些是 2026 年賽事週的整理、不是 2027 年報價，實際以訂房平台當下價格為準。"],
+       "看住哪一區。新加坡不在我們月曆的八座城市裡，這不是本站算的：過去賽事週的市場整理，濱海灣賽道周邊比平常週末貴兩倍到三倍，烏節路約貴八成到一倍半，聖淘沙約貴三成到八成，武吉士和外圍區漲得最少。這些是 2026 年賽事週的整理、不是 2027 年報價，實際以訂房平台當下價格為準。"],
       ["不想付賽事週的價，有什麼替代方案？",
-       `提早訂可以免費取消的房、改住烏節路或武吉士搭地鐵進場，通常就省一大截。不是非看 F1 不可的話，同一週去日本也撞體育之日三連休，我們月曆算福岡約 1.9 倍，韓國釜山約 ${bus.avgPrice.toFixed(1)} 倍；往後挪一週，10 月 16 日到 18 日請 1 天假，福岡降到約 ${fuk.avgPrice.toFixed(1)} 倍。或用 10 月 23 日到 25 日光復節連假，不用請假。`]
+       `提早訂可以免費取消的房、改住烏節路或武吉士搭地鐵進場，通常就省一大截。不是非看 F1 不可的話，同一週去日本也撞體育之日三連休，我們月曆算福岡約貴九成，韓國釜山約 ${multPlain(bus.avgPrice)}；往後挪一週，10 月 16 日到 18 日請 1 天假，福岡降到約 ${multPlain(fuk.avgPrice)}。或用 10 月 23 日到 25 日光復節連假，不用請假。`]
     ];
   }
   if (a.slug === "spring-festival-city-compare") {
@@ -1509,11 +1509,11 @@ function columnFaq(a) {
     const hok = evalRange(CITIES.hokkaido, "2027-02-04", "2027-02-10", 2);
     return [
       ["2027 春節去日本韓國，哪座城市最不貴？",
-       `春節連假 2 月 4 日到 10 日共 7 天不用請假。八城算下來，兩個人機票加住宿估算最便宜是沖繩約 ${oki.total.toLocaleString("en-US")} 元（住宿 ${oki.avgPrice.toFixed(1)} 倍）；住宿倍率最低是福岡和大阪 1.1 倍，福岡兩人約 ${fuk.total.toLocaleString("en-US")} 元。最貴是北海道雪祭季 ${hok.avgPrice.toFixed(1)} 倍、約 ${hok.total.toLocaleString("en-US")} 元。金額是模型估算，不是即時報價。`],
+       `春節連假 2 月 4 日到 10 日共 7 天不用請假。八城算下來，兩個人機票加住宿估算最便宜是沖繩約 ${oki.total.toLocaleString("en-US")} 元（住宿 ${multPlain(oki.avgPrice)}）；住宿最不貴是福岡和大阪貴一成，福岡兩人約 ${fuk.total.toLocaleString("en-US")} 元。最貴是北海道雪祭季 ${multPlain(hok.avgPrice)}、約 ${hok.total.toLocaleString("en-US")} 元。金額是模型估算，不是即時報價。`],
       ["春節去韓國好嗎？",
-       "要三思。台灣春節幾乎整段疊上韓國農曆新年 2 月 6 日到 9 日，首爾住宿升到 1.6 倍、釜山 1.5 倍，而且很多在地餐廳和市場直接公休。釜山兩人總價約 38,000 元看起來不貴，但能吃的、能逛的會少一截。想去韓國，挑一月下旬或 228 連假比較好。"],
+       "要三思。台灣春節幾乎整段疊上韓國農曆新年 2 月 6 日到 9 日，首爾住宿升到貴六成、釜山貴一半，而且很多在地餐廳和市場直接公休。釜山兩人總價約 38,000 元看起來不貴，但能吃的、能逛的會少一截。想去韓國，挑一月下旬或 228 連假比較好。"],
       ["春節出國要請假嗎？有更便宜的替代時間嗎？",
-       "不用請假，2 月 4 日到 10 日連休 7 天；再請 2 月 11、12 日兩天，可以連休 11 天。想更便宜，避開春節那週：2 月本來就是福岡、大阪、釜山的淡季，住宿 1.0 到 1.1 倍，貴的主要是春節機票。把日期挪到一月下旬或 228 連假，總價會再降一截。"]
+       "不用請假，2 月 4 日到 10 日連休 7 天；再請 2 月 11、12 日兩天，可以連休 11 天。想更便宜，避開春節那週：2 月本來就是福岡、大阪、釜山的淡季，住宿平常價到一成，貴的主要是春節機票。把日期挪到一月下旬或 228 連假，總價會再降一截。"]
     ];
   }
   if (a.slug === "leave-leverage-2027") {
@@ -1523,9 +1523,9 @@ function columnFaq(a) {
       ["2027 年請假槓桿最高的是哪一段？",
        "春節。連假 2 月 4 日到 10 日共 7 天，再請 2 月 11、12 日兩天，連休 11 天，請 1 天換 5 天半。排第二是教師節，9 月 28 日週二放假，請 9 月 27 日一天連休 4 天。清明請 3 休 9 排第三。2027 年全年沒有補班日，日期依人事行政總處 116 年辦公日曆表。"],
       ["特休不多，哪一段出國最划算？",
-       `端午請 2 休 5。6 月 9 日週三放假，請 6 月 7、8 日就能連休 5 天，這段去福岡住宿只要平常價錢的 ${fuk.avgPrice.toFixed(1)} 倍，兩個人機票加住宿估算約 ${fuk.total.toLocaleString("en-US")} 元。中秋同樣請 2 休 5，但福岡升到 1.3 倍，韓國還撞中秋公休。`],
+       `端午請 2 休 5。6 月 9 日週三放假，請 6 月 7、8 日就能連休 5 天，這段去福岡住宿只要平常價錢的 ${multPlain(fuk.avgPrice)}，兩個人機票加住宿估算約 ${fuk.total.toLocaleString("en-US")} 元。中秋同樣請 2 休 5，但福岡升到貴三成，韓國還撞中秋公休。`],
       ["清明請 3 休 9 去哪裡比較不貴？",
-       `清明 4 月 3 日到 11 日連休 9 天，但撞櫻花高峰，東京住宿 1.9 倍、京都 2.2 倍。想省改去釜山，住宿 ${bus.avgPrice.toFixed(1)} 倍、兩人約 ${bus.total.toLocaleString("en-US")} 元；或沖繩約 46,600 元。北海道住宿只要 1.2 倍，但機票貴，總價約 64,800 元。`]
+       `清明 4 月 3 日到 11 日連休 9 天，但撞櫻花高峰，東京住宿貴九成、京都貴一倍多。想省改去釜山，住宿 ${multPlain(bus.avgPrice)}、兩人約 ${bus.total.toLocaleString("en-US")} 元；或沖繩約 46,600 元。北海道住宿只要 貴二成，但機票貴，總價約 64,800 元。`]
     ];
   }
   if (a.slug === "national-day-city-compare") {
@@ -1534,11 +1534,11 @@ function columnFaq(a) {
     const fuk = evalRange(CITIES.fukuoka, "2027-10-09", "2027-10-11", 2);
     return [
       ["2027 國慶連假去日本韓國，哪座城市最不貴？",
-       `國慶連假 10 月 9 日到 11 日不用請假，但整段撞日本體育之日三連休，日本六城住宿 1.9 到 2.0 倍。八城最不貴是釜山，住宿 ${bus.avgPrice.toFixed(1)} 倍、兩個人機票加住宿約 ${bus.total.toLocaleString("en-US")} 元；其次沖繩 1.9 倍、約 32,800 元。金額是模型估算，不是即時報價。`],
+       `國慶連假 10 月 9 日到 11 日不用請假，但整段撞日本體育之日三連休，日本六城住宿貴九成到一倍。八城最不貴是釜山，住宿 ${multPlain(bus.avgPrice)}、兩個人機票加住宿約 ${bus.total.toLocaleString("en-US")} 元；其次沖繩貴九成、約 32,800 元。金額是模型估算，不是即時報價。`],
       ["國慶週為什麼這麼貴？",
-       "因為台灣和日本同一週放假。台灣國慶連假 10 月 9 日到 11 日，日本體育之日三連休也是 10 月 9 日到 11 日，兩邊的人一起擠同一批飯店，東京、大阪、福岡、沖繩住宿都衝到 1.9 倍，京都和北海道 2.0 倍。韓國 10 月 9 日韓文節、11 日補假，首爾 1.8 倍、釜山 1.7 倍，輕一點但也不便宜。"],
+       "因為台灣和日本同一週放假。台灣國慶連假 10 月 9 日到 11 日，日本體育之日三連休也是 10 月 9 日到 11 日，兩邊的人一起擠同一批飯店，東京、大阪、福岡、沖繩住宿都衝到貴九成，京都和北海道貴一倍。韓國 10 月 9 日韓文節、11 日補假，首爾貴八成、釜山貴七成，輕一點但也不便宜。"],
       ["不想付國慶週的價，有什麼替代方案？",
-       `換一週。10 月 16 日到 18 日請 1 天假，福岡從 ${fuk.avgPrice.toFixed(1)} 倍降到 ${fukAlt.avgPrice.toFixed(1)} 倍，兩人約 ${fukAlt.total.toLocaleString("en-US")} 元，省約 ${(fuk.total - fukAlt.total).toLocaleString("en-US")} 元。或用光復節連假 10 月 23 日到 25 日，一樣不用請假，福岡 1.3 倍、釜山 1.5 倍。`]
+       `換一週。10 月 16 日到 18 日請 1 天假，福岡從 ${multPlain(fuk.avgPrice)}降到 ${multPlain(fukAlt.avgPrice)}，兩人約 ${fukAlt.total.toLocaleString("en-US")} 元，省約 ${(fuk.total - fukAlt.total).toLocaleString("en-US")} 元。或用光復節連假 10 月 23 日到 25 日，一樣不用請假，福岡貴三成、釜山貴一半。`]
     ];
   }
   if (a.slug === "hokkaido-snow-festival-2027") {
@@ -1547,10 +1547,10 @@ function columnFaq(a) {
     return [
       ["2027 北海道雪祭是什麼時候？要門票嗎？",
        "2027 年 2 月 4 日到 11 日共 8 天，大通、薄野、つどーむ三個會場，免費入場。日期是雪祭官方網站公布的，2027 年雪雕主題與會場地圖官方預計 2026 年 12 月中旬起更新，出發前以官網為準。"],
-      ["雪祭那週北海道住宿貴幾倍？",
-       `我們月曆算，2 月 4 日到 8 日五天四晚住宿約平常價錢的 ${fest.avgPrice.toFixed(1)} 倍，兩個人機票加住宿估算約 ${fest.total.toLocaleString("en-US")} 元。這段整段落在台灣春節連假裡，不用請假，但機票也是全年最貴的時候。北海道 2 月整月住宿平均 2.0 倍，是全年最貴月份。金額是模型估算，不是即時報價。`],
+      ["雪祭那週北海道住宿貴多少？",
+       `我們月曆算，2 月 4 日到 8 日五天四晚住宿平常價錢的 ${multPlain(fest.avgPrice)}，兩個人機票加住宿估算約 ${fest.total.toLocaleString("en-US")} 元。這段整段落在台灣春節連假裡，不用請假，但機票也是全年最貴的時候。北海道 2 月整月住宿平均 貴一倍，是全年最貴月份。金額是模型估算，不是即時報價。`],
       ["不堅持看雪雕，什麼時候去北海道最划算？",
-       `3 月中旬。3 月 11 日到 15 日住宿降到 ${mar.avgPrice.toFixed(1)} 倍，兩人約 ${mar.total.toLocaleString("en-US")} 元，比雪祭段省約 ${(fest.total - mar.total).toLocaleString("en-US")} 元，春雪和海鮮都還在。1 月下旬住宿 1.7 倍、兩人約 54,500 元，雪最厚但沒有雪雕。`]
+       `3 月中旬。3 月 11 日到 15 日住宿降到 ${multPlain(mar.avgPrice)}，兩人約 ${mar.total.toLocaleString("en-US")} 元，比雪祭段省約 ${(fest.total - mar.total).toLocaleString("en-US")} 元，春雪和海鮮都還在。1 月下旬住宿貴七成、兩人約 54,500 元，雪最厚但沒有雪雕。`]
     ];
   }
   if (a.slug === "kyoto-maple-2027-price") {
@@ -1559,10 +1559,10 @@ function columnFaq(a) {
     return [
       ["京都紅葉 2027 什麼時候最紅？",
        "市區名所高峰通常落在 11 月下旬，永觀堂、東福寺、清水寺、嵐山幾乎同一時間轉紅，晚楓可以延續到 12 月上旬。實際轉色受氣溫影響，2027 年的預測要到當年秋天才公布，出發前以日本氣象協會等當年預測為準。"],
-      ["京都 11 月住宿貴幾倍？",
-       `京都 11 月整月住宿平均是平常價錢的 2.2 倍，全年最貴月份，比櫻花季 4 月的 2.1 倍還高。紅葉高峰週 11 月 22 日到 26 日衝到 ${peak.avgPrice.toFixed(1)} 倍，兩個人機票加住宿估算約 ${peak.total.toLocaleString("en-US")} 元，這段還撞日本勤勞感謝連假。金額是模型估算，不是即時報價。`],
+      ["京都 11 月住宿貴多少？",
+       `京都 11 月整月住宿平均比平常貴一倍多，全年最貴月份，比櫻花季 4 月的 貴一倍多還高。紅葉高峰週 11 月 22 日到 26 日衝到 ${multPlain(peak.avgPrice)}，兩個人機票加住宿估算約 ${peak.total.toLocaleString("en-US")} 元，這段還撞日本勤勞感謝連假。金額是模型估算，不是即時報價。`],
       ["看京都紅葉哪一週最不貴？",
-       `晚一週出發。11 月 29 日到 12 月 3 日住宿降到 ${late.avgPrice.toFixed(1)} 倍，兩人約 ${late.total.toLocaleString("en-US")} 元，比高峰週省約 ${(peak.total - late.total).toLocaleString("en-US")} 元，清水寺、嵐山的晚楓通常還在。12 月上旬 12 月 1 日到 5 日更降到 1.6 倍、約 41,300 元。`]
+       `晚一週出發。11 月 29 日到 12 月 3 日住宿降到 ${multPlain(late.avgPrice)}，兩人約 ${late.total.toLocaleString("en-US")} 元，比高峰週省約 ${(peak.total - late.total).toLocaleString("en-US")} 元，清水寺、嵐山的晚楓通常還在。12 月上旬 12 月 1 日到 5 日更降到貴六成、約 41,300 元。`]
     ];
   }
   if (a.slug === "tokyo-itinerary") {
@@ -1572,9 +1572,9 @@ function columnFaq(a) {
       ["東京第一次去，3 天夠嗎？怎麼排？",
        "夠走經典。Day 1 東邊：淺草寺、晴空塔、上野阿美橫町，淺草回上野銀座線 5 分鐘。Day 2 西邊：明治神宮、原宿、表參道、澀谷，靠山手線串聯。Day 3 築地場外市場吃早餐、銀座買伴手禮、往機場。住上野或淺草一帶，成田搭 Skyliner 到京成上野最快 41 分鐘。"],
       ["東京 5 天路線什麼時候走最便宜？",
-       `1 月、2 月和 6 月住宿只要平常價錢的 1.1 倍。1 月 17 日到 21 日五天四晚，兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，要請 4 天假；含週末的 1 月 15 日到 19 日約 36,500 元，請 3 天假。6 月同樣便宜，但下雨機率 44%，要排雨天備案。金額是模型估算，不是即時報價。`],
+       `1 月、2 月和 6 月住宿只要比平常貴一成。1 月 17 日到 21 日五天四晚，兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，要請 4 天假；含週末的 1 月 15 日到 19 日約 36,500 元，請 3 天假。6 月同樣便宜，但下雨機率 44%，要排雨天備案。金額是模型估算，不是即時報價。`],
       ["東京哪些日子最不建議去？",
-       `黃金週和國慶週。黃金週 4 月 30 日到 5 月 4 日住宿衝到 ${gw.avgPrice.toFixed(1)} 倍，兩人約 ${gw.total.toLocaleString("en-US")} 元，是 1 月的兩倍；國慶 10 月 9 日到 11 日撞日本體育之日三連休，三天兩人約 49,500 元，比 1 月五天還貴。想看櫻花認 4 月 1.8 倍，提早訂可免費取消的房。`]
+       `黃金週和國慶週。黃金週 4 月 30 日到 5 月 4 日住宿衝到 ${multPlain(gw.avgPrice)}，兩人約 ${gw.total.toLocaleString("en-US")} 元，是 1 月的兩倍；國慶 10 月 9 日到 11 日撞日本體育之日三連休，三天兩人約 49,500 元，比 1 月五天還貴。想看櫻花認 4 月貴八成，提早訂可免費取消的房。`]
     ];
   }
   if (a.slug === "hakone-onsen") {
@@ -1585,7 +1585,7 @@ function columnFaq(a) {
       ["箱根周遊券值得買嗎？多少錢？",
        "繞黃金路線就值得，只去湯本泡湯就不要買。新宿出發 2 日版大人 7,100 日圓、3 日版 7,500 日圓（2025 年 10 月 1 日起新價，舊文寫的 6,100 已過期），含小田急線來回各一次和箱根山裡 8 種交通無限搭。浪漫號特急券另付單程 1,200 日圓，合計 9,500 日圓。"],
       ["2027 年什麼時候去箱根最划算？纜車會停駛嗎？",
-       `1 月上旬。東京住宿 1 月只要平常價錢的 1.1 倍，1 月 4 日到 8 日五天兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，冬天富士山能見度也最好。注意空中纜車 2027 年 1 月 12 日到 2 月 26 日桃源台到大涌谷段定期點檢停駛，改搭代行巴士；想坐完整纜車，1 月 11 日前去。金額是模型估算，不是即時報價。`]
+       `1 月上旬。東京住宿 1 月只要比平常貴一成，1 月 4 日到 8 日五天兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，冬天富士山能見度也最好。注意空中纜車 2027 年 1 月 12 日到 2 月 26 日桃源台到大涌谷段定期點檢停駛，改搭代行巴士；想坐完整纜車，1 月 11 日前去。金額是模型估算，不是即時報價。`]
     ];
   }
   if (a.slug === "yufuin-onsen") {
@@ -1596,7 +1596,7 @@ function columnFaq(a) {
       ["由布院之森要提早訂嗎？日歸溫泉多少錢？",
        "要，全車指定席沒有自由座，熱門日子常客滿，有些日子改由特急「由布」代駛，訂票看清車名。日歸溫泉：山之飯店夢想園大人 1,000 日圓（受理 10:00–14:00）、ゆふいん山水館 1,000 日圓（13:00–15:00），在地共同浴場湯之坪溫泉 200 日圓、乙丸溫泉館 300 日圓。"],
       ["2027 年什麼時候去由布院最划算？",
-       `1 月。福岡住宿 1 月只要平常價錢的 1.0 倍，1 月 17 日到 21 日五天兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，也是晨霧最有機會的季節，代價是冷。11 月楓葉最美但福岡衝到 1.8 倍。金額是模型估算，不是即時報價。`]
+       `1 月。福岡住宿 1 月只要是平常價，1 月 17 日到 21 日五天兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，也是晨霧最有機會的季節，代價是冷。11 月楓葉最美但福岡衝到貴八成。金額是模型估算，不是即時報價。`]
     ];
   }
   if (a.slug === "noboribetsu-onsen") {
@@ -1607,7 +1607,7 @@ function columnFaq(a) {
       ["登別日歸溫泉選哪間？多少錢？",
        "選一間泡透就好。第一瀧本館在地獄谷旁邊，大浴場 5 種泉質、35 個浴槽，日歸大人 2,500 日圓含毛巾，9:00 到 18:00 受理；2027 年 4 月 5 日到 15 日全館休館。登別有 9 種泉質，皮膚敏感的人酸湯別久泡。"],
       ["2027 年什麼時候去登別最划算？",
-       `想看雪又怕貴選 3 月中旬：3 月 11 日到 15 日北海道住宿 1.4 倍、五天兩個人估算約 ${mar.total.toLocaleString("en-US")} 元。2 月雪祭加春節衝到 2.1 倍、約 73,800 元，除非衝雪祭否則避開。金額是模型估算，不是即時報價。`]
+       `想看雪又怕貴選 3 月中旬：3 月 11 日到 15 日北海道住宿貴四成、五天兩個人估算約 ${mar.total.toLocaleString("en-US")} 元。2 月雪祭加春節衝到貴一倍多、約 73,800 元，除非衝雪祭否則避開。金額是模型估算，不是即時報價。`]
     ];
   }
   if (a.slug === "osaka-itinerary") {
@@ -1618,7 +1618,7 @@ function columnFaq(a) {
       ["大阪周遊卡值得買嗎？多少錢？",
        "一天排得進大阪城、通天閣、梅田空中庭園就值得，只逛街吃東西不要買。1 日券 3,500 日圓、2 日券 5,000 日圓，手機 QR 電子票、大人小孩同價，含市區電車巴士和約 40 個設施；三個設施參考價合計 4,700 日圓。2027 年 4 月後價格官方未公布，出發前確認。"],
       ["2027 年什麼時候走大阪路線最划算？",
-       `1 月。1 月 17 日到 21 日五天大阪住宿 1.1 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假；黃金週 4 月 30 日到 5 月 4 日衝到 2.5 倍、約 63,600 元，貴一倍。金額是模型估算，不是即時報價。`]
+       `1 月。1 月 17 日到 21 日五天大阪住宿貴一成、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假；黃金週 4 月 30 日到 5 月 4 日衝到貴一倍半、約 63,600 元，貴一倍。金額是模型估算，不是即時報價。`]
     ];
   }
   if (a.slug === "fukuoka-itinerary") {
@@ -1629,7 +1629,7 @@ function columnFaq(a) {
       ["福岡機場到市區怎麼搭？太宰府怎麼去？",
        "國際線航廈先搭免費聯絡巴士約 10 分鐘到國內線，再搭地鐵。去太宰府：住天神從西鐵福岡（天神）站在二日市轉太宰府線，約 35 分鐘、480 日圓；住博多搭直達巴士「旅人」約 40 分鐘、800 日圓，刷卡或 IC 卡 780 日圓，不用轉車。"],
       ["2027 年什麼時候走福岡路線最划算？",
-       `1 月。1 月 17 日到 21 日五天福岡住宿 1.0 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.1 倍、約 30,800 元。櫻花季 3 月 25 日到 29 日升到 1.5 倍、約 34,600 元。金額是模型估算，不是即時報價。`]
+       `1 月。1 月 17 日到 21 日五天福岡住宿平常價、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿貴一成、約 30,800 元。櫻花季 3 月 25 日到 29 日升到貴一半、約 34,600 元。金額是模型估算，不是即時報價。`]
     ];
   }
   if (a.slug === "fukuoka-food") {
@@ -1640,7 +1640,7 @@ function columnFaq(a) {
       ["福岡屋台要訂位嗎？怎麼玩不踩雷？",
        "多數現場排隊，不用訂位。福岡約 101 軒屋台在天神、中洲、長浜三區，多數傍晚 6 點半後開、午夜前後收；坐下前先看價目表，一晚跑兩三攤、每攤點一兩樣就走。出發前用福岡市官方 LINE「FUKUOKA GUIDE」查當晚哪攤有開。"],
       ["2027 年什麼時候去福岡吃最划算？",
-       `1 月。1 月 17 日到 21 日五天福岡住宿 1.0 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，冬天吃鍋正對季；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.1 倍、約 30,800 元。櫻花季 3 月 25 日到 29 日升到 1.5 倍、約 34,600 元。金額是模型估算，不是即時報價。`]
+       `1 月。1 月 17 日到 21 日五天福岡住宿平常價、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，冬天吃鍋正對季；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿貴一成、約 30,800 元。櫻花季 3 月 25 日到 29 日升到貴一半、約 34,600 元。金額是模型估算，不是即時報價。`]
     ];
   }
   if (a.slug === "okinawa-itinerary") {
@@ -1651,7 +1651,7 @@ function columnFaq(a) {
       ["首里城正殿怎麼預約？門票多少？",
        "2026 年 11 月 23 日正殿重開，收費區大人 1,000 日圓，進正殿內部要先在官方線上預約時段、不另收費，參觀月份兩個月前的 1 日下午 1 點開賣；沒預約也能逛收費區其他地方。單軌到首里站約 27 分鐘、360 日圓，出站走約 15 分鐘，官方建議預約抵達首里站後 40 到 50 分鐘的時段。"],
       ["2027 年什麼時候走沖繩路線最划算？",
-       `1 月。1 月 17 日到 21 日五天沖繩住宿 1.0 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，賞鯨季海景飯店最甜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.2 倍、約 25,600 元。8 月盂蘭盆週衝到 2.3 倍、約 41,200 元，還要賭颱風。金額是模型估算，不是即時報價。`]
+       `1 月。1 月 17 日到 21 日五天沖繩住宿平常價、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，賞鯨季海景飯店最甜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿貴二成、約 25,600 元。8 月盂蘭盆週衝到貴一倍多、約 41,200 元，還要賭颱風。金額是模型估算，不是即時報價。`]
     ];
   }
   if (a.slug === "sakura-8-cities-2027") {
@@ -1662,7 +1662,7 @@ function columnFaq(a) {
       ["現在訂櫻花季還來得及嗎？怎麼訂最穩？",
        "來得及。先鎖可以免費取消的房，預測更新或花期漂移都能改日期；機票看到合理價就下手，不要等花期確定，櫻花週的票只會越賣越少。不能改期的特價票不要跟櫻花日期綁死。"],
       ["2027 櫻花季哪座城市最便宜？",
-       `福岡和釜山。福岡 3 月 29 日到 4 月 2 日住宿 1.4 倍、兩個人機票加住宿估算約 ${fuk.total.toLocaleString("en-US")} 元，要請 5 天假；釜山 3 月 30 日到 4 月 3 日一樣 1.4 倍、約 32,000 元。京都滿開週 1.9 倍、約 54,300 元最貴。金額是模型估算，不是即時報價。`]
+       `福岡和釜山。福岡 3 月 29 日到 4 月 2 日住宿貴四成、兩個人機票加住宿估算約 ${fuk.total.toLocaleString("en-US")} 元，要請 5 天假；釜山 3 月 30 日到 4 月 3 日一樣 貴四成、約 32,000 元。京都滿開週貴九成、約 54,300 元最貴。金額是模型估算，不是即時報價。`]
     ];
   }
   if (a.slug === "japan-tax-refund") {
@@ -1673,7 +1673,7 @@ function columnFaq(a) {
       ["藥妝零食拆來吃，退稅會怎樣？",
        "整張收據全部不能退。海關以一張收據為單位判定，少帶一件、或食品化妝品等消耗品已在日本拆封使用，該筆全部失去資格，不是只扣那一件。想先吃的零食另外結帳，不要跟免稅單混在一起；衣服鞋包用過沒關係，帶得出去就好。"],
       ["2027 年什麼時候去東京買東西最划算？",
-       `1 月初賣季。1 月 4 日到 8 日五天東京住宿 ${jan.avgPrice.toFixed(1)} 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 5 天假，折扣季加退稅買大件最有感；228 連假 2 月 27 日到 3 月 1 日三天不用請假，適合藥妝快閃補貨。金額是模型估算，不是即時報價。`]
+       `1 月初賣季。1 月 4 日到 8 日五天東京住宿 ${multPlain(jan.avgPrice)}、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 5 天假，折扣季加退稅買大件最有感；228 連假 2 月 27 日到 3 月 1 日三天不用請假，適合藥妝快閃補貨。金額是模型估算，不是即時報價。`]
     ];
   }
   if (a.slug === "busan-itinerary") {
@@ -1684,7 +1684,7 @@ function columnFaq(a) {
       ["膠囊列車怎麼訂？甘川洞幾點去？",
        "膠囊列車尾浦到青沙浦單程約 30 分鐘，兩人一台 50,000 韓元，官方每週二早上 7 點（韓國時間）開放四週後那一週的票，訂的是入場時段。甘川洞 2027 年 1 月 1 日起居民密集區只開放遊客 9 點到 18 點，冬天到 17 點，早上 9 點多到最穩，搭地鐵 1 號線到土城站 6 號出口換社區巴士上山。"],
       ["2027 年什麼時候走釜山路線最划算？",
-       `1 月。1 月 17 日到 21 日五天釜山住宿 1.0 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，海風冷但全站最便宜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.1 倍、約 24,500 元。8 月 10 日到 14 日升到 1.7 倍、約 30,700 元，沙灘最擠。金額是模型估算，不是即時報價。`]
+       `1 月。1 月 17 日到 21 日五天釜山住宿平常價、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，海風冷但全站最便宜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿貴一成、約 24,500 元。8 月 10 日到 14 日升到貴七成、約 30,700 元，沙灘最擠。金額是模型估算，不是即時報價。`]
     ];
   }
   if (a.slug === "seoul-climate-card") {
@@ -1695,7 +1695,7 @@ function columnFaq(a) {
       ["氣候同行卡能從仁川機場搭進首爾嗎？",
        "不能。2026 年 10 月 1 日起範圍只剩首爾市內地鐵跟首爾市核發巴士，機場鐵路只能從市內搭去、在仁川機場第一或第二航廈下車，不能在機場上車，機場也買不到卡。抵達進城另外付：普通車到首爾站 4,750 韓元約 59 分鐘，直達車 13,000 韓元約 43 分鐘，直達車不含在券裡。"],
       ["2027 年什麼時候去首爾最划算？",
-       `1 月。1 月 17 日到 21 日五天首爾住宿 1.1 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，零下天氣但全站最便宜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.2 倍、約 28,700 元，剛好配 3 日券。金額是模型估算，不是即時報價。`]
+       `1 月。1 月 17 日到 21 日五天首爾住宿貴一成、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，零下天氣但全站最便宜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿貴二成、約 28,700 元，剛好配 3 日券。金額是模型估算，不是即時報價。`]
     ];
   }
   if (a.slug === "seoul-itinerary") {
@@ -1706,7 +1706,7 @@ function columnFaq(a) {
       ["景福宮、北村、廣藏市場有什麼時間規矩？",
        "景福宮成人 3,000 韓元、穿整套韓服免費、週二休館，守門將交接 10 點與 14 點。北村路 11 街一帶紅區遊客只能 10 點到 17 點參觀，時間外可罰 100,000 韓元。廣藏市場一般商店週日休，但美食街每天 9 點到 23 點，週日去吃沒問題。"],
       ["2027 年什麼時候走首爾路線最划算？",
-       `1 月。1 月 17 日到 21 日五天首爾住宿 1.1 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，零下天氣但全站最便宜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.2 倍、約 28,700 元。春節 2 月 6 日到 10 日衝到 1.8 倍、約 42,000 元，韓國商家多公休，避開。金額是模型估算，不是即時報價。`]
+       `1 月。1 月 17 日到 21 日五天首爾住宿貴一成、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，零下天氣但全站最便宜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿貴二成、約 28,700 元。春節 2 月 6 日到 10 日衝到貴八成、約 42,000 元，韓國商家多公休，避開。金額是模型估算，不是即時報價。`]
     ];
   }
   const ctx = COLUMN_CONTEXT[a.slug];
@@ -1719,7 +1719,7 @@ function columnFaq(a) {
   const localHits = r.allHits.filter(h => h.country !== "TW");
   const twHits = r.allHits.filter(h => h.country === "TW");
   const span = `${fmtMD(start)}–${fmtMD(end)}`;
-  // 替代日：同天數、前後移 1–14 天，挑住宿平均倍率最低的一段（還在 2027 年內）
+  // 替代日：同天數、前後移 1–14 天，挑住宿平均最不貴的一段（還在 2027 年內）
   const len = r.dayInfos.length;
   let alt = null;
   for (let shift = -14; shift <= 14; shift++) {
@@ -1731,74 +1731,74 @@ function columnFaq(a) {
     if (!alt || ar.avgPrice < alt.r.avgPrice) alt = { s: fmtDate(s), e: fmtDate(e), r: ar };
   }
   const altSay = alt && alt.r.avgPrice < r.avgPrice
-    ? `想更便宜，同樣 ${len} 天改 ${fmtMD(alt.s)}–${fmtMD(alt.e)}，住宿平均倍率降到 ${alt.r.avgPrice.toFixed(1)} 倍，${leaveText(alt.s, alt.e)}。`
+    ? `想更便宜，同樣 ${len} 天改 ${fmtMD(alt.s)}–${fmtMD(alt.e)}，住宿降到${multPlain(alt.r.avgPrice)}，${leaveText(alt.s, alt.e)}。`
     : `前後兩週內同樣 ${len} 天的區間，沒有比這段更便宜的。`;
   return [
     [`2027 年 ${span} 去${city.name}，住宿貴不貴？`,
-     `這段 ${len} 天${r.nights}夜，住宿平均約平常價錢的 ${r.avgPrice.toFixed(1)} 倍，${priceWord(r.avgPrice)}。${city.name}${mIdx + 1}月整月平均是 ${basePrice.toFixed(1)} 倍，氣溫約 ${low}–${high}°C，下雨機率 ${rainPct}%。倍率是模型試算，不是即時報價，算法在「倍率怎麼算」那頁。`],
+     `這段 ${len} 天${r.nights}夜，${priceWord(r.avgPrice, city)}。${city.name}${mIdx + 1}月整月平均${multPlain(basePrice)}，氣溫約 ${low}–${high}°C，下雨機率 ${rainPct}%。房價是模型試算，不是即時報價，算法在「房價怎麼算」那頁。`],
     [`這段會撞上連假嗎？`,
      localHits.length
-       ? `會，撞上當地${localHits.map(h => h.name).join("、")}，人會比較多，房價也已經把這段加進倍率裡了。${twHits.length ? `台灣這段也放假（${twHits.map(h => h.name).join("、")}），機票會再貴一點。` : "台灣這段沒放連假。"}`
-       : `不會撞上當地連假。${twHits.length ? `但台灣這段放假（${twHits.map(h => h.name).join("、")}），機票會貴一點；台灣放假不會讓海外飯店漲價，房價倍率不受影響。` : "台灣這段也沒放連假，機票和房價都沒有連假加成。"}`],
+       ? `會，撞上當地${localHits.map(h => h.name).join("、")}，人會比較多，房價也已經把這段算進去了。${twHits.length ? `台灣這段也放假（${twHits.map(h => h.name).join("、")}），機票會再貴一點。` : "台灣這段沒放連假。"}`
+       : `不會撞上當地連假。${twHits.length ? `但台灣這段放假（${twHits.map(h => h.name).join("、")}），機票會貴一點；台灣放假不會讓海外飯店漲價，房價不受影響。` : "台灣這段也沒放連假，機票和房價都沒有連假加成。"}`],
     [`這段要請幾天假？有更便宜的替代日嗎？`,
      `${span} ${leaveText(start, end)}。${altSay}`]
   ];
 }
 
 // 專欄 description 答案句（2026-12-19 GEO 缺口 A）：每篇第一句先給判斷與真數字
-// （倍率／撞期日期／請假天數，逐篇對該篇正文與旅期數據卡核實），故事在後。
+// （房價貴多少／撞期日期／請假天數，逐篇對該篇正文與旅期數據卡核實），故事在後。
 const COLUMN_ANSWER = {
-  "golden-week-2027": "2027 台灣勞動連假 4/30–5/2 整段撞進日本黃金週 4/29–5/5：東京 4 月住宿 1.8 倍、京都 2.1 倍，改 5/6 後出發東京回落到 5 月 1.2 倍。",
-  "fukuoka-winter": "福岡 1、2 月住宿都是 1.0 倍全站最低，一晚 1,900 元、住 4 晚 7,600 元；對照東京 4 月 1.8 倍，同樣 4 晚要 17,280 元。",
-  "sakura-countdown": "福岡三月底最早滿開、3 月住宿 1.4 倍，東京 3 月下旬接棒 1.6 倍、京都 1.7 倍；追櫻由南往北排，花期賭錯也有備援。",
-  "kiyosumi-shirakawa": "東京 10 月住宿 1.3 倍、15–22°C，清澄白河與谷根千躲開淺草人潮；11 月銀杏季升到 1.6 倍。",
-  "okinawa-december": "沖繩 12 月住宿 1.1 倍、16–21°C，台北直飛約 90 分鐘，週末快閃不用請假；8 月 2.0 倍颱風季最貴最險。",
-  "korea-new-year": "台灣春節 2/4–2/10 幾乎整段疊上韓國春節 2/6–2/9，市場餐廳多公休；春節後首爾 2 月 1.1 倍、釜山 1.0 倍。",
-  "osaka-february": "大阪 2 月住宿 1.0 倍全年最低，一晚 2,100 元、住 4 晚 8,400 元；4 月 1.7 倍同樣 4 晚要 14,280 元。",
-  "hokkaido-snow": "北海道 2 月雪祭住宿 2.0 倍全年最高，一晚約 4,800 元；3 月春雪降到 1.3 倍，海鮮正肥又不擠。",
-  "iksun-dong": "首爾 9 月住宿 1.3 倍、10 月 1.5 倍最晴朗；益善洞早上 9 點前安靜好拍，下午人潮湧入是另一個地方。",
-  "seoul-october": "首爾 10 月住宿 1.5 倍、10–20°C 全年最晴朗乾爽，兩晚住宿約 5,400 元；想便宜改 9 月中秋後 1.3 倍。",
+  "golden-week-2027": "2027 台灣勞動連假 4/30–5/2 整段撞進日本黃金週 4/29–5/5：東京 4 月住宿貴八成、京都貴一倍多，改 5/6 後出發東京回落到 5 月貴二成。",
+  "fukuoka-winter": "福岡 1、2 月住宿都是平常價全站最低，一晚 1,900 元、住 4 晚 7,600 元；對照東京 4 月貴八成，同樣 4 晚要 17,280 元。",
+  "sakura-countdown": "福岡三月底最早滿開、3 月住宿貴四成，東京 3 月下旬接棒 貴六成、京都貴七成；追櫻由南往北排，花期賭錯也有備援。",
+  "kiyosumi-shirakawa": "東京 10 月住宿貴三成、15–22°C，清澄白河與谷根千躲開淺草人潮；11 月銀杏季升到貴六成。",
+  "okinawa-december": "沖繩 12 月住宿貴一成、16–21°C，台北直飛約 90 分鐘，週末快閃不用請假；8 月貴一倍颱風季最貴最險。",
+  "korea-new-year": "台灣春節 2/4–2/10 幾乎整段疊上韓國春節 2/6–2/9，市場餐廳多公休；春節後首爾 2 月貴一成、釜山 平常價。",
+  "osaka-february": "大阪 2 月住宿平常價全年最低，一晚 2,100 元、住 4 晚 8,400 元；4 月貴七成同樣 4 晚要 14,280 元。",
+  "hokkaido-snow": "北海道 2 月雪祭住宿貴一倍全年最高，一晚約 4,800 元；3 月春雪降到貴三成，海鮮正肥又不擠。",
+  "iksun-dong": "首爾 9 月住宿貴三成、10 月貴一半最晴朗；益善洞早上 9 點前安靜好拍，下午人潮湧入是另一個地方。",
+  "seoul-october": "首爾 10 月住宿貴一半、10–20°C 全年最晴朗乾爽，兩晚住宿約 5,400 元；想便宜改 9 月中秋後 貴三成。",
   "golden-week-guide": "2027 日本黃金週 4/29–5/5 正撞台灣勞動連假 4/30–5/2，8 城房價漲幅與 5/6 後便宜窗口全對照，非去不可也有解法。",
-  "qingming-9-days": "清明請 3 休 9（4/3–4/11）正撞櫻花高峰，東京 4 月 1.8 倍、京都 2.1 倍；後段轉北海道 4 月 1.1 倍最省。",
-  "busan-winter": "釜山 1、2 月住宿 1.0 倍全站最低，一晚 1,600 元、住 4 晚 6,400 元；8 月旺季 1.6 倍同樣 4 晚要 10,240 元。",
-  "hokkaido-june": "北海道 6 月住宿 1.2 倍、降雨機率 20%，全日本唯一無梅雨季；對照東京、京都 6 月降雨機率 44%。",
-  "ohara-sanzenin": "京都 5 月青楓住宿 1.3 倍、10 月 1.4 倍，大原三千院避開市區人潮；11 月紅葉 2.2 倍全年最貴，別碰。",
-  "fukuoka-october": "福岡 10 月住宿 1.2 倍、16–23°C，全年最推薦的美食快閃期；1 月 1.0 倍更便宜，但天冷。",
-  "dragon-boat-june": "端午請 2 休 5（6/5–6/9）正撞日本梅雨，東京、京都 6 月降雨機率 44%；改北海道 6 月 1.2 倍、降雨 20% 無梅雨。",
-  "tokyo-june": "東京 6 月住宿 1.1 倍房價低點，順遊鎌倉紫陽花；代價是降雨機率 44%，對照 4 月櫻花季 1.8 倍。",
-  "hokkaido-lavender": "北海道 7、8 月薰衣草住宿 1.9 倍全年第二貴；6 月 1.2 倍無梅雨先卡位，要花海就認 7 月。",
-  "osaka-castle": "大阪 10 月住宿 1.3 倍最宜漫步，大阪城公園清晨與中之島水岸避開道頓堀人潮；2 月 1.0 倍全年最便宜。",
-  "kyoto-october": "京都 10 月住宿 1.4 倍、14–23°C 步調最舒適，還沒進賞楓溢價；11 月紅葉跳到 2.2 倍全年最貴。",
-  "korea-mid-autumn": "台灣中秋請 2 休 5（9/11–9/15）正撞韓國中秋 9/14–9/16，餐廳市場大量公休；改 9 月下旬首爾 1.3 倍最宜人。",
-  "okinawa-whale": "沖繩 1 月賞鯨季住宿 1.0 倍、15–20°C，海景渡假村全年最甜；2 月 1.1 倍，座頭鯨活動更頻繁。",
-  "kyoto-maple": "京都 11 月紅葉住宿 2.2 倍全年最貴；10 月 1.4 倍步調舒適，12 月初 1.5 倍賞晚楓、人潮減半。",
-  "itoshima-coast": "福岡 10 月與 5 月住宿都 1.2 倍，糸島海岸一日看白色鳥居與夫婦岩；8 月 1.3 倍，留意颱風。",
-  "busan-october": "釜山 10 月住宿 1.4 倍、14–22°C，國際電影節加上全年天氣最穩；9 月中秋後 1.2 倍更便宜。",
-  "fukuoka-228": "228 連假 2/27–3/1 不用請假去福岡，2 月住宿 1.0 倍全年低點，太宰府梅花季加博多屋台。",
-  "tokyo-december-lights": "東京 12 月點燈住宿 1.5 倍；晚一個月 1 月降到 1.1 倍，冬季折扣季、富士山能見度最佳。",
-  "gamcheon-village": "釜山 5 月住宿 1.2 倍、10 月 1.4 倍最穩；甘川洞別只拍彩色房子，鑽進巷弄慢慢爬才值得。",
-  "hokkaido-november": "北海道 11 月住宿 1.1 倍換季淡季、白色燈樹節剛亮，週末快閃划算；2 月雪祭 2.0 倍全年最貴。",
-  "golden-week-after": "黃金週 4/30–5/2 東京住宿約 2.8 倍，5/6–5/10 掉回約 1.3 倍；五天機票加住宿約 25,600 元，比黃金週三天還便宜。",
-  "japan-korea-off-season": "2027 日韓淡季最便宜在 1–2 月、6 月與 11 月北海道：福岡、大阪、釜山、沖繩都有 1.0 倍月份，避開台灣連假更省。",
-  "singapore-f1-national-day": "2027 新加坡 F1 在 10/8–10/10，正撞台灣國慶連假 10/9–10/11 不用請假；濱海灣賽道邊飯店過去賽事週約平常週末 3–4 倍，住外圍、提早訂才划算。",
-  "spring-festival-city-compare": "2027 春節去日本韓國哪裡便宜？2/4–2/10 連休 7 天不用請假，8 城兩人總價最便宜沖繩約 35,200 元，福岡、大阪住宿 1.1 倍；北海道雪祭 2.1 倍約 83,800 元最貴，韓國撞農曆新年多公休。",
-  "leave-leverage-2027": "2027 請假攻略：春節請 2 休 11、清明請 1 休 5、教師節請 1 休 4；最划算的出國組合是端午請 2 休 5 去福岡，住宿 1.1 倍、兩人約 35,000 元，全年無補班日。",
-  "national-day-city-compare": "2027 國慶連假 10/9–10/11 撞日本體育之日三連休，日本六城住宿 1.9–2.0 倍，8 城最不貴是釜山 1.7 倍、兩人約 30,400 元；挪到光復節連假不用請假，福岡降到 1.3 倍。",
-  "hokkaido-snow-festival-2027": "2027 札幌雪祭 2/4–2/11 三會場免費，整段落在台灣春節連假不用請假，北海道住宿 2.1 倍、兩人五天約 73,800 元；改 3 月中旬看春雪降到 1.4 倍，省約 26,200 元。",
-  "kyoto-maple-2027-price": "京都 11 月住宿 2.2 倍全年最貴，紅葉高峰週 11/22–11/26 衝到 2.5 倍、兩人約 58,200 元；晚一週 11/29–12/3 降到 1.9 倍，省約 11,100 元，晚楓通常還在。",
-  "tokyo-itinerary": "東京 3 天走東邊淺草晴空塔加西邊原宿澀谷、5 天再加築地銀座和近郊，照區域排不回頭；同一條路線 1 月走住宿 1.1 倍、5 天兩人約 34,600 元，黃金週 2.5 倍約 70,600 元貴一倍。",
-  "hakone-onsen": "箱根繞黃金路線加泡湯要住一晚、買 2 日周遊券 7,100 日圓，只泡湯當天來回別買券；2027 年 1 月上旬東京住宿 1.1 倍、兩人約 34,600 元，纜車全線開放，1/12 起桃源台段點檢停駛到 2/26。",
-  "yufuin-onsen": "由布院看金鱗湖晨霧要住一晚、只逛街當天來回，由布院之森全車指定席要先訂；2027 年 1 月福岡住宿 1.0 倍、兩人五天約 26,600 元，晨霧機會最高，11 月楓葉衝到 1.8 倍。",
-  "noboribetsu-onsen": "登別住一晚泡兩次湯、札幌當天來回太趕，JR 特急加巴士單程約 5,340 日圓；2027 年 3 月中旬北海道住宿 1.4 倍、兩人約 47,600 元，2 月雪祭春節 2.1 倍約 73,800 元避開。",
-  "osaka-itinerary": "大阪 3 天照區域排難波、大阪城天王寺、梅田，5 天加京都奈良各一天不用換飯店；住難波吃逛方便、住梅田去京都快，2027 年 1 月住宿 1.1 倍、兩人五天約 31,200 元，黃金週 2.5 倍貴一倍。",
-  "fukuoka-itinerary": "福岡 3 天照區域排博多老城、天神加大濠公園、太宰府半日，5 天加柳川糸島各一天不用換飯店；住博多進出方便、住天神逛街吃屋台順，2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，櫻花季 1.5 倍。",
-  "fukuoka-food": "福岡吃的排分工不排名店：拉麵當日常約 1,000 日圓、牛腸鍋當晚餐一人前 2,068 日圓、水炊き套餐 7,700 日圓起留給最重要的一餐，屋台約 101 軒只負責氣氛；2027 年 1 月住宿 1.0 倍、兩人五天約 26,600 元，冬天吃鍋最對季。",
-  "okinawa-itinerary": "沖繩 3 天照區域排國際通、首里、南部瀨長島住那霸不租車，5 天租車加中部美國村、北部美麗海古宇利；2027 年 1 月住宿 1.0 倍、兩人五天約 22,400 元，8 月盂蘭盆 2.3 倍避開。",
-  "sakura-8-cities-2027": "2027 櫻花東京 3/27 滿開、京都 4/1、福岡大阪 3/31（日本氣象 12/17 第 1 回預測），現在訂還來得及、先鎖免費取消房；滿開週最便宜福岡釜山住宿 1.4 倍兩人約 32,000–33,000 元，京都 1.9 倍約 54,300 元最貴。",
-  "japan-tax-refund": "日本退稅 2026/11/1 起先付後退：店內付含稅價、機場託運前刷免稅機台、海關確認後店家退款，未稅滿 5,000 日圓、90 天內出境；少帶一件整張單不能退。1 月去東京買住宿 1.1 倍兩人約 34,600 元。",
-  "busan-itinerary": "釜山 3 天照區域排西邊甘川洞札嘎其、東邊海雲台膠囊列車、西面田浦，5 天加機張龍宮寺與影島；住西面機場進城約 25 分最省力，2027 年 1 月住宿 1.0 倍、兩人五天約 21,400 元，8 月 1.7 倍避開。",
-  "seoul-climate-card": "首爾氣候同行卡 3 日券 10,000 韓元、5 日券 15,000 韓元，卡另付 3,000；2026 年 10 月起只限首爾市內，回程普通車去仁川機場含在券裡，但抵達不能在機場上車；2027 年 1 月住宿 1.1 倍、兩人五天約 25,700 元最划算。",
-  "seoul-itinerary": "首爾 3 天照區域排老城景福宮北村、西邊弘大延南洞、中區明洞南山，5 天加聖水首爾林與水原華城不用換飯店；住孔德明洞最省力，2027 年 1 月住宿 1.1 倍、兩人五天約 25,700 元，春節撞期 1.8 倍避開。"
+  "qingming-9-days": "清明請 3 休 9（4/3–4/11）正撞櫻花高峰，東京 4 月貴八成、京都貴一倍多；後段轉北海道 4 月貴一成最省。",
+  "busan-winter": "釜山 1、2 月住宿平常價全站最低，一晚 1,600 元、住 4 晚 6,400 元；8 月旺季貴六成同樣 4 晚要 10,240 元。",
+  "hokkaido-june": "北海道 6 月住宿貴二成、降雨機率 20%，全日本唯一無梅雨季；對照東京、京都 6 月降雨機率 44%。",
+  "ohara-sanzenin": "京都 5 月青楓住宿貴三成、10 月貴四成，大原三千院避開市區人潮；11 月紅葉 貴一倍多全年最貴，別碰。",
+  "fukuoka-october": "福岡 10 月住宿貴二成、16–23°C，全年最推薦的美食快閃期；1 月 平常價更便宜，但天冷。",
+  "dragon-boat-june": "端午請 2 休 5（6/5–6/9）正撞日本梅雨，東京、京都 6 月降雨機率 44%；改北海道 6 月貴二成、降雨 20% 無梅雨。",
+  "tokyo-june": "東京 6 月住宿貴一成房價低點，順遊鎌倉紫陽花；代價是降雨機率 44%，對照 4 月櫻花季貴八成。",
+  "hokkaido-lavender": "北海道 7、8 月薰衣草住宿貴九成全年第二貴；6 月貴二成無梅雨先卡位，要花海就認 7 月。",
+  "osaka-castle": "大阪 10 月住宿貴三成最宜漫步，大阪城公園清晨與中之島水岸避開道頓堀人潮；2 月 平常價全年最便宜。",
+  "kyoto-october": "京都 10 月住宿貴四成、14–23°C 步調最舒適，還沒進賞楓溢價；11 月紅葉跳到 貴一倍多全年最貴。",
+  "korea-mid-autumn": "台灣中秋請 2 休 5（9/11–9/15）正撞韓國中秋 9/14–9/16，餐廳市場大量公休；改 9 月下旬首爾貴三成最宜人。",
+  "okinawa-whale": "沖繩 1 月賞鯨季住宿平常價、15–20°C，海景渡假村全年最甜；2 月貴一成，座頭鯨活動更頻繁。",
+  "kyoto-maple": "京都 11 月紅葉住宿貴一倍多全年最貴；10 月貴四成步調舒適，12 月初 貴一半賞晚楓、人潮減半。",
+  "itoshima-coast": "福岡 10 月與 5 月住宿都 貴二成，糸島海岸一日看白色鳥居與夫婦岩；8 月貴三成，留意颱風。",
+  "busan-october": "釜山 10 月住宿貴四成、14–22°C，國際電影節加上全年天氣最穩；9 月中秋後 貴二成更便宜。",
+  "fukuoka-228": "228 連假 2/27–3/1 不用請假去福岡，2 月住宿平常價全年低點，太宰府梅花季加博多屋台。",
+  "tokyo-december-lights": "東京 12 月點燈住宿貴一半；晚一個月 1 月降到貴一成，冬季折扣季、富士山能見度最佳。",
+  "gamcheon-village": "釜山 5 月住宿貴二成、10 月貴四成最穩；甘川洞別只拍彩色房子，鑽進巷弄慢慢爬才值得。",
+  "hokkaido-november": "北海道 11 月住宿貴一成換季淡季、白色燈樹節剛亮，週末快閃划算；2 月雪祭 貴一倍全年最貴。",
+  "golden-week-after": "黃金週 4/30–5/2 東京住宿約貴一倍多，5/6–5/10 掉回約貴三成；五天機票加住宿約 25,600 元，比黃金週三天還便宜。",
+  "japan-korea-off-season": "2027 日韓淡季最便宜在 1–2 月、6 月與 11 月北海道：福岡、大阪、釜山、沖繩都有 平常價月份，避開台灣連假更省。",
+  "singapore-f1-national-day": "2027 新加坡 F1 在 10/8–10/10，正撞台灣國慶連假 10/9–10/11 不用請假；濱海灣賽道邊飯店過去賽事週約平常週末 貴兩倍到三倍，住外圍、提早訂才划算。",
+  "spring-festival-city-compare": "2027 春節去日本韓國哪裡便宜？2/4–2/10 連休 7 天不用請假，8 城兩人總價最便宜沖繩約 35,200 元，福岡、大阪住宿貴一成；北海道雪祭 貴一倍多約 83,800 元最貴，韓國撞農曆新年多公休。",
+  "leave-leverage-2027": "2027 請假攻略：春節請 2 休 11、清明請 1 休 5、教師節請 1 休 4；最划算的出國組合是端午請 2 休 5 去福岡，住宿貴一成、兩人約 35,000 元，全年無補班日。",
+  "national-day-city-compare": "2027 國慶連假 10/9–10/11 撞日本體育之日三連休，日本六城住宿貴九成到一倍，8 城最不貴是釜山貴七成、兩人約 30,400 元；挪到光復節連假不用請假，福岡降到貴三成。",
+  "hokkaido-snow-festival-2027": "2027 札幌雪祭 2/4–2/11 三會場免費，整段落在台灣春節連假不用請假，北海道住宿貴一倍多、兩人五天約 73,800 元；改 3 月中旬看春雪降到貴四成，省約 26,200 元。",
+  "kyoto-maple-2027-price": "京都 11 月住宿貴一倍多全年最貴，紅葉高峰週 11/22–11/26 衝到貴一倍半、兩人約 58,200 元；晚一週 11/29–12/3 降到貴九成，省約 11,100 元，晚楓通常還在。",
+  "tokyo-itinerary": "東京 3 天走東邊淺草晴空塔加西邊原宿澀谷、5 天再加築地銀座和近郊，照區域排不回頭；同一條路線 1 月走住宿貴一成、5 天兩人約 34,600 元，黃金週貴一倍半約 70,600 元，貴一倍。",
+  "hakone-onsen": "箱根繞黃金路線加泡湯要住一晚、買 2 日周遊券 7,100 日圓，只泡湯當天來回別買券；2027 年 1 月上旬東京住宿貴一成、兩人約 34,600 元，纜車全線開放，1/12 起桃源台段點檢停駛到 2/26。",
+  "yufuin-onsen": "由布院看金鱗湖晨霧要住一晚、只逛街當天來回，由布院之森全車指定席要先訂；2027 年 1 月福岡住宿平常價、兩人五天約 26,600 元，晨霧機會最高，11 月楓葉衝到貴八成。",
+  "noboribetsu-onsen": "登別住一晚泡兩次湯、札幌當天來回太趕，JR 特急加巴士單程約 5,340 日圓；2027 年 3 月中旬北海道住宿貴四成、兩人約 47,600 元，2 月雪祭春節 貴一倍多約 73,800 元避開。",
+  "osaka-itinerary": "大阪 3 天照區域排難波、大阪城天王寺、梅田，5 天加京都奈良各一天不用換飯店；住難波吃逛方便、住梅田去京都快，2027 年 1 月住宿貴一成、兩人五天約 31,200 元，黃金週貴一倍半貴一倍。",
+  "fukuoka-itinerary": "福岡 3 天照區域排博多老城、天神加大濠公園、太宰府半日，5 天加柳川糸島各一天不用換飯店；住博多進出方便、住天神逛街吃屋台順，2027 年 1 月住宿平常價、兩人五天約 26,600 元，櫻花季貴一半。",
+  "fukuoka-food": "福岡吃的排分工不排名店：拉麵當日常約 1,000 日圓、牛腸鍋當晚餐一人前 2,068 日圓、水炊き套餐 7,700 日圓起留給最重要的一餐，屋台約 101 軒只負責氣氛；2027 年 1 月住宿平常價、兩人五天約 26,600 元，冬天吃鍋最對季。",
+  "okinawa-itinerary": "沖繩 3 天照區域排國際通、首里、南部瀨長島住那霸不租車，5 天租車加中部美國村、北部美麗海古宇利；2027 年 1 月住宿平常價、兩人五天約 22,400 元，8 月盂蘭盆 貴一倍多避開。",
+  "sakura-8-cities-2027": "2027 櫻花東京 3/27 滿開、京都 4/1、福岡大阪 3/31（日本氣象 12/17 第 1 回預測），現在訂還來得及、先鎖免費取消房；滿開週最便宜福岡釜山住宿貴四成兩人約 32,000–33,000 元，京都貴九成約 54,300 元最貴。",
+  "japan-tax-refund": "日本退稅 2026/11/1 起先付後退：店內付含稅價、機場託運前刷免稅機台、海關確認後店家退款，未稅滿 5,000 日圓、90 天內出境；少帶一件整張單不能退。1 月去東京買住宿貴一成兩人約 34,600 元。",
+  "busan-itinerary": "釜山 3 天照區域排西邊甘川洞札嘎其、東邊海雲台膠囊列車、西面田浦，5 天加機張龍宮寺與影島；住西面機場進城約 25 分最省力，2027 年 1 月住宿平常價、兩人五天約 21,400 元，8 月貴七成避開。",
+  "seoul-climate-card": "首爾氣候同行卡 3 日券 10,000 韓元、5 日券 15,000 韓元，卡另付 3,000；2026 年 10 月起只限首爾市內，回程普通車去仁川機場含在券裡，但抵達不能在機場上車；2027 年 1 月住宿貴一成、兩人五天約 25,700 元最划算。",
+  "seoul-itinerary": "首爾 3 天照區域排老城景福宮北村、西邊弘大延南洞、中區明洞南山，5 天加聖水首爾林與水原華城不用換飯店；住孔德明洞最省力，2027 年 1 月住宿貴一成、兩人五天約 25,700 元，春節撞期 貴八成避開。"
 };
 
 let columnCount = 0;
@@ -1809,7 +1809,7 @@ try {
   const articles = mdFiles.map((f, i) => {
     const a = parseColumnMd(fs.readFileSync(new URL(f, columnSrcDir), "utf8"));
     const slug = columnSlug(f);
-    // summary 同時當 meta description 與列表摘要：答案句開頭（倍率／撞期／請假
+    // summary 同時當 meta description 與列表摘要：答案句開頭（房價貴多少／撞期／請假
     // 真數字，逐篇對正文與旅期數據卡核實），故事開場保留在後。缺答案句就停，
     // 不讓新專欄默默退回故事開場。
     const answer = COLUMN_ANSWER[slug];
@@ -1878,7 +1878,7 @@ try {
     </article>
     <section class="sec" aria-label="這篇的數字">
       <h2>這篇的數字</h2>
-      <p class="rate-def">先講倍率是什麼：就是跟平常比，住宿貴多少。平季是不旺不淡的平常時候，價錢當 1.0；1.1 貴約一成，1.4 貴四成，2.0 就是兩倍。</p>
+      <p class="rate-def">先講白話：平常價就是不旺不淡時候的房價，貴一成、貴一半、貴一倍，都是跟平常價比。</p>
       ${columnChart(a.slug)}
       ${renderDataCard(a.dataRows)}
       <p style="font-size:0.78rem;color:var(--ink-48);margin:16px 0 0;">這些數字是我們月曆自己算的，不是官方報價。花什麼時候開、店幾點開，還是以官方公告為準。</p>
@@ -1886,7 +1886,7 @@ try {
     <section class="sec" aria-label="常見問題">
       <h2>大家最常問的</h2>
       ${faqPairs.map(([q, ans]) => `<div class="faq-item"><p class="faq-q">${escHtml(q)}</p><p class="faq-a">${escHtml(ans)}</p></div>`).join("\n      ")}
-      <p style="font-size:0.88rem;color:var(--ink-72);margin:14px 0 0;">倍率怎麼來的，看<a class="link" href="/methodology/">倍率怎麼算</a>。</p>
+      <p style="font-size:0.88rem;color:var(--ink-72);margin:14px 0 0;">房價怎麼算的，看<a class="link" href="/methodology/">房價怎麼算</a>。</p>
     </section>
     <section class="sec" aria-label="相關月曆">
       <h2>想去的話，先看月曆</h2>
@@ -1950,7 +1950,7 @@ try {
       "itemListElement": articles.map((a, i) => ({ "@type": "ListItem", "position": i + 1, "name": a.title, "url": a.url })) }
   };
   const colSchema = `<script type="application/ld+json">${JSON.stringify(colListJson)}</script>\n  <script type="application/ld+json">${JSON.stringify(colCrumb)}</script>`;
-  const colHtml = columnHead("旅人專欄｜FunGo365", "FunGo365 日韓旅人專欄共 36 篇，涵蓋東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山 2027 年淡旺季、連假避雷與實算房價倍率，幫你判斷哪幾天去最划算。", colIndexUrl, colSchema) + `
+  const colHtml = columnHead("旅人專欄｜FunGo365", "FunGo365 日韓旅人專欄共 36 篇，涵蓋東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山 2027 年淡旺季、連假避雷與實算房價，幫你判斷哪幾天去最划算。", colIndexUrl, colSchema) + `
 <body>
   <a class="skip-link" href="#main">跳到主要內容</a>
   <div class="wrap">
@@ -2171,7 +2171,7 @@ function icsDate(d) {
 // ============================================================================
 // 2E. GENERATE 56 HOLIDAY x CITY PAGES: /holidays/{連假}-{城市}/
 //     7 個台灣連假（LEAVE_HACKS）× 8 城。內容全由現成資料組合：撞期（HOLIDAYS）、
-//     倍率／氣候（CITIES.m）、機酒預算（evalRange，與首頁同一套估算）、3 日行程
+//     房價貴多少／氣候（CITIES.m）、機酒預算（evalRange，與首頁同一套估算）、3 日行程
 //     （MONTH_GUIDES）。每頁另有一段旅人第一人稱判斷（連假核心＋當地連假對策＋
 //     該城該月數據句＋替代日結論），56 段逐一驗證不重複，拒絕薄內容。
 // ============================================================================
@@ -2263,7 +2263,7 @@ const HOLIDAY_COUNTRY = {
       const [low, high, rainPct, basePrice, wear, bonus] = city.m[pmIdx];
 
       // 最佳替代日：前後兩個月內逐日掃描同天數區間，挑兩人總價最低、且不撞紅區連假的一段
-      // （舊版只看整月倍率、固定從 1 號起算，會把跨年/春節/黃金週紅區推薦成便宜替代日）
+      // （舊版只看整月房價貴多少、固定從 1 號起算，會把跨年/春節/黃金週紅區推薦成便宜替代日）
       const rCur = evalRange(city, hack.start, hack.end, 2);
       let altStart = null, altEnd = null, rAlt = null;
       const scanFrom = new Date(2027, Math.max(0, pmIdx - 2), 1);
@@ -2276,7 +2276,7 @@ const HOLIDAY_COUNTRY = {
         if (r.level === "red") continue;
         if (!rAlt || r.total < rAlt.total) { altStart = new Date(d); altEnd = candEnd; rAlt = r; }
       }
-      if (!rAlt) { // 保底：前後兩月全是紅區時退回整月最低倍率月份的 1 號
+      if (!rAlt) { // 保底：前後兩月全是紅區時退回整月最低房價貴多少月份的 1 號
         let altIdx0 = pmIdx === 0 ? 1 : pmIdx - 1;
         altStart = new Date(2027, altIdx0, 1);
         altEnd = new Date(altStart.getTime() + (days - 1) * 86400000);
@@ -2291,7 +2291,7 @@ const HOLIDAY_COUNTRY = {
       const lvlLabel = levelLabel(rCur);
       const lvlClass = rCur.level === "red" ? "p-red" : (rCur.level === "yellow" ? "p-yellow" : "p-green");
       const h0 = guide.highlights && guide.highlights[0];
-      // 判斷句用這段連假的實際倍率（rCur.avgPrice），不用整月平均，避免跟同頁大數字打架
+      // 判斷句用這段連假的實際房價貴多少（rCur.avgPrice），不用整月平均，避免跟同頁大數字打架
       const curLeave = leaveDays(hack.start, hack.end);
       const altLeave = leaveDays(fmtD(altStart), fmtD(altEnd));
       const leaveDiff = altLeave - curLeave;
@@ -2304,17 +2304,17 @@ const HOLIDAY_COUNTRY = {
         : `替代日沒撞上當地連假。`;
       const monthDiff = rCur.avgPrice - basePrice;
       const vsMonth = monthDiff >= 0.4
-        ? `整個 ${pmIdx + 1} 月平均是 ${basePrice.toFixed(1)} 倍，連假這幾天比整月平均貴很多`
+        ? `整個 ${pmIdx + 1} 月平均${multPlain(basePrice)}，連假這幾天比整月平均貴很多`
         : (monthDiff >= 0.2
-          ? `整個 ${pmIdx + 1} 月平均是 ${basePrice.toFixed(1)} 倍，連假這幾天比整月平均貴不少`
+          ? `整個 ${pmIdx + 1} 月平均${multPlain(basePrice)}，連假這幾天比整月平均貴不少`
           : (monthDiff > 0.05
-            ? `整個 ${pmIdx + 1} 月平均是 ${basePrice.toFixed(1)} 倍，連假這幾天比整月平均再貴一點`
+            ? `整個 ${pmIdx + 1} 月平均${multPlain(basePrice)}，連假這幾天比整月平均再貴一點`
             : (monthDiff < -0.05
-              ? `整個 ${pmIdx + 1} 月平均是 ${basePrice.toFixed(1)} 倍，連假這幾天反而比整月平均便宜一點`
-              : `跟整個 ${pmIdx + 1} 月平均 ${basePrice.toFixed(1)} 倍差不多`)));
-      const citySentence = `這段連假去${city.name}，住宿約平常價錢的 ${rCur.avgPrice.toFixed(1)} 倍，${priceWord(rCur.avgPrice)}；${vsMonth}；氣溫 ${low}–${high}°C，${wear}。這段${curLeave === 0 ? "不用請假" : `要請 ${curLeave} 天假`}。`;
+              ? `整個 ${pmIdx + 1} 月平均${multPlain(basePrice)}，連假這幾天反而比整月平均便宜一點`
+              : `跟整個 ${pmIdx + 1} 月平均${multPlain(basePrice)}差不多`)));
+      const citySentence = `這段連假去${city.name}，${priceWord(rCur.avgPrice, city)}；${vsMonth}；氣溫 ${low}–${high}°C，${wear}。這段${curLeave === 0 ? "不用請假" : `要請 ${curLeave} 天假`}。`;
       const altSentence = altCheaper
-        ? `如果日期能挪，我會改到 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}（同樣 ${days} 天），那段住宿約平常價錢的 ${altPrice.toFixed(1)} 倍，兩人（住 1 間房）機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}，${leaveDiffText}。${altHitText}同樣的${city.name}，只是換幾天出發。`
+        ? `如果日期能挪，我會改到 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}（同樣 ${days} 天），那段住宿${multPlain(altPrice)}，兩人（住 1 間房）機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}，${leaveDiffText}。${altHitText}同樣的${city.name}，只是換幾天出發。`
         : `前後兩個月我也比過了，挪過去省不到多少（最便宜那段 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))} 要請 ${altLeave} 天假）。別換了，照原日期去，記得提早訂房。`;
       const verdict = `${HOLIDAY_CORE[hp.slug]}${HOLIDAY_COUNTRY[hp.slug][country]}${citySentence}${h0 ? `這個月我最想追的是「${h0[0]}」——${h0[1]}。` : ""}${altSentence}`;
       if (verdictParas.has(verdict)) dupParas.push(`${hp.slug}-${cityId}`);
@@ -2324,16 +2324,16 @@ const HOLIDAY_COUNTRY = {
       const pageUrl = `${SITE_URL}/holidays/${pageSlug}/`;
       const isGwJp = hp.slug === "labor-day" && country === "JP";
       const pageTitle = isGwJp
-        ? `2027 勞動節撞日本黃金週，去${city.name}好嗎？房價倍率與最佳替代日｜FunGo365`
-        : `2027 ${hp.name}去${city.name}好嗎？撞期、房價倍率與最佳替代日｜FunGo365`;
+        ? `2027 勞動節撞日本黃金週，去${city.name}好嗎？房價貴多少與最佳替代日｜FunGo365`
+        : `2027 ${hp.name}去${city.name}好嗎？撞期、房價貴多少與最佳替代日｜FunGo365`;
       const pageDesc = isGwJp
-        ? `2027 年勞動節連假（${mdShort(hack.start)}–${mdShort(hack.end)}）正撞日本黃金週（4/29–5/5），去${city.name}住宿約平常價錢的 ${rCur.avgPrice.toFixed(1)} 倍，兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}（住 1 間房）。還有撞期對照、5/6 之後便宜的那段時間、3 天怎麼玩。`
-        : `2027 年${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）去${city.name}會撞當地連假嗎？這段連假${city.name}住宿約平常價錢的 ${rCur.avgPrice.toFixed(1)} 倍（整個 ${pmIdx + 1} 月平均 ${basePrice.toFixed(1)} 倍），兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}。還有會不會撞上當地連假、改哪幾天更便宜、3 天怎麼玩。`;
+        ? `2027 年勞動節連假（${mdShort(hack.start)}–${mdShort(hack.end)}）正撞日本黃金週（4/29–5/5），去${city.name}住宿平常價錢的 ${multPlain(rCur.avgPrice)}，兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}（住 1 間房）。還有撞期對照、5/6 之後便宜的那段時間、3 天怎麼玩。`
+        : `2027 年${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）去${city.name}會撞當地連假嗎？這段連假${city.name}住宿${multPlain(rCur.avgPrice)}（整個 ${pmIdx + 1} 月平均${multPlain(basePrice)}），兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}。還有會不會撞上當地連假、改哪幾天更便宜、3 天怎麼玩。`;
 
       const monthRows = [];
       for (let m = pmIdx; m <= emIdx; m++) {
         const [l2, h2, r2, p2, w2] = city.m[m];
-        monthRows.push(`<tr><td><strong>${m + 1} 月</strong></td><td>${p2.toFixed(1)} 倍</td><td>${l2}–${h2}°C</td><td>${r2}%</td><td>${w2}</td></tr>`);
+        monthRows.push(`<tr><td><strong>${m + 1} 月</strong></td><td>${multPlain(p2)}，一晚約 ${(Math.round(city.baseNight * p2 / 10) * 10).toLocaleString("en-US")} 元</td><td>${l2}–${h2}°C</td><td>${r2}%</td><td>${w2}</td></tr>`);
       }
       const collisionBlock = collisions.length
         ? `<table><thead><tr><th>會撞上的當地連假</th><th>日期</th><th>要注意什麼</th></tr></thead><tbody>
@@ -2352,9 +2352,9 @@ const HOLIDAY_COUNTRY = {
         "@type": "FAQPage",
         "mainEntity": [
           { "@type": "Question", name: `2027 年${hp.name}連假去${city.name}會撞當地連假嗎？`, acceptedAnswer: { "@type": "Answer", text: collisions.length ? `會撞上${collisions.map(c => c.name).join("、")}，${collisions[0].lvl === "red" ? "人會很多、房價也高，能錯開就錯開，不然就提早訂房。" : "會比平常貴一點，提早訂房就好。"}` : `不會撞上${countryLabel[country]}大連假，人潮跟平常週末差不多。` } },
-          { "@type": "Question", name: `${city.name} ${pmIdx + 1} 月住宿大概是平常價錢的幾倍？`, acceptedAnswer: { "@type": "Answer", text: `${city.name} ${pmIdx + 1} 月住宿約平常價錢的 ${basePrice.toFixed(1)} 倍，氣溫 ${low}–${high}°C，下雨機率約 ${rainPct}%。` } },
-          { "@type": "Question", name: `2027 ${hp.name}去${city.name}會不會很貴？`, acceptedAnswer: { "@type": "Answer", text: `${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）${city.name}住宿約平常價錢的 ${rCur.avgPrice.toFixed(1)} 倍（${lvlLabel}），兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}。${altCheaper ? `改到 ${altIdx + 1} 月，大概能省 ${fmtTWD2(cur2 - alt2)}。` : "這段時間本來就是前後兩個月裡最便宜的。"}` } },
-          { "@type": "Question", name: `${hp.name}去${city.name}，改哪幾天去最划算？`, acceptedAnswer: { "@type": "Answer", text: altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}），住宿約平常價錢的 ${altPrice.toFixed(1)} 倍，兩人同樣 ${days} 天，機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}，${leaveDiffText}。${altHitText}` : `前後兩個月比過了，挪過去省不到多少，就照原日期去，記得提早訂房。` } }
+          { "@type": "Question", name: `${city.name} ${pmIdx + 1} 月住宿比平常貴多少？`, acceptedAnswer: { "@type": "Answer", text: `${city.name} ${pmIdx + 1} 月住宿${multPlain(basePrice)}，一晚約 ${(Math.round(city.baseNight * basePrice / 10) * 10).toLocaleString("en-US")} 元（2 人 1 房），氣溫 ${low}–${high}°C，下雨機率約 ${rainPct}%。` } },
+          { "@type": "Question", name: `2027 ${hp.name}去${city.name}會不會很貴？`, acceptedAnswer: { "@type": "Answer", text: `${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}）${city.name}住宿${multPlain(rCur.avgPrice)}，一晚約 ${(Math.round(city.baseNight * rCur.avgPrice / 10) * 10).toLocaleString("en-US")} 元（${lvlLabel}），兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}。${altCheaper ? `改到 ${altIdx + 1} 月，大概能省 ${fmtTWD2(cur2 - alt2)}。` : "這段時間本來就是前後兩個月裡最便宜的。"}` } },
+          { "@type": "Question", name: `${hp.name}去${city.name}，改哪幾天去最划算？`, acceptedAnswer: { "@type": "Answer", text: altCheaper ? `改到 ${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}），住宿${multPlain(altPrice)}，兩人同樣 ${days} 天，機票加住宿大概能省 ${fmtTWD2(cur2 - alt2)}，${leaveDiffText}。${altHitText}` : `前後兩個月比過了，挪過去省不到多少，就照原日期去，記得提早訂房。` } }
         ]
       };
       const pageBreadcrumb = {
@@ -2476,10 +2476,10 @@ ${TOP_NAV_CSS}
     <header class="hero">
       <div class="eyebrow">FUNGO365 · ${hp.name.toUpperCase()} × ${city.en} · ${TARGET_YEAR} HOLIDAY CHECK</div>
       <h1>2027 ${hp.name}去${city.name}好嗎？</h1>
-      <p class="hero-sub">${hack.label}（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天）去${countryLabel[country]}${city.name}，會不會撞上當地連假、房價是平常的幾倍、機票加住宿要抓多少、改哪幾天更便宜，一次算給你看。</p>
+      <p class="hero-sub">${hack.label}（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天）去${countryLabel[country]}${city.name}，會不會撞上當地連假、房價比平常貴多少、機票加住宿要抓多少、改哪幾天更便宜，一次算給你看。</p>
       <div class="focus-row">
-        <div class="focus-num">${rCur.avgPrice.toFixed(1)}x</div>
-        <div class="focus-meta"><span class="pill ${lvlClass}">${lvlLabel}</span>　這段時間住宿約平常價錢的 ${rCur.avgPrice.toFixed(1)} 倍（倍率就是跟平常比，平季當 1.0，1.1 貴約一成）｜兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}｜${curLeave === 0 ? "不用請假" : `要請 ${curLeave} 天假`}</div>
+        <div class="focus-num">${(Math.round(city.baseNight * rCur.avgPrice / 10) * 10).toLocaleString("en-US")}元</div>
+        <div class="focus-meta"><span class="pill ${lvlClass}">${lvlLabel}</span>　這段時間住宿${multPlain(rCur.avgPrice)}，一晚約 ${(Math.round(city.baseNight * rCur.avgPrice / 10) * 10).toLocaleString("en-US")} 元（2 人 1 房）｜兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}｜${curLeave === 0 ? "不用請假" : `要請 ${curLeave} 天假`}</div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;">
         <a href="/?city=${cityId}&start=${hack.start}&end=${hack.end}" class="cta-btn">在月曆上看這組日期 →</a>
@@ -2494,7 +2494,7 @@ ${TOP_NAV_CSS}
       ${CHART_PAGES.has(pageSlug) && altCheaper ? barChart(`連假去 vs 換幾天去，差多少`, [
         { label: `${hp.name}連假 ${mdShort(hack.start)}–${mdShort(hack.end)}`, value: cur2, text: fmtTWD2(cur2), tone: "peak" },
         { label: `換到 ${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}`, value: alt2, text: fmtTWD2(alt2), tone: "opt" }
-      ], `兩個人 ${days} 天，來回機票加住宿的估算。住宿倍率：連假這段約平常的 ${rCur.avgPrice.toFixed(1)} 倍，換過去那段約 ${altPrice.toFixed(1)} 倍。`) : ""}
+      ], `兩個人 ${days} 天，來回機票加住宿的估算。連假這段住宿${multPlain(rCur.avgPrice)}，換過去那段${multPlain(altPrice)}。`) : ""}
     </section>
 
     <section class="sec" aria-label="會不會撞上當地連假">
@@ -2505,7 +2505,7 @@ ${TOP_NAV_CSS}
     <section class="sec" aria-label="房價與氣候">
       <h2>三、${city.name}房價和天氣</h2>
       <table>
-        <thead><tr><th>月份</th><th>住宿（平常的幾倍）</th><th>氣溫</th><th>下雨機率</th><th>衣服怎麼帶</th></tr></thead>
+        <thead><tr><th>月份</th><th>住宿（比平常貴多少）</th><th>氣溫</th><th>下雨機率</th><th>衣服怎麼帶</th></tr></thead>
         <tbody>${monthRows.join("")}</tbody>
       </table>
       <p style="color:var(--ink-72);">這個月限定的：${bonus || "看你選哪個月"}${guide.note ? `　${guide.note}` : ""}</p>
@@ -2514,7 +2514,7 @@ ${TOP_NAV_CSS}
     <section class="sec" aria-label="機票加住宿預算">
       <h2>四、機票加住宿，大概要抓多少（我們估的）</h2>
       <p>${hp.name}連假（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天，${curLeave === 0 ? "不用請假" : `要請 ${curLeave} 天假`}）：平均每人約 NT$ ${(cur2 / 2).toLocaleString("en-US")}，兩個人去約 ${fmtTWD2(cur2)}（機票每人一張、住宿 ${rCur.nights} 晚 1 間房）。${altCheaper ? `改到 <a class="link" href="/?city=${cityId}&start=${fmtD(altStart)}&end=${fmtD(altEnd)}">${altIdx + 1} 月（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}）</a>兩人約 ${fmtTWD2(alt2)}，能省 ${fmtTWD2(cur2 - alt2)}，${leaveDiffText}。${altHitText}` : `前後兩個月最便宜的那段時間（${mdShort(fmtD(altStart))}–${mdShort(fmtD(altEnd))}，要請 ${altLeave} 天假），兩個人也要 ${fmtTWD2(alt2)}，省不到多少。`}</p>
-      <p style="color:var(--ink-48);font-size:0.82rem;">這是我們用倍率估的數字，抓個大概就好。真的要訂的時候，價錢以平台當下顯示的為準。</p>
+      <p style="color:var(--ink-48);font-size:0.82rem;">這是我們估的數字，抓個大概就好。真的要訂的時候，價錢以平台當下顯示的為準。</p>
     </section>
 
     <section class="sec" aria-label="3 日行程">
@@ -2568,26 +2568,26 @@ ${TOP_NAV_CSS}
 }
 
 // ============================================================================
-// 2E. GENERATE /about/ + /privacy/ (信任頁：站是什麼、倍率怎麼算、隱私與分潤揭露)
+// 2E. GENERATE /about/ + /privacy/ (信任頁：站是什麼、房價怎麼算、隱私與分潤揭露)
 // ============================================================================
 const STATIC_PAGES = [
   {
     slug: "about",
     title: "關於 FunGo365｜2027 日韓旅期指數",
-    desc: "FunGo365 是什麼、倍率是什麼、預算怎麼估、專欄怎麼寫。2027 日韓 8 個城市、12 個月的月曆，先看哪幾天會撞上當地連假、哪幾天房價最貴，再決定哪天出發。",
+    desc: "FunGo365 是什麼、房價怎麼看、預算怎麼估、專欄怎麼寫。2027 日韓 8 個城市、12 個月的月曆，先看哪幾天會撞上當地連假、哪幾天房價最貴，再決定哪天出發。",
     eyebrow: "FUNGO365 · ABOUT",
     h1: "關於 FunGo365",
     sections: [
       ["這站是做什麼的", [
         "FunGo365 幫你挑 2027 年去日韓的好日子。台灣人去日本、韓國自由行，最怕兩件事：撞到當地連假，人擠人又排隊；房價被旺季抬上去，同樣的房間貴一倍。",
-        "我們把東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山 8 個城市、2027 年 12 個月攤開成月曆：哪幾天台灣放假、哪幾天當地也放假（兩邊撞在一起，人擠人又貴）、房價大概是平常的幾倍、機票加住宿要抓多少錢。先看完月曆，再決定哪天出發，順序不要反過來。"
+        "我們把東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山 8 個城市、2027 年 12 個月攤開成月曆：哪幾天台灣放假、哪幾天當地也放假（兩邊撞在一起，人擠人又貴）、房價大概比平常貴多少、機票加住宿要抓多少錢。先看完月曆，再決定哪天出發，順序不要反過來。"
       ]],
-      ["倍率是什麼？預算怎麼估？", [
-        "倍率就是跟平常比，房價貴多少。平季是不旺不淡的平常時候，價錢當 1.0；1.1 貴約一成，2.0 就是兩倍。碰上當地連假、櫻花季、滑雪季，我們就把倍率往上調。它是拿來比「哪段時間去比較不痛」的，不是旅行社報價，也不是你現在打開訂房網站看到的即時價錢。",
+      ["房價怎麼看？預算怎麼估？", [
+        "平常價就是不旺不淡時候的房價，貴一成、貴一半、貴一倍，都是跟平常價比。碰上當地連假、櫻花季、滑雪季，房價就往上調。它是拿來比「哪段時間去比較不痛」的，不是旅行社報價，也不是你現在打開訂房網站看到的即時價錢。",
         "機票加住宿的預算也一樣，是抓個大概，讓你先編預算、比方案。真的要訂之前，價錢以平台當下顯示的為準——看到比我們估的便宜，就下手，不用等。",
         "算法講清楚：每個城市先定一個平常價錢。機票平常價錢：東京 11,500、大阪 10,500、京都 10,500、福岡 9,500、北海道 14,500、沖繩 7,200、首爾 8,500、釜山 7,500（來回、每人）。住宿平常價錢（一間房一晚）：東京 2,400、大阪 2,100、京都 2,300、福岡 1,900、北海道 2,400、沖繩 2,000、首爾 1,800、釜山 1,600。",
-        "住宿總價＝一晚平常價錢 × 這段住的每一晚的平均倍率 × 住幾晚 × 幾間房。2 人住 1 房、4 人住 2 房；退房那天沒住，不算進去；只去一天當日來回，住宿就是 0 元。機票每人一張，撞上台灣連假會貴一點；台灣放假不會讓海外飯店漲價，所以房價倍率只看當地連假和季節。",
-        "完整定義、每天倍率怎麼加、請假怎麼算，寫在<a class=\"link\" href=\"/methodology/\">倍率怎麼算</a>那頁，數字跟月曆用的是同一套。"
+        "住宿總價＝一晚平常價錢 × 這段住的每一晚平均貴多少 × 住幾晚 × 幾間房。2 人住 1 房、4 人住 2 房；退房那天沒住，不算進去；只去一天當日來回，住宿就是 0 元。機票每人一張，撞上台灣連假會貴一點；台灣放假不會讓海外飯店漲價，所以房價只看當地連假和季節。",
+        "完整定義、每天房價怎麼加、請假怎麼算，寫在<a class=\"link\" href=\"/methodology/\">房價怎麼算</a>那頁，數字跟月曆用的是同一套。"
       ]],
       ["專欄怎麼寫", [
         "旅人專欄用旅人的眼睛寫日韓：吃到的、看到的、踩過的雷，每篇都附上月曆數字，幫你判斷那個時間去划不划算。",
@@ -2600,13 +2600,13 @@ const STATIC_PAGES = [
   },
   {
     slug: "methodology",
-    title: "住宿倍率怎麼算｜FunGo365 方法與限制",
+    title: "房價貴多少怎麼算｜FunGo365 方法與限制",
     desc: "FunGo365 住宿倍率的定義：1.00 是平常價錢。每天倍率、區間平均、機票與住宿估算、房數模型（2 人 1 房、4 人 2 房）、退房日不計、請假算法、資料來源與限制，一頁講清。",
     eyebrow: "FUNGO365 · METHODOLOGY",
-    h1: "住宿倍率怎麼算",
+    h1: "房價貴多少，怎麼算",
     sections: [
       ["先講結論", [
-        "住宿倍率就是跟平常比，房價貴多少。1.00 是平常價錢（不旺不淡的平季），1.10 貴約一成，1.40 貴四成，2.00 就是兩倍，0.90 是比平常便宜約一成。",
+        "先講白話：平常價就是不旺不淡時的房價，貴一成、貴一半、貴一倍，都是跟平常價比。站上內部用一個倍率數字算（1.00 是平常價錢（不旺不淡的平季），1.10 貴約一成，1.40 貴四成，2.00 是貴一倍，0.90 是比平常便宜約一成）。",
         "它是模型試算，用來比「哪段時間去比較不痛」，不是即時報價，也不是旅行社或訂房網站現在的售價。真的要訂，以平台當下顯示的價錢為準。"
       ]],
       ["每天的倍率怎麼來", [
@@ -2752,23 +2752,23 @@ fs.writeFileSync(path.resolve("robots.txt"), robots, "utf8");
 // llms.txt：給 AI 搜尋/摘要工具的站點說明，誠實寫範圍與限制，不誇大。
 const llmsTxt = `# FunGo365｜日韓旅期指數
 
-> 幫台灣旅客挑 2027 年去日本、韓國的好日子：8 個城市（東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山）× 12 個月月曆，標出台灣與當地連假、住宿倍率（1.00 = 平常價錢）、氣溫、下雨機率與機票加住宿估算。
+> 幫台灣旅客挑 2027 年去日本、韓國的好日子：8 個城市（東京、大阪、京都、福岡、北海道、沖繩、首爾、釜山）× 12 個月月曆，標出台灣與當地連假、住宿貴多少（1.00 = 平常價錢）、氣溫、下雨機率與機票加住宿估算。
 
-重要限制：住宿倍率與金額是模型試算，用來比較哪段時間去比較便宜，不是即時報價；實際訂房與機票價格以平台當下顯示為準。範圍只涵蓋 2027 年與上述 8 個城市，機票以台北出發估算。
+重要限制：住宿貴多少與金額是模型試算，用來比較哪段時間去比較便宜，不是即時報價；實際訂房與機票價格以平台當下顯示為準。範圍只涵蓋 2027 年與上述 8 個城市，機票以台北出發估算。
 
 ## 方法與定義
-- [住宿倍率怎麼算](${SITE_URL}/methodology/): 倍率定義（1.00 = 平常價錢）、每天倍率算法、房數模型（2 人 1 房、4 人 2 房）、退房日不計、請假算法、資料來源與限制
+- [住宿貴多少怎麼算](${SITE_URL}/methodology/): 房價貴多少定義（1.00 = 平常價錢）、每天房價貴多少算法、房數模型（2 人 1 房、4 人 2 房）、退房日不計、請假算法、資料來源與限制
 - [關於 FunGo365](${SITE_URL}/about/): 這站做什麼、預算怎麼估
 - [隱私政策](${SITE_URL}/privacy/): 流量統計與分潤連結說明
 
 ## 主要頁面
-- [首頁：挑日期](${SITE_URL}/): 選城市與日期，看倍率、連假、請假天數與估算總價，可比較兩組日期
+- [首頁：挑日期](${SITE_URL}/): 選城市與日期，看房價貴多少、連假、請假天數與估算總價，可比較兩組日期
 - [2027 台日韓連假總表](${SITE_URL}/2027-holidays/): 台灣、日本、韓國 2027 年連假對照
 - [旅人專欄](${SITE_URL}/column/): ${columnListForLlms.length} 篇日韓旅行專欄，每篇附月曆數字
-${Object.entries(CITIES).map(([id, c]) => `- [2027 ${c.name}幾月去最便宜](${SITE_URL}/${id}/): ${c.name}全年 12 個月倍率、氣溫、下雨機率與連假總表`).join("\n")}
+${Object.entries(CITIES).map(([id, c]) => `- [2027 ${c.name}幾月去最便宜](${SITE_URL}/${id}/): ${c.name}全年 12 個月房價貴多少、氣溫、下雨機率與連假總表`).join("\n")}
 
 ## 城市 × 月份頁
-每座城市 12 個月各一頁，網址格式 ${SITE_URL}/<城市英文>-<月份英文>/（例如 ${SITE_URL}/tokyo-january/、${SITE_URL}/fukuoka-may/），共 96 頁，內容為該月天氣、倍率、連假與適合去的日子。
+每座城市 12 個月各一頁，網址格式 ${SITE_URL}/<城市英文>-<月份英文>/（例如 ${SITE_URL}/tokyo-january/、${SITE_URL}/fukuoka-may/），共 96 頁，內容為該月天氣、房價貴多少、連假與適合去的日子。
 
 ## 連假 × 城市頁
 7 個台灣連假（春節、228、清明、勞動節、端午、中秋、雙十）× 8 座城市共 56 頁，網址格式 ${SITE_URL}/holidays/<連假>-<城市>/，內容為該連假去該城市貴不貴、撞不撞當地假期、要請幾天假。
