@@ -323,7 +323,8 @@ const COLUMN_COVER_CITY = {
   "sakura-8-cities-2027": "tokyo",
   "japan-tax-refund": "tokyo",
   "busan-itinerary": "busan",
-  "seoul-climate-card": "seoul"
+  "seoul-climate-card": "seoul",
+  "seoul-itinerary": "seoul"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -1067,7 +1068,8 @@ const COLUMN_PUBLISH_DATES = {
   "sakura-8-cities-2027": "2026-12-23",
   "japan-tax-refund": "2026-12-24",
   "busan-itinerary": "2026-12-24",
-  "seoul-climate-card": "2026-12-25"
+  "seoul-climate-card": "2026-12-25",
+  "seoul-itinerary": "2026-12-25"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1105,7 +1107,8 @@ const COLUMN_CONTEXT = {
   "sakura-8-cities-2027": ["tokyo","2027-03-25","2027-03-29"],
   "japan-tax-refund": ["tokyo","2027-01-04","2027-01-08"],
   "busan-itinerary": ["busan","2027-01-17","2027-01-21"],
-  "seoul-climate-card": ["seoul","2027-01-17","2027-01-21"]
+  "seoul-climate-card": ["seoul","2027-01-17","2027-01-21"],
+  "seoul-itinerary": ["seoul","2027-01-17","2027-01-21"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1458,6 +1461,13 @@ function columnChart(slug) {
       rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
       "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.2 倍、兩人約 28,700 元。氣候同行卡票錢不在模型內。");
   }
+  if (slug === "seoul-itinerary") {
+    const rows = [["1 月 1/17–1/21", "2027-01-17", "2027-01-21"], ["228 連假接著走 2/27–3/3", "2027-02-27", "2027-03-03"], ["春節撞期 2/6–2/10", "2027-02-06", "2027-02-10"], ["5 月 5/15–5/19", "2027-05-15", "2027-05-19"], ["10 月 10/15–10/19", "2027-10-15", "2027-10-19"]]
+      .map(([label, s, e]) => ({ label, r: evalRange(CITIES.seoul, s, e, 2) }));
+    return barChart("同一條首爾路線，住宿是平常的幾倍",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${r.avgPrice.toFixed(1)} 倍・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "倍率 1.0 是平常價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿 1.2 倍、兩人約 28,700 元。春節撞韓國春節，貴又多店休。門票交通不在模型內。");
+  }
   if (slug === "leave-leverage-2027") {
     const rows = [
       ["春節請 2 休 11", 11 / 2, "休 11 天"],
@@ -1688,6 +1698,17 @@ function columnFaq(a) {
        `1 月。1 月 17 日到 21 日五天首爾住宿 1.1 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，零下天氣但全站最便宜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.2 倍、約 28,700 元，剛好配 3 日券。金額是模型估算，不是即時報價。`]
     ];
   }
+  if (a.slug === "seoul-itinerary") {
+    const jan = evalRange(CITIES.seoul, "2027-01-17", "2027-01-21", 2);
+    return [
+      ["首爾住弘大、明洞、益善洞還是江南？",
+       "快閃逛街住弘大或孔德，機場鐵路普通車直達不用轉車；第一次來住明洞或市廳，地鐵去哪都方便；愛老城市場住益善洞、鐘路，晚上走路就有得吃。江南適合商務、醫美、百貨，觀光為主每天跨江去老城太遠，不建議住那邊。"],
+      ["景福宮、北村、廣藏市場有什麼時間規矩？",
+       "景福宮成人 3,000 韓元、穿整套韓服免費、週二休館，守門將交接 10 點與 14 點。北村路 11 街一帶紅區遊客只能 10 點到 17 點參觀，時間外可罰 100,000 韓元。廣藏市場一般商店週日休，但美食街每天 9 點到 23 點，週日去吃沒問題。"],
+      ["2027 年什麼時候走首爾路線最划算？",
+       `1 月。1 月 17 日到 21 日五天首爾住宿 1.1 倍、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，零下天氣但全站最便宜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿 1.2 倍、約 28,700 元。春節 2 月 6 日到 10 日衝到 1.8 倍、約 42,000 元，韓國商家多公休，避開。金額是模型估算，不是即時報價。`]
+    ];
+  }
   const ctx = COLUMN_CONTEXT[a.slug];
   if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
   const city = CITIES[ctx[0]];
@@ -1776,7 +1797,8 @@ const COLUMN_ANSWER = {
   "sakura-8-cities-2027": "2027 櫻花東京 3/27 滿開、京都 4/1、福岡大阪 3/31（日本氣象 12/17 第 1 回預測），現在訂還來得及、先鎖免費取消房；滿開週最便宜福岡釜山住宿 1.4 倍兩人約 32,000–33,000 元，京都 1.9 倍約 54,300 元最貴。",
   "japan-tax-refund": "日本退稅 2026/11/1 起先付後退：店內付含稅價、機場託運前刷免稅機台、海關確認後店家退款，未稅滿 5,000 日圓、90 天內出境；少帶一件整張單不能退。1 月去東京買住宿 1.1 倍兩人約 34,600 元。",
   "busan-itinerary": "釜山 3 天照區域排西邊甘川洞札嘎其、東邊海雲台膠囊列車、西面田浦，5 天加機張龍宮寺與影島；住西面機場進城約 25 分最省力，2027 年 1 月住宿 1.0 倍、兩人五天約 21,400 元，8 月 1.7 倍避開。",
-  "seoul-climate-card": "首爾氣候同行卡 3 日券 10,000 韓元、5 日券 15,000 韓元，卡另付 3,000；2026 年 10 月起只限首爾市內，回程普通車去仁川機場含在券裡，但抵達不能在機場上車；2027 年 1 月住宿 1.1 倍、兩人五天約 25,700 元最划算。"
+  "seoul-climate-card": "首爾氣候同行卡 3 日券 10,000 韓元、5 日券 15,000 韓元，卡另付 3,000；2026 年 10 月起只限首爾市內，回程普通車去仁川機場含在券裡，但抵達不能在機場上車；2027 年 1 月住宿 1.1 倍、兩人五天約 25,700 元最划算。",
+  "seoul-itinerary": "首爾 3 天照區域排老城景福宮北村、西邊弘大延南洞、中區明洞南山，5 天加聖水首爾林與水原華城不用換飯店；住孔德明洞最省力，2027 年 1 月住宿 1.1 倍、兩人五天約 25,700 元，春節撞期 1.8 倍避開。"
 };
 
 let columnCount = 0;
