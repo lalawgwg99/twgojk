@@ -324,7 +324,8 @@ const COLUMN_COVER_CITY = {
   "japan-tax-refund": "tokyo",
   "busan-itinerary": "busan",
   "seoul-climate-card": "seoul",
-  "seoul-itinerary": "seoul"
+  "seoul-itinerary": "seoul",
+  "hokkaido-itinerary": "hokkaido"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -1069,7 +1070,8 @@ const COLUMN_PUBLISH_DATES = {
   "japan-tax-refund": "2026-12-24",
   "busan-itinerary": "2026-12-24",
   "seoul-climate-card": "2026-12-25",
-  "seoul-itinerary": "2026-12-25"
+  "seoul-itinerary": "2026-12-25",
+  "hokkaido-itinerary": "2026-12-26"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1108,7 +1110,8 @@ const COLUMN_CONTEXT = {
   "japan-tax-refund": ["tokyo","2027-01-04","2027-01-08"],
   "busan-itinerary": ["busan","2027-01-17","2027-01-21"],
   "seoul-climate-card": ["seoul","2027-01-17","2027-01-21"],
-  "seoul-itinerary": ["seoul","2027-01-17","2027-01-21"]
+  "seoul-itinerary": ["seoul","2027-01-17","2027-01-21"],
+  "hokkaido-itinerary": ["hokkaido","2027-03-11","2027-03-15"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1468,6 +1471,13 @@ function columnChart(slug) {
       rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
       "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 只走三天不用請假，住宿貴二成、兩人約 28,700 元。春節撞韓國春節，貴又多店休。門票交通不在模型內。");
   }
+  if (slug === "hokkaido-itinerary") {
+    const rows = [["3 月春雪 3/11–3/15", "2027-03-11", "2027-03-15"], ["6 月無梅雨 6/13–6/17", "2027-06-13", "2027-06-17"], ["11 月淡季 11/12–11/16", "2027-11-12", "2027-11-16"], ["雪祭 2/4–2/8", "2027-02-04", "2027-02-08"], ["7 月薰衣草 7/17–7/21", "2027-07-17", "2027-07-21"]]
+      .map(([label, s, e]) => ({ label, r: evalRange(CITIES.hokkaido, s, e, 2) }));
+    return barChart("同一條北海道路線，住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；228 連假只走三天不用請假，住宿貴一倍多、兩人約 63,700 元。門票交通與溫泉旅館房價不在模型內。");
+  }
   if (slug === "leave-leverage-2027") {
     const rows = [
       ["春節請 2 休 11", 11 / 2, "休 11 天"],
@@ -1709,6 +1719,17 @@ function columnFaq(a) {
        `1 月。1 月 17 日到 21 日五天首爾住宿貴一成、兩個人機票加住宿估算約 ${jan.total.toLocaleString("en-US")} 元，請 4 天假，零下天氣但全站最便宜；228 連假 2 月 27 日到 3 月 1 日三天不用請假，住宿貴二成、約 28,700 元。春節 2 月 6 日到 10 日衝到貴八成、約 42,000 元，韓國商家多公休，避開。金額是模型估算，不是即時報價。`]
     ];
   }
+  if (a.slug === "hokkaido-itinerary") {
+    const mar = evalRange(CITIES.hokkaido, "2027-03-11", "2027-03-15", 2);
+    return [
+      ["北海道住札幌站、大通還是薄野？",
+       "第一次來、要搭車去小樽和旭川，住札幌站旁邊最省力，JR 快速 Airport 自由席 1,230 日圓、最快 33 到 37 分鐘直達；愛吃愛逛、晚上想走路回飯店，住大通或薄野。帶長輩小孩行李多，住地鐵站步行五分鐘內，不要為了便宜拖行李走雪路。"],
+      ["登別和定山溪溫泉選哪個？旭山動物園怎麼排？",
+       "想看溫泉鄉和地獄谷選登別，JR 特急加巴士約 1 小時半、住一晚；想近想輕鬆選定山溪，札幌站直達巴士約 60 分鐘、成人 1,700 日圓要前一天預約。旭山動物園冬天 10 點 30 分到 15 點 30 分，企鵝散步 11 點和 14 點 30 分、3 月只剩 11 點，札幌搭特急到旭川約 1 小時 25 分再轉巴士 40 分鐘，要早出發。"],
+      ["2027 年什麼時候走北海道路線最划算？",
+       `看雪選 3 月。3 月 11 日到 15 日五天北海道住宿貴四成、兩個人機票加住宿估算約 ${mar.total.toLocaleString("en-US")} 元，請 3 天假，春雪還在、人比雪祭少；只想便宜選 6 月或 11 月，住宿貴二成、約 43,100 元。雪祭 2 月 4 日到 8 日衝到貴一倍多、約 73,800 元，除非衝雪祭否則避開。金額是模型估算，不是即時報價。`]
+    ];
+  }
   const ctx = COLUMN_CONTEXT[a.slug];
   if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
   const city = CITIES[ctx[0]];
@@ -1798,7 +1819,8 @@ const COLUMN_ANSWER = {
   "japan-tax-refund": "日本退稅 2026/11/1 起先付後退：店內付含稅價、機場託運前刷免稅機台、海關確認後店家退款，未稅滿 5,000 日圓、90 天內出境；少帶一件整張單不能退。1 月去東京買住宿貴一成兩人約 34,600 元。",
   "busan-itinerary": "釜山 3 天照區域排西邊甘川洞札嘎其、東邊海雲台膠囊列車、西面田浦，5 天加機張龍宮寺與影島；住西面機場進城約 25 分最省力，2027 年 1 月住宿平常價、兩人五天約 21,400 元，8 月貴七成避開。",
   "seoul-climate-card": "首爾氣候同行卡 3 日券 10,000 韓元、5 日券 15,000 韓元，卡另付 3,000；2026 年 10 月起只限首爾市內，回程普通車去仁川機場含在券裡，但抵達不能在機場上車；2027 年 1 月住宿貴一成、兩人五天約 25,700 元最划算。",
-  "seoul-itinerary": "首爾 3 天照區域排老城景福宮北村、西邊弘大延南洞、中區明洞南山，5 天加聖水首爾林與水原華城不用換飯店；住孔德明洞最省力，2027 年 1 月住宿貴一成、兩人五天約 25,700 元，春節撞期 貴八成避開。"
+  "seoul-itinerary": "首爾 3 天照區域排老城景福宮北村、西邊弘大延南洞、中區明洞南山，5 天加聖水首爾林與水原華城不用換飯店；住孔德明洞最省力，2027 年 1 月住宿貴一成、兩人五天約 25,700 元，春節撞期 貴八成避開。",
+  "hokkaido-itinerary": "北海道 3 天守住札幌加小樽、5 天加溫泉住一晚與旭川旭山動物園，不要把函館富良野硬塞進短天數；住札幌站搭車最省力，2027 年 3 月中旬春雪住宿貴四成、兩人五天約 47,600 元，雪祭貴一倍多避開。"
 };
 
 let columnCount = 0;
