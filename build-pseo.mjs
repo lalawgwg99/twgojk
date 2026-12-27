@@ -326,7 +326,8 @@ const COLUMN_COVER_CITY = {
   "seoul-climate-card": "seoul",
   "seoul-itinerary": "seoul",
   "hokkaido-itinerary": "hokkaido",
-  "uji-half-day": "kyoto"
+  "uji-half-day": "kyoto",
+  "kyoto-itinerary": "kyoto"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -1073,7 +1074,8 @@ const COLUMN_PUBLISH_DATES = {
   "seoul-climate-card": "2026-12-25",
   "seoul-itinerary": "2026-12-25",
   "hokkaido-itinerary": "2026-12-26",
-  "uji-half-day": "2026-12-27"
+  "uji-half-day": "2026-12-27",
+  "kyoto-itinerary": "2026-12-27"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1114,7 +1116,8 @@ const COLUMN_CONTEXT = {
   "seoul-climate-card": ["seoul","2027-01-17","2027-01-21"],
   "seoul-itinerary": ["seoul","2027-01-17","2027-01-21"],
   "hokkaido-itinerary": ["hokkaido","2027-03-11","2027-03-15"],
-  "uji-half-day": ["kyoto","2027-05-15","2027-05-19"]
+  "uji-half-day": ["kyoto","2027-05-15","2027-05-19"],
+  "kyoto-itinerary": ["kyoto","2027-05-15","2027-05-19"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1488,6 +1491,13 @@ function columnChart(slug) {
       rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
       "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；紫藤 4 月下旬最美，但京都住宿貴一倍多，比 5 月中多約 14,900 元。門票交通不在模型內。");
   }
+  if (slug === "kyoto-itinerary") {
+    const rows = [["5 月中青楓 5/15–5/19", "2027-05-15", "2027-05-19"], ["賞楓高峰 11/22–11/26", "2027-11-22", "2027-11-26"], ["晚楓 11/29–12/3", "2027-11-29", "2027-12-03"], ["6 月梅雨 6/13–6/17", "2027-06-13", "2027-06-17"]]
+      .map(([label, s, e]) => ({ label, r: evalRange(CITIES.kyoto, s, e, 2) }));
+    return barChart("京都五天，住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；賞楓高峰週貴一倍半全年最貴，晚一週去省約 11,100 元。門票交通不在模型內。");
+  }
   if (slug === "leave-leverage-2027") {
     const rows = [
       ["春節請 2 休 11", 11 / 2, "休 11 天"],
@@ -1751,6 +1761,17 @@ function columnFaq(a) {
        `5 月中。5 月 15 日到 19 日五天京都住宿貴三成、兩個人機票加住宿估算約 ${may.total.toLocaleString("en-US")} 元，請 3 天假，新茶上市、青楓正綠。紫藤 4 月下旬最美，但 4 月 25 日到 29 日住宿貴一倍多、約 50,700 元，多花約 14,900 元還撞黃金週人潮；想便宜選 6 月貴一成約 32,100 元，代價是梅雨。金額是模型估算，不是即時報價。`]
     ];
   }
+  if (a.slug === "kyoto-itinerary") {
+    const may = evalRange(CITIES.kyoto, "2027-05-15", "2027-05-19", 2);
+    return [
+      ["京都 3 天怎麼排？5 天多加哪裡？",
+       "一天一個區域。3 天：東山（清水寺清晨進、二年坂三年坂、八坂神社、祇園）、嵐山加金閣寺、市中心二條城加錦市場，伏見稻荷插清晨。5 天再加宇治半日（JR 約 17 分鐘）和大原三千院或銀閣寺哲學之道，不用換飯店。住京都車站搭 JR 最省力，住四條河原町晚上吃飯方便。"],
+      ["京都交通一日券要買嗎？巴士一日券還有嗎？",
+       "巴士一日券 2023 年 9 月底就停售，現在是地下鐵・巴士一日券大人 1,100 日圓。市巴士一趟 230 日圓，一天搭不到 5 趟就刷 IC 卡。這篇排法主要靠 JR、京阪和走路，多數日子不用買一日券；關西機場進京都搭 JR 特急 HARUKA 約 75 到 80 分鐘直達京都站。"],
+      ["2027 年什麼時候去京都最划算？賞楓值得嗎？",
+       `5 月中。5 月 15 日到 19 日五天京都住宿貴三成、兩個人機票加住宿估算約 ${may.total.toLocaleString("en-US")} 元，請 3 天假，青楓新綠。賞楓 11 月 22 日到 26 日貴一倍半、約 58,200 元全年最貴；晚一週 11 月 29 日到 12 月 3 日貴九成約 47,100 元，省約 11,100 元。想便宜選 6 月貴一成約 32,100 元，代價是梅雨。金額是模型估算，不是即時報價。`]
+    ];
+  }
   const ctx = COLUMN_CONTEXT[a.slug];
   if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
   const city = CITIES[ctx[0]];
@@ -1842,7 +1863,8 @@ const COLUMN_ANSWER = {
   "seoul-climate-card": "首爾氣候同行卡 3 日券 10,000 韓元、5 日券 15,000 韓元，卡另付 3,000；2026 年 10 月起只限首爾市內，回程普通車去仁川機場含在券裡，但抵達不能在機場上車；2027 年 1 月住宿貴一成、兩人五天約 25,700 元最划算。",
   "seoul-itinerary": "首爾 3 天照區域排老城景福宮北村、西邊弘大延南洞、中區明洞南山，5 天加聖水首爾林與水原華城不用換飯店；住孔德明洞最省力，2027 年 1 月住宿貴一成、兩人五天約 25,700 元，春節撞期 貴八成避開。",
   "hokkaido-itinerary": "北海道 3 天守住札幌加小樽、5 天加溫泉住一晚與旭川旭山動物園，不要把函館富良野硬塞進短天數；住札幌站搭車最省力，2027 年 3 月中旬春雪住宿貴四成、兩人五天約 47,600 元，雪祭貴一倍多避開。",
-  "uji-half-day": "宇治給半天到一天：京都站搭 JR 17 分鐘、240 日圓到平等院，早上先搶鳳凰堂內部號碼牌，下午過河宇治上神社加源氏物語博物館；2027 年 5 月中京都住宿貴三成、兩人五天約 35,800 元，紫藤季 4 月下旬貴一倍多約 50,700 元不划算。"
+  "uji-half-day": "宇治給半天到一天：京都站搭 JR 17 分鐘、240 日圓到平等院，早上先搶鳳凰堂內部號碼牌，下午過河宇治上神社加源氏物語博物館；2027 年 5 月中京都住宿貴三成、兩人五天約 35,800 元，紫藤季 4 月下旬貴一倍多約 50,700 元不划算。",
+  "kyoto-itinerary": "京都一天一個區域：3 天東山清晨、嵐山加金閣寺、市中心二條城錦市場，5 天加宇治半日與大原或銀閣寺，不換飯店；住京都車站或四條河原町，2027 年 5 月中住宿貴三成、兩人五天約 35,800 元，賞楓高峰貴一倍半約 58,200 元。"
 };
 
 let columnCount = 0;
