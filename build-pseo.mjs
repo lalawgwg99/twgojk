@@ -327,7 +327,8 @@ const COLUMN_COVER_CITY = {
   "seoul-itinerary": "seoul",
   "hokkaido-itinerary": "hokkaido",
   "uji-half-day": "kyoto",
-  "kyoto-itinerary": "kyoto"
+  "kyoto-itinerary": "kyoto",
+  "japan-korea-local-holidays-2027": "tokyo"
 };
 // 封面城市顯示名：新加坡不在 8 城模型，封面插畫獨立資產，名稱在這裡給
 const COVER_CITY_NAME = { singapore: "新加坡" };
@@ -1075,7 +1076,8 @@ const COLUMN_PUBLISH_DATES = {
   "seoul-itinerary": "2026-12-25",
   "hokkaido-itinerary": "2026-12-26",
   "uji-half-day": "2026-12-27",
-  "kyoto-itinerary": "2026-12-27"
+  "kyoto-itinerary": "2026-12-27",
+  "japan-korea-local-holidays-2027": "2026-12-28"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
@@ -1117,7 +1119,8 @@ const COLUMN_CONTEXT = {
   "seoul-itinerary": ["seoul","2027-01-17","2027-01-21"],
   "hokkaido-itinerary": ["hokkaido","2027-03-11","2027-03-15"],
   "uji-half-day": ["kyoto","2027-05-15","2027-05-19"],
-  "kyoto-itinerary": ["kyoto","2027-05-15","2027-05-19"]
+  "kyoto-itinerary": ["kyoto","2027-05-15","2027-05-19"],
+  "japan-korea-local-holidays-2027": ["tokyo","2027-05-06","2027-05-10"]
 };
 function offSeasonStrip() {
   const rows = Object.values(CITIES).map(c => {
@@ -1498,6 +1501,13 @@ function columnChart(slug) {
       rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
       "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；賞楓高峰週貴一倍半全年最貴，晚一週去省約 11,100 元。門票交通不在模型內。");
   }
+  if (slug === "japan-korea-local-holidays-2027") {
+    const rows = [["黃金週後 5/6–5/10", "2027-05-06", "2027-05-10"], ["黃金週 4/29–5/3", "2027-04-29", "2027-05-03"], ["盂蘭盆 8/12–8/16", "2027-08-12", "2027-08-16"], ["盂蘭盆後一週 8/19–8/23", "2027-08-19", "2027-08-23"], ["年末 12/29–1/2", "2027-12-29", "2028-01-02"]]
+      .map(([label, s, e]) => ({ label, r: evalRange(CITIES.tokyo, s, e, 2) }));
+    return barChart("東京撞上當地連假，住宿比平常貴多少",
+      rows.map(({ label, r }) => ({ label, value: r.avgPrice, text: `${multPlain(r.avgPrice)}・約 ${r.total.toLocaleString("en-US")} 元`, tone: r.avgPrice >= 1.9 ? "peak" : (r.avgPrice <= 1.2 ? "opt" : "") })),
+      "平常價就是不旺不淡時候的價錢。總價是 2 人 1 房、住 4 晚的機票加住宿模型估算，不是即時報價；黃金週晚一週出發省約 35,800 元，盂蘭盆晚一週省約 10,000 元。門票交通不在模型內。");
+  }
   if (slug === "leave-leverage-2027") {
     const rows = [
       ["春節請 2 休 11", 11 / 2, "休 11 天"],
@@ -1772,6 +1782,17 @@ function columnFaq(a) {
        `5 月中。5 月 15 日到 19 日五天京都住宿貴三成、兩個人機票加住宿估算約 ${may.total.toLocaleString("en-US")} 元，請 3 天假，青楓新綠。賞楓 11 月 22 日到 26 日貴一倍半、約 58,200 元全年最貴；晚一週 11 月 29 日到 12 月 3 日貴九成約 47,100 元，省約 11,100 元。想便宜選 6 月貴一成約 32,100 元，代價是梅雨。金額是模型估算，不是即時報價。`]
     ];
   }
+  if (a.slug === "japan-korea-local-holidays-2027") {
+    const after = evalRange(CITIES.tokyo, "2027-05-06", "2027-05-10", 2);
+    return [
+      ["2027 年日本黃金週和盂蘭盆是哪幾天？",
+       "黃金週連休是 5 月 1 日星期六到 5 月 5 日星期三，4 月 29 日昭和之日和中間的 4 月 30 日上班日，很多人請假湊成 7 天，人潮 4 月 29 日就開始。盂蘭盆是 8 月 13 日到 16 日，不是國定假日，但很多公司休，加上 8 月 11 日山之日，請一天假就連休 6 天，新幹線和高速公路最擠。年末年始官公廳休 12 月 29 日到 1 月 3 日，小店餐廳博物館很多跟著關。"],
+      ["2027 年韓國春節秋夕去首爾會怎樣？",
+       "春節 2 月 6 日到 9 日、秋夕 9 月 14 日到 16 日，市區變空、地鐵好搭，但傳統市場和小餐廳很多休息，正日關最多，KTX 連假車票往年先給會員預售、很快賣完。往年春節秋夕古宮免費開放，2027 年等國家遺產廳公告。排法是住市區逛古宮和大型商場，跨城市移動排在連假外面。"],
+      ["撞上當地連假貴多少？晚一週差多少？",
+       `東京黃金週 4 月 29 日到 5 月 3 日五天住宿貴一倍多、兩個人約 74,500 元，晚一週 5 月 6 日到 10 日貴三成、約 ${after.total.toLocaleString("en-US")} 元，差約 35,800 元。首爾秋夕段貴九成約 43,500 元，晚一週貴四成約 30,100 元。金額是模型估算，不是即時報價。`]
+    ];
+  }
   const ctx = COLUMN_CONTEXT[a.slug];
   if (!ctx) throw new Error(`COLUMN_FAQ_CTX_MISSING: ${a.slug}`);
   const city = CITIES[ctx[0]];
@@ -1864,7 +1885,8 @@ const COLUMN_ANSWER = {
   "seoul-itinerary": "首爾 3 天照區域排老城景福宮北村、西邊弘大延南洞、中區明洞南山，5 天加聖水首爾林與水原華城不用換飯店；住孔德明洞最省力，2027 年 1 月住宿貴一成、兩人五天約 25,700 元，春節撞期 貴八成避開。",
   "hokkaido-itinerary": "北海道 3 天守住札幌加小樽、5 天加溫泉住一晚與旭川旭山動物園，不要把函館富良野硬塞進短天數；住札幌站搭車最省力，2027 年 3 月中旬春雪住宿貴四成、兩人五天約 47,600 元，雪祭貴一倍多避開。",
   "uji-half-day": "宇治給半天到一天：京都站搭 JR 17 分鐘、240 日圓到平等院，早上先搶鳳凰堂內部號碼牌，下午過河宇治上神社加源氏物語博物館；2027 年 5 月中京都住宿貴三成、兩人五天約 35,800 元，紫藤季 4 月下旬貴一倍多約 50,700 元不划算。",
-  "kyoto-itinerary": "京都一天一個區域：3 天東山清晨、嵐山加金閣寺、市中心二條城錦市場，5 天加宇治半日與大原或銀閣寺，不換飯店；住京都車站或四條河原町，2027 年 5 月中住宿貴三成、兩人五天約 35,800 元，賞楓高峰貴一倍半約 58,200 元。"
+  "kyoto-itinerary": "京都一天一個區域：3 天東山清晨、嵐山加金閣寺、市中心二條城錦市場，5 天加宇治半日與大原或銀閣寺，不換飯店；住京都車站或四條河原町，2027 年 5 月中住宿貴三成、兩人五天約 35,800 元，賞楓高峰貴一倍半約 58,200 元。",
+  "japan-korea-local-holidays-2027": "2027 避開五段當地連假：韓春節 2/6–2/9、日本黃金週 5/1–5/5、盂蘭盆 8/13–8/16、韓秋夕 9/14–9/16、日本年末 12/29–1/3；東京黃金週住宿貴一倍多兩人約 74,500 元，晚一週貴三成約 38,700 元，差約 35,800 元。"
 };
 
 let columnCount = 0;
