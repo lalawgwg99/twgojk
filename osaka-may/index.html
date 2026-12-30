@@ -76,7 +76,6 @@
         <div><div class="cover-stat-n" id="coverStatRain">28%</div><div class="cover-stat-l">下雨機率</div></div>
         <div><div class="cover-stat-n" id="coverStatDays">5天</div><div class="cover-stat-l">已選天數</div></div>
       </div>
-      <p style="margin:12px 0 0;font-size:14px;line-height:1.7;color:var(--ink-48);">房價這樣看：平常價就是不旺不淡時的價錢，貴一成、貴一半、貴一倍，都是跟平常價比。</p>
       <div class="cover-guide">
         <button type="button" class="cover-guide-btn cover-guide-start" onclick="document.getElementById('sec-calendar').scrollIntoView({behavior:'smooth'})">先選城市和日期 ↓</button>
         <button type="button" class="cover-guide-btn" id="coverFavBtn" onclick="coverFav()">＋ 收藏這組日期</button>
@@ -132,7 +131,7 @@
              （跟「選取本月最佳 5 日」同一套算法）；build 會把靜態值同步成該頁城市月份 -->
         <div class="cal-verdict" id="calVerdict">
           <p class="cal-verdict-title"><span class="dot dot-g" id="calVerdictDot" aria-hidden="true"></span><span id="calVerdictTitle">這個月最划算：5/9–5/13，住宿貴二成</span></p>
-          <p class="cal-verdict-sub" id="calVerdictSub">房價比平常貴二成，一晚約 2,520 元（2 人 1 房）。先看這段，再點下面日期改成你想去的那幾天。</p>
+          <p class="cal-verdict-sub" id="calVerdictSub">一晚約 2,520 元（2 人 1 房）。點下面日期可改。</p>
           <div class="cal-scale" aria-hidden="true">
             <div class="cal-scale-bar"><span class="cal-scale-seg seg-g"></span><span class="cal-scale-seg seg-y"></span><span class="cal-scale-seg seg-r"></span><span class="cal-scale-marker" id="calVerdictMarker" style="left:42%"></span></div>
             <div class="cal-scale-labels"><span>划算</span><span>普通</span><span>人多又貴</span></div>
@@ -256,7 +255,7 @@
     <!-- MY TRIP LIST (LOCALSTORAGE FAVORITES, NO BACKEND) -->
     <section id="sec-fav" class="fav-section" aria-label="我收藏的日期">
       <h2 class="fav-title" id="favTitle" tabindex="-1">我收藏的日期</h2>
-      <p class="fav-sub">存在這台裝置的瀏覽器裡，不用登入。每次打開都會重新算一次，房價貴多少變了，顏色也會跟著變。</p>
+      <p class="fav-sub">存在這台裝置，不用登入。</p>
       <div id="favList"></div>
     </section>
 
@@ -291,7 +290,6 @@
       <div class="guide-grid">
         <article class="guide-card">
           <div>
-            <div class="guide-kicker">01 · SEASONAL HIGHLIGHTS</div>
             <h3 class="guide-h3">這個季節別錯過</h3>
             <ul id="guideHighlights" class="guide-list"></ul>
           </div>
@@ -302,7 +300,6 @@
 
         <article class="guide-card">
           <div>
-            <div class="guide-kicker">02 · MUST-VISIT SPOTS</div>
             <h3 class="guide-h3">這個月值得去的地方</h3>
             <ul id="guideSpots" class="guide-list"></ul>
           </div>
@@ -314,7 +311,6 @@
 
         <article class="guide-card">
           <div>
-            <div class="guide-kicker">03 · 3-DAY FLOW</div>
             <h3 class="guide-h3">3 天可以這樣排</h3>
             <ul id="guideItinerary" class="guide-list"></ul>
           </div>
@@ -341,7 +337,6 @@
         <h2 style="font-family:'Noto Serif TC',serif;font-size:1.35rem;margin:0;letter-spacing:0.05em;">旅人專欄</h2>
         <a href="/column/" style="color:inherit;font-size:0.92rem;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px;">看全部 58 篇 →</a>
       </div>
-      <p style="color:var(--ink-72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷：這個時間去，划不划算。</p>
       <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/busan-food/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">釜山吃的怎麼排：豬肉湯飯當日常、小麥冷麵吃午餐、札嘎其生魚片留給最重要的一餐，1月住宿平常價兩人約21,400元</a><div style="font-size:0.88rem;color:var(--ink-48);margin-top:2px;">美食型 · 讀完約 1559 字</div></div>
       <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/kamakura-day-trip/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">鎌倉一日怎麼排：東京出發一邊進一邊出不走回頭路，江之電一日券 800 日圓多數人不用買</a><div style="font-size:0.88rem;color:var(--ink-48);margin-top:2px;">城市區域路線 · 讀完約 1522 字</div></div>
       <div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/beppu-onsen/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">別府溫泉一日怎麼排：地獄是看的不是泡的，7 個地獄共通券 2,400 日圓，泡湯去竹瓦砂湯 1,500 日圓</a><div style="font-size:0.88rem;color:var(--ink-48);margin-top:2px;">溫泉 · 讀完約 1785 字</div></div>
@@ -349,19 +344,7 @@
     <!-- COLUMN_TEASER_END -->
 
     <footer class="footer">
-      <div>FUNGO365 · EAST ASIA TRAVEL TIMING INDEX｜<a href="/2027-holidays/">2027 台日韓連假總表</a>｜<a href="/2027-holidays/#ics-subscribe">訂閱 2027 連假行事曆</a>｜<a id="esimLink" href="#" target="_blank" rel="noopener noreferrer sponsored" onclick="trackEvent('click_esim',{city:state.cityId})">日韓上網 eSIM 看方案 →</a>｜<a id="simoptLink" href="#" target="_blank" rel="noopener noreferrer sponsored" onclick="trackEvent('click_esim6',{city:state.cityId})">eSIM 方案比價（六仔電訊）→</a></div>
-      <div style="margin-top:10px;font-size:0.84rem;">有些連結點下去訂房、買票，我們會拿到一點佣金，你付的錢不會變貴。上面寫的價格和匯率是估計的，真的要訂的時候，以訂房網站當下顯示的為準。</div>
-      <div style="margin-top:10px;font-size:0.84rem;">
-        各城市全年：
-        <a href="/tokyo/">東京全年</a> ·
-        <a href="/osaka/">大阪全年</a> ·
-        <a href="/kyoto/">京都全年</a> ·
-        <a href="/fukuoka/">福岡全年</a> ·
-        <a href="/hokkaido/">北海道全年</a> ·
-        <a href="/okinawa/">沖繩全年</a> ·
-        <a href="/seoul/">首爾全年</a> ·
-        <a href="/busan/">釜山全年</a>
-      </div>
+      <div><a href="/2027-holidays/">2027 台日韓連假總表</a>｜<a href="/2027-holidays/#ics-subscribe">訂閱 2027 連假行事曆</a>｜<a id="esimLink" href="#" target="_blank" rel="noopener noreferrer sponsored" onclick="trackEvent('click_esim',{city:state.cityId})">日韓上網 eSIM 看方案 →</a>｜<a id="simoptLink" href="#" target="_blank" rel="noopener noreferrer sponsored" onclick="trackEvent('click_esim6',{city:state.cityId})">eSIM 方案比價（六仔電訊）→</a></div>
       <div style="margin-top:8px;font-size:0.84rem;">
         大家常看的月份：
         <a href="/tokyo-may/">東京5月</a> ·
@@ -386,7 +369,7 @@
   <button type="button" id="stickyBar" class="sticky-bar" onclick="document.getElementById('sec-result').scrollIntoView({behavior:'smooth'})">看結果 ↓</button>
 
   <script>window.__DEFAULT_CITY__="osaka";window.__DEFAULT_YEAR__=2027;window.__DEFAULT_MONTH__=4;</script>
-  <script src="/assets/app.0fe2c54c.js" defer></script>
+  <script src="/assets/app.a9e3e759.js" defer></script>
 
   
   <article class="wrap" style="padding:0 22px 56px;font-size:0.84rem;color:var(--ink-72);line-height:1.85;">

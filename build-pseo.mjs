@@ -656,7 +656,6 @@ ${TOP_NAV_CSS}
     ${siteTopNav("holidays")}
     <main id="main" tabindex="-1">
     <header class="header">
-      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · 2027 OFFICIAL HOLIDAY CROSS-CHECK</div>
       <h1><span class="seg">2027 台・日・韓</span> <span class="seg">連假避雷總表</span></h1>
       <p class="sub">日期照行政院人事行政總處 116 年行事曆和日韓官方假期對過了（2027 全年不用補班）</p>
       <a href="/" class="back-btn">← 打開月曆，挑最划算的出發日</a>
@@ -664,7 +663,7 @@ ${TOP_NAV_CSS}
 
     <section class="card" id="ics-subscribe" aria-label="訂閱 2027 連假行事曆">
       <h2>訂閱 2027 連假行事曆</h2>
-      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 14px;">訂一次就好，2027 台日韓連假會自己進你的手機行事曆。出發前看一眼，就知道會不會撞上當地連假。</p>
+      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 14px;">訂一次，2027 台日韓連假就進你的行事曆。</p>
       <div>
         <a class="sub-btn" href="webcal://${SITE_URL.replace(/^https?:\/\//, "")}/2027-holidays.ics">訂閱行事曆（iPhone / Mac 點此）</a>
         <a class="sub-btn ghost" href="${SITE_URL}/2027-holidays.ics">下載 .ics 檔案</a>
@@ -714,7 +713,7 @@ ${TOP_NAV_CSS}
 
     <section class="card">
       <h2>一張圖看完：哪幾段先避開、哪幾段去剛好</h2>
-      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 14px;">上面那張表整理成一張圖，存下來或傳給一起出門的人看，都不用再解釋一次。點圖可以看大圖。</p>
+      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 14px;">點圖看大圖。</p>
       <a href="/assets/2027-holidays-infographic.webp"><img src="/assets/2027-holidays-infographic.webp" alt="2027 台灣連假去日韓對照圖：元旦、春節、勞動節、中秋人多又貴；清明、國慶、行憲比平常貴一點；228、端午、光復這段去不錯" width="2400" height="2487" loading="lazy" style="width:100%;height:auto;display:block;" /></a>
     </section>
 
@@ -748,7 +747,7 @@ ${TOP_NAV_CSS}
 
     <section class="card">
       <h2>四、每個連假去哪個城市好？（56 頁）</h2>
-      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 8px;">台灣每個連假，配上 8 個城市，一頁一頁算給你看：會不會撞上當地連假、房價比平常貴多少、機票加住宿大概多少、改哪幾天去更便宜。點城市就看得到。</p>
+      <p style="color:var(--ink-72);font-size:0.9rem;margin:0 0 8px;">點城市看那段連假去划不划算。</p>
       ${holCityLinks}
     </section>
 
@@ -758,7 +757,7 @@ ${TOP_NAV_CSS}
     </section>
     </main>
     <footer class="footer">
-      FUNGO365 · EAST ASIA TRAVEL TIMING INDEX｜<a href="/" class="link">回月曆挑日期</a>
+      <a href="/" class="link">回月曆挑日期</a>
       ${FOOTER_CONTACT}
     </footer>
   </div>
@@ -948,14 +947,12 @@ ${TOP_NAV_CSS}
     </nav>
 
     <header class="hero">
-      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · ${city.en} · ${TARGET_YEAR} ANNUAL INDEX</div>
       <h1>${TARGET_YEAR} ${city.name}幾月去最便宜？全年 12 個月怎麼挑</h1>
-      <p class="hero-sub">我們把${city.name}全年的房價、天氣和當地連假都整理好了。房價這樣看：平常價就是不旺不淡時候的價錢，貴一成、貴一半、貴一倍，都是跟平常價比。看完這頁，就知道幾月去最划算。</p>
       <p class="hero-answer"><strong>先講結論：</strong>2027 年${city.name}最便宜是 ${best3[0].mNum} 月，住宿整月平均${multPlain(best3[0].basePrice)}，一晚約 ${(Math.round(city.baseNight * best3[0].basePrice / 10) * 10).toLocaleString("en-US")} 元（2 人 1 房，氣溫 ${best3[0].low}–${best3[0].high}°C、下雨機率 ${best3[0].rainPct}%）；最貴是 ${peak2[0].mNum} 月，住宿${multPlain(peak2[0].basePrice)}。房價是模型試算、不是即時報價，算法看<a class="link" href="/methodology/">房價怎麼算</a>。</p>
       <figure class="city-hero"><img src="/assets/city-${cityId}.webp" alt="${city.name}城市插畫" width="1200" height="1591" loading="eager" fetchpriority="high" /></figure>
       <div class="focus-row">
         <div class="focus-num">${(Math.round(city.baseNight * minPrice / 10) * 10).toLocaleString("en-US")}元</div>
-        <div class="focus-meta">${best3[0].mNum} 月最便宜，一晚約 ${(Math.round(city.baseNight * minPrice / 10) * 10).toLocaleString("en-US")} 元（2 人 1 房）｜最貴是 ${peak2[0].mNum} 月，住宿${multPlain(maxPrice)}</div>
+        <div class="focus-meta">${best3[0].mNum} 月最便宜（2 人 1 房）｜最貴是 ${peak2[0].mNum} 月，住宿${multPlain(maxPrice)}</div>
       </div>
       <a href="/?city=${cityId}" class="cta-btn">打開月曆，挑去${city.name}的日期 →</a>
     </header>
@@ -2018,7 +2015,6 @@ try {
       <a href="/">首頁</a> / <a href="/column/">旅人專欄</a> / <span>${escHtml(a.title)}</span>
     </nav>
     <header style="padding:12px 0 8px;">
-      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · TRAVEL COLUMN · ${escHtml(a.angle)}</div>
       <h1>${escHtml(a.title)}</h1>
       <p class="meta">發布 ${a.publishDate} · 讀完約 ${a.wordCount} 字</p>
       <figure class="col-hero">
@@ -2114,9 +2110,8 @@ try {
       <a href="/">首頁</a> / <span>旅人專欄</span>
     </nav>
     <header style="padding:12px 0 24px;">
-      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />FUNGO365 · TRAVEL COLUMN</div>
       <h1>旅人專欄</h1>
-      <p style="color:var(--ink-72);font-size:0.94rem;margin:0;max-width:680px;">寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷：這個時間去，划不划算。共 ${articles.length} 篇。</p>
+      <p style="color:var(--ink-72);font-size:0.94rem;margin:0;max-width:680px;">共 ${articles.length} 篇。</p>
     </header>
     <div style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 18px;">
       <label class="sr-only" for="colSearch">搜尋專欄文章</label>
@@ -2185,7 +2180,6 @@ try {
         <h2 style="font-family:'Noto Serif TC',serif;font-size:1.35rem;margin:0;letter-spacing:0.05em;">旅人專欄</h2>
         <a href="/column/" style="color:inherit;font-size:0.92rem;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px;">看全部 ${articles.length} 篇 →</a>
       </div>
-      <p style="color:var(--ink-72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">寫的人真的去過日韓。每篇都附上月曆數字，幫你判斷：這個時間去，划不划算。</p>
       ${latest.map(a => `<div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/${a.slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">${escHtml(a.title)}</a><div style="font-size:0.88rem;color:var(--ink-48);margin-top:2px;">${escHtml(a.angle)} · 讀完約 ${a.wordCount} 字</div></div>`).join("\n      ")}
     </section>
     <!-- COLUMN_TEASER_END -->`;
@@ -2628,9 +2622,8 @@ ${TOP_NAV_CSS}
     </nav>
 
     <header class="hero">
-      <div class="eyebrow">FUNGO365 · ${hp.name.toUpperCase()} × ${city.en} · ${TARGET_YEAR} HOLIDAY CHECK</div>
       <h1>2027 ${hp.name}去${city.name}好嗎？</h1>
-      <p class="hero-sub">${hack.label}（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天）去${countryLabel[country]}${city.name}，會不會撞上當地連假、房價比平常貴多少、機票加住宿要抓多少、改哪幾天更便宜，一次算給你看。</p>
+      <p class="hero-sub">${hack.label}（${mdShort(hack.start)}–${mdShort(hack.end)}，${days} 天）去${countryLabel[country]}${city.name}划不划算。</p>
       <div class="focus-row">
         <div class="focus-num">${(Math.round(city.baseNight * rCur.avgPrice / 10) * 10).toLocaleString("en-US")}元</div>
         <div class="focus-meta"><span class="pill ${lvlClass}">${lvlLabel}</span>　這段時間住宿${multPlain(rCur.avgPrice)}，一晚約 ${(Math.round(city.baseNight * rCur.avgPrice / 10) * 10).toLocaleString("en-US")} 元（2 人 1 房）｜兩人 ${days} 天機票加住宿約 ${fmtTWD2(cur2)}｜${curLeave === 0 ? "不用請假" : `要請 ${curLeave} 天假`}</div>
@@ -2850,7 +2843,6 @@ for (const p of STATIC_PAGES) {
       <a href="/">首頁</a> / <span>${p.h1}</span>
     </nav>
     <header style="padding:12px 0 8px;">
-      <div class="eyebrow"><img class="brand-icon" src="/favicon.svg" alt="" width="26" height="26" />${p.eyebrow}</div>
       <h1>${p.h1}</h1>
     </header>
     <article style="font-size:1rem;max-width:720px;">

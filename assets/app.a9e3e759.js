@@ -3032,7 +3032,7 @@
       let title, sub;
       if (r.level === "green") {
         title = `這個月最划算：${range}，住宿${mult}`;
-        sub = `${priceWord(r.avgPrice, city)}。先看這段，再點下面日期改成你想去的那幾天。`;
+        sub = `${nightlyText(city, r.avgPrice)}。點下面日期可改。`;
       } else if (r.level === "yellow") {
         title = `這個月最划算的一段：${range}，住宿${mult}`;
         const localHits = r.allHits.filter(h => h.country !== "TW");
@@ -3041,7 +3041,7 @@
           : (localHits.length
             ? `，只是會碰上${localHits.map(h => h.name).join("、")}，人會多一點`
             : (r.mid.rainPct >= 42 ? "，只是這個月雨比較多" : "，只是天氣要多留意"));
-        sub = `${priceWord(r.avgPrice, city)}${why}。先看這段，再點下面日期改成你想去的那幾天。`;
+        sub = `${nightlyText(city, r.avgPrice)}${why}。點下面日期可改。`;
       } else {
         title = `這個月最不貴的一段：${range}，住宿${mult}`;
         sub = `${priceWord(r.avgPrice, city)}，整個${month + 1}月都偏貴。想省錢可以換個月份看看；日期照樣能點。`;
