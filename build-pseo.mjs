@@ -1085,6 +1085,19 @@ const COLUMN_PUBLISH_DATES = {
   "osaka-food": "2026-12-31"
 };
 const columnPublishDate = slug => COLUMN_PUBLISH_DATES[slug] || COLUMN_PUBLISH_DATE;
+// 客人看的分類：由既有「切角」＋slug 題材歸類，資料驅動不手寫每篇
+function columnCategory(a) {
+  if (/-food$/.test(a.slug)) return "美食";
+  if (/onsen/.test(a.slug) || a.angle === "溫泉") return "溫泉";
+  if (/itinerary|day-trip|half-day/.test(a.slug) || a.angle === "城市區域路線" || a.angle === "路線規劃") return "路線";
+  if (a.angle === "美食型") return "美食";
+  if (a.angle === "風景型") return "季節風景";
+  if (a.angle === "景觀型" || a.angle === "冷門潛力點") return "城市散步";
+  if (a.angle === "交通票券型") return "交通票券";
+  if (a.angle === "購物型") return "購物退稅";
+  return "連假請假";
+}
+const columnDateLabel = d => `${parseInt(d.slice(5,7),10)}/${parseInt(d.slice(8),10)}`;
 // 每篇分潤/CTA 的情境日期：跟文章講的那段時間對齊，不拿任意月份的便宜週冒充
 const COLUMN_CONTEXT = {
   "golden-week-2027": ["tokyo","2027-05-06","2027-05-10"], "fukuoka-winter": ["fukuoka","2027-01-17","2027-01-21"],
@@ -1327,7 +1340,8 @@ ${TOP_NAV_CSS}
     .col-num { font-family:'DM Mono',monospace; font-size:0.85rem; color:var(--ink-48); }
     .col-main strong { display:block; font-size:1.05rem; line-height:1.5; margin-bottom:4px; }
     .col-main .col-sum { display:block; font-size:0.88rem; color:var(--ink-72); line-height:1.7; }
-    .col-tag { font-size:0.76rem; color:var(--ink-48); margin-top:6px; display:block; }
+    .col-cat { font-size:0.78rem; font-weight:700; letter-spacing:0.08em; color:var(--opt-ink); display:block; margin-bottom:3px; }
+    .col-cat time { font-weight:400; letter-spacing:0; color:var(--ink-48); }
     .faq-item { padding:14px 0; border-bottom:1px solid var(--ink-14); }
     .faq-item:last-child { border-bottom:none; }
     .faq-q { font-weight:700; font-size:0.95rem; margin:0 0 6px; }
@@ -1994,7 +2008,7 @@ try {
       summary += sent + "。";
       if (summary.length >= 95) break;
     }
-    return { ...a, slug, num: String(i + 1).padStart(2, "0"), summary, wordCount: a.bodyParas.join("").replace(/\s/g, "").length, coverCity: columnCoverCity(slug), publishDate: columnPublishDate(slug), url: `${SITE_URL}/column/${slug}/` };
+    return { ...a, slug, num: String(i + 1).padStart(2, "0"), summary, wordCount: a.bodyParas.join("").replace(/\s/g, "").length, coverCity: columnCoverCity(slug), publishDate: columnPublishDate(slug), category: columnCategory({ slug, angle: a.angle }), url: `${SITE_URL}/column/${slug}/` };
   });
 
   columnListForLlms = articles.map(a => ({ title: a.title, url: a.url }));
@@ -2148,9 +2162,9 @@ try {
           <img class="col-thumb" src="/assets/city-${a.coverCity}.webp" alt="${coverCityName(a.coverCity)}城市插畫" width="112" height="63" loading="lazy" />
           <span class="col-num">${a.num}</span>
           <span class="col-main">
+            <span class="col-cat">${escHtml(a.category)} <time datetime="${a.publishDate}">${columnDateLabel(a.publishDate)}</time></span>
             <strong>${escHtml(a.title)}</strong>
             <span class="col-sum">${escHtml(a.summary)}</span>
-            <span class="col-tag">${escHtml(a.angle)} · 讀完約 ${a.wordCount} 字 · ${a.publishDate}</span>
           </span>
         </a>
       </li>`).join("")}
@@ -2194,15 +2208,15 @@ try {
   fs.writeFileSync(path.join(colDir, "index.html"), colHtml, "utf8");
   urls.push(colIndexUrl);
 
-  // --- Homepage teaser: latest 3 articles, injected between markers (idempotent) ---
-  const latest = [...articles].slice(-3).reverse();
+  // --- Homepage 最新文章: latest 6 by publish date, injected between markers (idempotent) ---
+  const latest = [...articles].sort((x, y) => y.publishDate.localeCompare(x.publishDate) || y.num.localeCompare(x.num)).slice(0, 6);
   const teaser = `<!-- COLUMN_TEASER_START -->
-    <section id="sec-column" aria-label="旅人專欄" style="padding:28px 0 8px;border-bottom:1px solid rgba(26,26,24,0.14);">
+    <section id="sec-column" aria-label="最新文章" style="padding:28px 0 8px;border-bottom:1px solid rgba(26,26,24,0.14);">
       <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;">
-        <h2 style="font-family:'Noto Serif TC',serif;font-size:1.35rem;margin:0;letter-spacing:0.05em;">旅人專欄</h2>
+        <h2 style="font-family:'Noto Serif TC',serif;font-size:1.35rem;margin:0;letter-spacing:0.05em;">最新文章</h2>
         <a href="/column/" style="color:inherit;font-size:0.92rem;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px;">看全部 ${articles.length} 篇 →</a>
       </div>
-      ${latest.map(a => `<div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><a href="/column/${a.slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;">${escHtml(a.title)}</a><div style="font-size:0.88rem;color:var(--ink-48);margin-top:2px;">${escHtml(a.angle)} · 讀完約 ${a.wordCount} 字</div></div>`).join("\n      ")}
+      ${latest.map(a => `<div style="padding:12px 0;border-top:1px solid rgba(26,26,24,0.14);"><div style="font-size:0.78rem;font-weight:700;letter-spacing:0.08em;color:var(--opt-ink);margin-bottom:3px;">${escHtml(a.category)} <time datetime="${a.publishDate}" style="font-weight:400;letter-spacing:0;color:var(--ink-48);">${columnDateLabel(a.publishDate)}</time></div><a href="/column/${a.slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;display:block;">${escHtml(a.title)}</a></div>`).join("\n      ")}
     </section>
     <!-- COLUMN_TEASER_END -->`;
   const indexPath = path.resolve("index.html");

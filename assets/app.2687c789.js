@@ -3264,31 +3264,8 @@
           ? `${city.name}・已選 ${fmtMD(state.pendingStart)} 出發，再點一天選回程`
           : `${city.name} ${fmtMD(state.startStr)}–${fmtMD(state.endStr)}・${daysNightsText(r)}・${leaveText(state.startStr, state.endStr)}・約 ${fmtTWD(r.total)}／${state.pax}人　看結果 ↓`;
       }
-      renderColumnTeaser(city);
       document.getElementById("esimLink").href = city.country === "KR" ? LINKS.esim_kr : LINKS.esim_jp;
       document.getElementById("simoptLink").href = city.country === "KR" ? LINKS.simopt_kr : LINKS.simopt_jp;
-    }
-
-    const COLUMN_BY_CITY = {
-      tokyo: [["tokyo-june","東京 6 月貴一成房價低點，順便看鎌倉紫陽花"],["kiyosumi-shirakawa","清澄白河 10 月住宿貴三成，躲開人潮的那個下午"],["tokyo-december-lights","東京 12 月點燈 貴一半，1 月貴一成撿便宜"]],
-      osaka: [["osaka-february","大阪 2 月 平常價，全年住宿價格低點"],["osaka-castle","大阪城公園 10 月住宿貴三成，避開道頓堀人潮"],["japan-korea-off-season","日本／韓國淡季總表：哪幾個月住宿最不貴"]],
-      kyoto: [["ohara-sanzenin","大原三千院 5 月住宿貴三成，避開 11 月賞楓高價"],["kyoto-october","京都 10 月住宿貴四成，還沒進入賞楓高價"],["kyoto-maple","京都 11 月貴一倍多全年最貴，10 月才是聰明選擇"]],
-      fukuoka: [["fukuoka-winter","福岡 1–2 月住宿平常價，全站最甜的冬天"],["fukuoka-228","228 連假去福岡：太宰府梅花季＋屋台淡季組合"],["itoshima-coast","福岡隱藏版：糸島海岸一日"]],
-      hokkaido: [["hokkaido-june","北海道 6 月，全日本唯一無梅雨季"],["hokkaido-snow","北海道 2 月雪祭最貴，3 月春雪才是聰明選擇"],["hokkaido-november","北海道 11 月住宿貴一成，週末快閃划算嗎？"]],
-      okinawa: [["okinawa-whale","沖繩 1 月賞鯨季，住宿平常價"],["okinawa-december","沖繩 12 月住宿貴一成，90 分鐘直飛暖冬海島"],["japan-korea-off-season","日本／韓國淡季總表：哪幾個月住宿最不貴"]],
-      seoul: [["iksun-dong","益善洞韓屋街，早上 9 點前與下午是兩個地方"],["seoul-october","首爾 10 月住宿貴一半，全年最晴朗但不便宜"],["korea-mid-autumn","中秋撞韓國中秋 9/14–9/16，出發前先看"]],
-      busan: [["busan-winter","釜山 1–2 月 平常價，淡季預約海岸膠囊列車"],["gamcheon-village","甘川洞文化村 5 月住宿貴二成"],["busan-october","釜山 10 月住宿貴四成，國際電影節＋天氣最穩"]]
-    };
-    function renderColumnTeaser(city) {
-      const sec = document.getElementById("sec-column");
-      if (!sec || sec.dataset.city === city.id) return;
-      sec.dataset.city = city.id;
-      const items = COLUMN_BY_CITY[city.id] || COLUMN_BY_CITY.tokyo;
-      sec.innerHTML = `<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;">
-        <h2 style="font-family:'Noto Serif TC',serif;font-size:1.35rem;margin:0;letter-spacing:0.05em;">${city.name}旅人專欄</h2>
-        <a href="/column/" style="color:inherit;font-size:0.92rem;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px;">看全部 32 篇 →</a></div>
-      <p style="color:var(--ink-72);font-size:0.92rem;margin:8px 0 16px;max-width:680px;">先看${city.name}的文章，每篇都附月曆數字，幫你判斷這個時間去划不划算。</p>
-      ${items.map(([slug, title]) => `<div style="padding:4px 0;border-top:1px solid var(--ink-12);"><a href="/column/${slug}/" style="color:inherit;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.6;display:flex;align-items:center;min-height:44px;">${title}</a></div>`).join("")}`;
     }
 
     function renderCompare() {
